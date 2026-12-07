@@ -22,7 +22,7 @@ h1{font-size:clamp(2.9rem,12vw,5.4rem);line-height:.92;letter-spacing:.01em;text
 .details{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .details span{border:1px solid #d9b45b88;background:#0a2e2066;color:var(--gold-hi);padding:5px 18px;border-radius:99px;font-weight:600;font-size:.95rem}
 .cta{margin-top:24px;font-size:1.5rem;letter-spacing:.05em;text-transform:uppercase;background:var(--ball);color:#fff;border:0;padding:12px 32px;border-radius:99px;cursor:pointer;box-shadow:0 6px 18px #0a2e2088}
-.cta:focus-visible,.tabs button:focus-visible,.again:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+.cta:focus-visible,.tabs button:focus-visible,.again:focus-visible,.ghost:focus-visible,.go:focus-visible{outline:3px solid var(--white);outline-offset:3px}
 
 .tabs{display:flex;gap:4px;background:#0a2e20;padding:4px;border-radius:99px;width:max-content;max-width:100%;margin:22px auto 24px}
 .tabs button{font:600 1rem Barlow,sans-serif;border:0;background:none;color:var(--white);padding:9px 24px;border-radius:99px;cursor:pointer}
@@ -55,6 +55,28 @@ input:focus,textarea:focus,select:focus{outline:3px solid #135b3f55;border-color
 .done{background:var(--white);color:var(--ink);border-radius:14px;padding:28px;text-align:center;display:grid;gap:12px;justify-items:center}
 .done h2{font-size:2.4rem;line-height:1}
 .again{font:600 1rem Barlow,sans-serif;background:var(--pitch);color:var(--white);border:0;padding:9px 22px;border-radius:99px;cursor:pointer}
+
+/* Photo preview + crop dialog (3:4 portrait, matches the player card photo) */
+.pv{display:flex;align-items:center;gap:14px}
+.pv img{width:72px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;border:2px solid var(--gold)}
+dialog{margin:auto;border:0;border-radius:14px;padding:20px;width:min(92vw,420px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--white);color:var(--ink)}
+dialog[open]{display:grid;gap:14px}
+dialog::backdrop{background:#04160ecc}
+dialog h2{font-size:2rem;line-height:1}
+.hint{font-size:.9rem;opacity:.75}
+.vp{position:relative;justify-self:center;width:min(100%,340px,max(150px,calc((100dvh - 250px)*.75)));aspect-ratio:3/4;overflow:hidden;border-radius:10px;background:#0a2e20;outline:2px solid var(--gold);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.vp:active{cursor:grabbing}
+.vp:focus-visible{outline:3px solid var(--ball)}
+.vp img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none}
+.vp::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(#ffffff55,#ffffff55) 33.333% 0/1px 100% no-repeat,
+  linear-gradient(#ffffff55,#ffffff55) 66.666% 0/1px 100% no-repeat,
+  linear-gradient(#ffffff55,#ffffff55) 0 33.333%/100% 1px no-repeat,
+  linear-gradient(#ffffff55,#ffffff55) 0 66.666%/100% 1px no-repeat}
+.zoom{display:flex;align-items:center;gap:12px;font-weight:600;font-size:.95rem}
+.zoom input{flex:1;width:auto;padding:0;border:0;background:none;accent-color:var(--pitch)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ghost{font:700 1.6rem 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;background:none;color:var(--ink);border:2px solid #0e1f1735;padding:10px;border-radius:8px;cursor:pointer}
 
 /* Players: one large horizontal card per row */
 .grid{display:grid;grid-template-columns:1fr;gap:28px;max-width:880px;margin:0 auto}
@@ -128,7 +150,11 @@ input:focus,textarea:focus,select:focus{outline:3px solid #135b3f55;border-color
 <main>
 <section id="reg" hidden>
   <form id="form">
-    <label class="f">Player photo<input id="photo" type="file" accept="image/*" required></label>
+    <label class="f">Player photo <small>(you can crop it after choosing)</small><input id="photo" type="file" accept="image/*" required></label>
+    <div class="pv" id="pv" hidden>
+      <img id="pvImg" alt="Cropped photo preview">
+      <button class="again" id="recrop" type="button">Adjust crop</button>
+    </div>
     <label class="f">Player name<input name="name" required maxlength="60" autocomplete="name"></label>
     <div class="row">
       <label class="f">Mobile number<input name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required autocomplete="tel-national"></label>
@@ -155,6 +181,18 @@ input:focus,textarea:focus,select:focus{outline:3px solid #135b3f55;border-color
   <div class="grid" id="grid"></div>
 </section>
 </main>
+
+<dialog id="cropDlg" aria-labelledby="cropTtl">
+  <h2 id="cropTtl">Crop photo</h2>
+  <p class="hint">Drag to move the photo. Pinch or use the slider to zoom.</p>
+  <div class="vp" id="vp" tabindex="0" aria-label="Crop area. Drag, or use the arrow keys, to move the photo."><img id="vimg" alt="" draggable="false"></div>
+  <label class="zoom">Zoom<input type="range" id="zoom" min="1" max="5" step="0.01" value="1"></label>
+  <div class="btns">
+    <button class="ghost" id="cropNo" type="button">Cancel</button>
+    <button class="go" id="cropOk" type="button">Use photo</button>
+  </div>
+</dialog>
+
 <script>
 const CONFIG={
   API:"https://script.google.com/macros/s/AKfycby_qdwwdWizrjrncsvjl7BB5ci-r_jCANc3So2luZmILaaalmjYk45NqqjuL3-gAb52bQ/exec",
@@ -170,7 +208,7 @@ const chips=(el,name,opts)=>$(el).innerHTML=opts.map(o=>`<label class="chip"><in
 chips("#sizes","size",["S","M","L","XL","XXL","XXXL"]);
 $("#styles").innerHTML=["Batting","Bowling","All-Rounder","Wicketkeeper"].map(o=>`<label class="check"><input type="checkbox" name="style" value="${o}"><span>${o}</span></label>`).join("");
 
-// Shrink photos in the browser so uploads stay small (720px is sharp enough for the large cards)
+// Fallback only: shrinks an uncropped photo. Normally the cropper below produces the upload.
 const shrink=(file,max,q)=>new Promise((ok,no)=>{
   const img=new Image(),url=URL.createObjectURL(file);
   img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
@@ -181,6 +219,70 @@ const shrink=(file,max,q)=>new Promise((ok,no)=>{
 });
 
 const msg=(t,err)=>{$("#msg").textContent=t;$("#msg").className="msg"+(err?" err":"")};
+
+/* ---------- Photo cropper (3:4 portrait, same shape as the player card photo) ---------- */
+let cropped=null,cropUrl,isNew=false; // cropped = final JPEG data URL
+let iw,ih,fw,fh,s,x,y,minS;           // image size, frame size, zoom, image offset, minimum zoom
+const dlg=$("#cropDlg"),vp=$("#vp"),vimg=$("#vimg"),zoom=$("#zoom"),ptrs=new Map();
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const measure=()=>{fw=vp.clientWidth;fh=vp.clientHeight;minS=Math.max(fw/iw,fh/ih)};
+const draw=()=>{ // keep the photo covering the frame, then paint
+  s=clamp(s,minS,minS*5);x=clamp(x,fw-iw*s,0);y=clamp(y,fh-ih*s,0);
+  vimg.style.transform=`translate(${x}px,${y}px) scale(${s})`;zoom.value=s/minS;
+};
+const zoomAt=(k,cx,cy)=>{const n=clamp(s*k,minS,minS*5),r=n/s;x=cx-(cx-x)*r;y=cy-(cy-y)*r;s=n;draw()};
+const clearCrop=()=>{cropped=null;$("#photo").value="";$("#pv").hidden=true};
+
+function openCrop(file,fresh){
+  isNew=fresh;dlg.returnValue="";
+  if(cropUrl)URL.revokeObjectURL(cropUrl);
+  cropUrl=URL.createObjectURL(file);
+  vimg.onload=()=>{
+    iw=vimg.naturalWidth;ih=vimg.naturalHeight;
+    vimg.style.width=iw+"px";vimg.style.height=ih+"px";
+    if(!dlg.open)dlg.showModal();
+    measure();s=minS;x=(fw-iw*s)/2;y=(fh-ih*s)/2;draw();vp.focus();
+  };
+  vimg.onerror=()=>{clearCrop();msg("Could not read that image. Try a JPG or PNG photo.",1)};
+  vimg.src=cropUrl;
+}
+$("#photo").onchange=e=>{const f=e.target.files[0];f?openCrop(f,true):clearCrop()};
+$("#recrop").onclick=()=>{const f=$("#photo").files[0];if(f)openCrop(f,false)};
+$("#cropNo").onclick=()=>dlg.close();
+dlg.onclose=()=>{ptrs.clear();if(dlg.returnValue!=="ok"&&isNew)clearCrop()};
+$("#cropOk").onclick=()=>{
+  const sw=fw/s,c=document.createElement("canvas");
+  c.width=Math.min(720,Math.round(sw));c.height=Math.round(c.width*4/3);
+  c.getContext("2d").drawImage(vimg,-x/s,-y/s,sw,fh/s,0,0,c.width,c.height);
+  cropped=c.toDataURL("image/jpeg",.85);
+  $("#pvImg").src=cropped;$("#pv").hidden=false;msg("");
+  dlg.close("ok");
+};
+$("#form").addEventListener("reset",()=>{cropped=null;$("#pv").hidden=true});
+
+// Drag to move, pinch / wheel / slider to zoom, arrow keys to nudge
+vp.onpointerdown=e=>{vp.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY])};
+vp.onpointermove=e=>{
+  if(!ptrs.has(e.pointerId))return;
+  const a=[...ptrs.values()];ptrs.set(e.pointerId,[e.clientX,e.clientY]);const b=[...ptrs.values()];
+  if(b.length===1){x+=b[0][0]-a[0][0];y+=b[0][1]-a[0][1];draw()}
+  else{
+    const d=p=>Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),r=vp.getBoundingClientRect();
+    zoomAt(d(b)/d(a),(b[0][0]+b[1][0])/2-r.left,(b[0][1]+b[1][1])/2-r.top);
+  }
+};
+vp.onpointerup=vp.onpointercancel=e=>ptrs.delete(e.pointerId);
+vp.addEventListener("wheel",e=>{
+  e.preventDefault();const r=vp.getBoundingClientRect();
+  zoomAt(Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top);
+},{passive:false});
+vp.onkeydown=e=>{
+  const m={ArrowLeft:[20,0],ArrowRight:[-20,0],ArrowUp:[0,20],ArrowDown:[0,-20]}[e.key];
+  if(m){e.preventDefault();x+=m[0];y+=m[1];draw()}
+};
+zoom.oninput=()=>zoomAt(zoom.value*minS/s,fw/2,fh/2);
+addEventListener("resize",()=>{if(dlg.open){measure();draw()}});
+
 $("#form").onsubmit=async e=>{
   e.preventDefault();
   const fd=new FormData(e.target),btn=$("#send"),styles=fd.getAll("style");
@@ -189,7 +291,7 @@ $("#form").onsubmit=async e=>{
   d.style=styles.join(", ");d.action="register";
   btn.disabled=true;msg("Uploading, please wait…");
   try{
-    d.photo=await shrink($("#photo").files[0],720,.82);
+    d.photo=cropped||await shrink($("#photo").files[0],720,.82);
     const j=await(await fetch(CONFIG.API,{method:"POST",body:JSON.stringify(d)})).json();
     if(!j.ok)throw fail(j.error);
     $("#doneTxt").textContent=j.approved?"Your player card is now live under Players.":"Your player card appears under Players once the organiser approves it.";
