@@ -1,382 +1,179 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MindAR Image Target Scene Editor</title>
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- A-Frame & MindAR -->
-    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-
-    <!-- Three.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.js"
-            }
-        }
-    </script>
-
-    <style>
-        html,
-        body {
-            margin: 0;
-            padding: 0;
-            height: 100%;
-            overflow: hidden;
-            background-color: #111827;
-        }
-
-        /* Ensure AR container covers full screen */
-        #ar-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw !important;
-            height: 100vh !important;
-            margin: 0;
-            padding: 0;
-            display: none;
-            z-index: 50;
-            overflow: hidden;
-        }
-
-        /* Force A-Frame scene to always cover viewport */
-        #ar-container a-scene,
-        #ar-container canvas,
-        #ar-container video {
-            position: absolute !important;
-            top: 0 !important;
-            left: 0 !important;
-            width: 100% !important;
-            height: 100% !important;
-            object-fit: cover !important;
-        }
-
-        /* Fix MindAR video centering bug on mobile */
-        .mindar-video {
-            width: 100vw !important;
-            height: 100vh !important;
-            left: 0 !important;
-            top: 0 !important;
-            object-fit: cover !important;
-            transform: none !important;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cricket Tournament</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--pitch:#0f4a33;--stripe:#135b3f;--white:#f7f8f3;--ball:#b3261e;--ink:#0e1f17}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:17px/1.5 Barlow,system-ui,sans-serif;color:var(--white);min-height:100vh;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px) fixed}
+.d,h1,h2,.num,.name,.go{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700}
+header{padding:34px 20px 6px;text-align:center}
+h1{font-size:clamp(2.6rem,10vw,4.4rem);line-height:.95}
+header p{opacity:.8;margin-top:8px}
+.tabs{display:flex;gap:4px;background:#0a2e20;padding:4px;border-radius:99px;width:max-content;margin:18px auto 22px}
+.tabs button{font:600 1rem Barlow,sans-serif;border:0;background:none;color:var(--white);padding:9px 24px;border-radius:99px;cursor:pointer}
+.tabs button.on{background:var(--white);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:0 16px 60px}
+form{background:var(--white);color:var(--ink);border-radius:14px;padding:22px;display:grid;gap:18px}
+.f{display:grid;gap:6px;font-weight:600;font-size:.95rem}
+input,textarea,select{font:inherit;font-weight:400;padding:11px 13px;border:2px solid #0e1f1730;border-radius:8px;background:#fff;color:var(--ink);width:100%}
+input:focus,textarea:focus,select:focus{outline:3px solid #135b3f55;border-color:var(--stripe)}
+input[readonly]{background:#e9ece4}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;inset:0;opacity:0;pointer-events:none}
+.chip span{display:block;padding:8px 16px;border:2px solid #0e1f1735;border-radius:99px;font-weight:500;cursor:pointer}
+.chip input:checked+span{background:var(--pitch);border-color:var(--pitch);color:var(--white)}
+.chip input:focus-visible+span{outline:3px solid var(--ball);outline-offset:2px}
+.fee{background:var(--pitch);color:var(--white);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.fee .d{font-size:2.2rem;line-height:1}
+.fee small{display:block;opacity:.8}
+.pay{background:var(--white);color:var(--ink);padding:9px 18px;border-radius:99px;font-weight:600;text-decoration:none}
+.go{font-size:1.6rem;letter-spacing:.03em;background:var(--ball);color:#fff;border:0;padding:12px;border-radius:8px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.msg{font-weight:600;min-height:1.4em}.msg.err{color:var(--ball)}
+.done{background:var(--white);color:var(--ink);border-radius:14px;padding:28px;text-align:center}
+.done h2{font-size:2.4rem;line-height:1}
+.flt{max-width:260px;margin-bottom:16px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:14px}
+.card{background:var(--white);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 6px 18px #0a2e2088}
+.ph{position:relative;aspect-ratio:4/5;background:#cdd3c6}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.num{position:absolute;right:8px;bottom:0;font-size:4.6rem;line-height:.9;color:#fff;text-shadow:0 2px 14px #000b}
+.info{padding:10px 12px 12px}
+.name{font-size:1.5rem;line-height:1.05}
+.meta{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:.9rem}
+.tag{background:var(--ball);color:#fff;font-weight:600;font-size:.8rem;padding:1px 10px;border-radius:99px}
+.sub{margin-top:6px;font-size:.85rem;opacity:.75}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-3px)}}
+</style>
 </head>
-
-<body class="bg-gray-900 text-white font-sans overflow-hidden">
-
-    <!-- Main Container -->
-    <div id="main-container" class="w-full h-screen flex flex-col md:flex-row">
-
-        <!-- Editor UI Panel -->
-        <div id="editor-panel" class="w-full h-1/2 md:h-auto md:w-96 bg-gray-800 p-4 overflow-y-auto flex-shrink-0">
-            <h1 class="text-2xl font-bold mb-4 text-cyan-400">AR Scene Editor</h1>
-
-            <!-- File Uploads -->
-            <div class="space-y-4 mb-6">
-                <div>
-                    <label for="target-image-input" class="block text-sm font-medium mb-1">1. Upload Target Image (for
-                        preview)</label>
-                    <input type="file" id="target-image-input" accept="image/png, image/jpeg"
-                        class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-cyan-500 file:text-white hover:file:bg-cyan-600 transition-colors cursor-pointer" />
-                </div>
-                <div>
-                    <label for="mind-file-input" class="block text-sm font-medium mb-1">2. Upload .mind File</label>
-                    <input type="file" id="mind-file-input" accept=".mind"
-                        class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-cyan-500 file:text-white hover:file:bg-cyan-600 transition-colors cursor-pointer" />
-                </div>
-                <div>
-                    <label for="model-input" class="block text-sm font-medium mb-1">3. Upload 3D Model (.glb)</label>
-                    <input type="file" id="model-input" accept=".glb"
-                        class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-cyan-500 file:text-white hover:file:bg-cyan-600 transition-colors cursor-pointer" />
-                </div>
-            </div>
-
-            <!-- Transform Controls -->
-            <div id="controls" class="space-y-4 hidden">
-                <h2 class="text-lg font-semibold border-b border-gray-600 pb-2">Transform Controls</h2>
-
-                <!-- Position -->
-                <div class="control-group">
-                    <h3 class="font-medium mb-1">Position</h3>
-                    <div class="grid grid-cols-2 gap-2 items-center">
-                        <label>X:</label><input type="range" id="pos-x" min="-2" max="2" step="0.01" value="0"
-                            class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
-                        <label>Y:</label><input type="range" id="pos-y" min="-2" max="2" step="0.01" value="0"
-                            class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
-                        <label>Z:</label><input type="range" id="pos-z" min="-2" max="2" step="0.01" value="0"
-                            class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
-                    </div>
-                </div>
-
-                <!-- Rotation -->
-                <div class="control-group">
-                    <h3 class="font-medium mb-1">Rotation</h3>
-                    <div class="grid grid-cols-2 gap-2 items-center">
-                        <label>X:</label><input type="range" id="rot-x" min="0" max="360" step="1" value="0"
-                            class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
-                        <label>Y:</label><input type="range" id="rot-y" min="0" max="360" step="1" value="0"
-                            class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
-                        <label>Z:</label><input type="range" id="rot-z" min="0" max="360" step="1" value="0"
-                            class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
-                    </div>
-                </div>
-
-                <!-- Scale -->
-                <div class="control-group">
-                    <h3 class="font-medium mb-1">Scale</h3>
-                    <div class="grid grid-cols-2 gap-2 items-center">
-                        <label>All Axes:</label><input type="range" id="scale" min="0.01" max="3" step="0.01" value="1"
-                            class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
-                    </div>
-                </div>
-
-                <button id="reset-btn"
-                    class="w-full bg-gray-600 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-md transition-colors">Reset
-                    Transforms</button>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="mt-8">
-                <button id="save-scene-btn" disabled
-                    class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-4 rounded-md transition-colors disabled:bg-gray-500 disabled:cursor-not-allowed">
-                    Save Scene
-                </button>
-                <button id="start-ar-btn" disabled
-                    class="w-full mt-2 bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-4 rounded-md transition-colors disabled:bg-gray-500 disabled:cursor-not-allowed">
-                    Start AR
-                </button>
-            </div>
-            <p id="status-message" class="text-center text-yellow-400 mt-4 text-sm"></p>
-        </div>
-
-        <!-- 3D Editor Canvas -->
-        <div id="editor-canvas-container" class="flex-grow bg-gray-900 relative">
-            <div id="editor-placeholder" class="absolute inset-0 flex items-center justify-center text-gray-500">
-                <p>Upload files to begin editing</p>
-            </div>
-        </div>
-
+<body>
+<header>
+  <h1 id="title"></h1>
+  <p>Register your player. Entry fee ₹250.</p>
+</header>
+<nav class="tabs">
+  <button class="on" data-v="reg">Register</button>
+  <button data-v="pl">Players</button>
+</nav>
+<main>
+<section id="reg">
+  <div class="done" id="gate"><p id="gtxt">Checking your team link…</p></div>
+  <form id="form" hidden>
+    <label class="f">Team<input id="team" name="team" readonly></label>
+    <label class="f">Player photo<input id="photo" type="file" accept="image/*" required></label>
+    <label class="f">Player name<input name="name" required maxlength="60" autocomplete="name"></label>
+    <div class="row">
+      <label class="f">Mobile number<input name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required autocomplete="tel-national"></label>
+      <label class="f">Age<input name="age" type="number" min="10" max="70" required></label>
     </div>
+    <label class="f">Delhi address<textarea name="address" rows="2" required maxlength="200"></textarea></label>
+    <div class="f">Jersey size<div class="chips" id="sizes"></div></div>
+    <div class="row">
+      <label class="f">Name on jersey<input name="jerseyName" required maxlength="20"></label>
+      <label class="f">Jersey number<input name="jerseyNum" type="number" min="0" max="999" required></label>
+    </div>
+    <div class="f">Player style<div class="chips" id="styles"></div></div>
+    <div class="fee">
+      <div><span class="d">₹250</span><small>Pay to <span id="upi"></span>, then enter the transaction ID.</small></div>
+      <a class="pay" id="pay">Pay with UPI</a>
+    </div>
+    <label class="f">UPI transaction ID (12 digits)<input name="utr" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" required></label>
+    <button class="go" id="send">Register player</button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+  <div class="done" id="done" hidden>
+    <h2>Registration received</h2>
+    <p>Your player card appears under Players once the organiser confirms your payment.</p>
+  </div>
+</section>
+<section id="pl" hidden>
+  <select class="flt" id="flt" aria-label="Filter by team"></select>
+  <div class="grid" id="grid"></div>
+</section>
+</main>
+<script>
+const CONFIG={
+  API:"PASTE_APPS_SCRIPT_URL_HERE",
+  UPI:"yourname@upi",
+  NAME:"Cricket Tournament",
+  FEE:250
+};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+document.title=CONFIG.NAME;$("#title").textContent=CONFIG.NAME;
+$("#upi").textContent=CONFIG.UPI;
+$("#pay").href=`upi://pay?pa=${CONFIG.UPI}&pn=${encodeURIComponent(CONFIG.NAME)}&am=${CONFIG.FEE}&cu=INR`;
 
-    <!-- AR View -->
-    <div id="ar-container"></div>
-    <button id="exit-ar-btn"
-        class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[10000] bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-colors">
-        Exit AR
-    </button>
+// Team link: index.html?t=CODE, created on the admin page
+const code=new URLSearchParams(location.search).get("t");
+(async()=>{
+  try{
+    const j=code&&await(await fetch(`${CONFIG.API}?action=team&code=${encodeURIComponent(code)}`)).json();
+    if(!j||!j.ok)throw 0;
+    $("#team").value=j.team;$("#gate").hidden=true;$("#form").hidden=false;
+  }catch{$("#gtxt").textContent="Registration is through your team link. Ask your team organiser to send it again."}
+})();
 
-    <script type="module">
-        import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/loaders/GLTFLoader.js';
-        import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/controls/OrbitControls.js';
+const chips=(el,name,opts)=>$(el).innerHTML=opts.map(o=>`<label class="chip"><input type="radio" name="${name}" value="${o}" required><span>${o}</span></label>`).join("");
+chips("#sizes","size",["S","M","L","XL","XXL","XXXL"]);
+chips("#styles","style",["Batting","Bowling","All-Rounder"]);
 
-        const editorPanel = document.getElementById('editor-panel');
-        const editorCanvasContainer = document.getElementById('editor-canvas-container');
-        const editorPlaceholder = document.getElementById('editor-placeholder');
-        const controlsDiv = document.getElementById('controls');
-        const targetImageInput = document.getElementById('target-image-input');
-        const mindFileInput = document.getElementById('mind-file-input');
-        const modelInput = document.getElementById('model-input');
-        const saveSceneBtn = document.getElementById('save-scene-btn');
-        const startArBtn = document.getElementById('start-ar-btn');
-        const exitArBtn = document.getElementById('exit-ar-btn');
-        const arContainer = document.getElementById('ar-container');
-        const mainContainer = document.getElementById('main-container');
-        const statusMessage = document.getElementById('status-message');
-        const resetBtn = document.getElementById('reset-btn');
+// Shrink photos in the browser so uploads stay small
+const shrink=(file,max,q)=>new Promise((ok,no)=>{
+  const img=new Image();
+  img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
+    c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",q))};
+  img.onerror=()=>no(new Error("Could not read that image."));
+  img.src=URL.createObjectURL(file);
+});
 
-        let scene, camera, renderer, model, targetPlane, controls;
-        let targetImageUrl, mindFileUrl, modelUrl;
-        let savedSceneConfig = null;
+const msg=(t,err)=>{$("#msg").textContent=t;$("#msg").className="msg"+(err?" err":"")};
+$("#form").onsubmit=async e=>{
+  e.preventDefault();
+  const btn=$("#send"),d=Object.fromEntries(new FormData(e.target));
+  d.action="register";d.code=code;delete d.team;
+  btn.disabled=true;msg("Uploading, please wait…");
+  try{
+    d.photo=await shrink($("#photo").files[0],480,.82);
+    const j=await(await fetch(CONFIG.API,{method:"POST",body:JSON.stringify(d)})).json();
+    if(!j.ok)throw new Error(j.error);
+    $("#form").hidden=true;$("#done").hidden=false;
+  }catch(err){msg(err.message||"Could not submit. Check your connection and try again.",1);btn.disabled=false}
+};
 
-        const initEditor = () => {
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x111827);
+// Tabs
+let loaded=false,all=[];
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  $("#reg").hidden=b.dataset.v!=="reg";$("#pl").hidden=b.dataset.v!=="pl";
+  if(b.dataset.v==="pl"&&!loaded){loaded=true;load()}
+});
+if(location.hash==="#players")document.querySelector("[data-v=pl]").click();
 
-            camera = new THREE.PerspectiveCamera(75, editorCanvasContainer.clientWidth / editorCanvasContainer.clientHeight, 0.1, 1000);
-            camera.position.z = 2;
-
-            renderer = new THREE.WebGLRenderer({ antialias: true });
-            renderer.setSize(editorCanvasContainer.clientWidth, editorCanvasContainer.clientHeight);
-            renderer.setPixelRatio(window.devicePixelRatio);
-            editorCanvasContainer.appendChild(renderer.domElement);
-            editorPlaceholder.style.display = 'none';
-
-            const ambient = new THREE.AmbientLight(0xffffff, 0.8);
-            scene.add(ambient);
-            const dir = new THREE.DirectionalLight(0xffffff, 1);
-            dir.position.set(5, 10, 7.5);
-            scene.add(dir);
-
-            controls = new OrbitControls(camera, renderer.domElement);
-            controls.enableDamping = true;
-
-            const animate = () => {
-                requestAnimationFrame(animate);
-                controls.update();
-                renderer.render(scene, camera);
-            };
-            animate();
-        };
-
-        window.addEventListener('resize', () => {
-            if (!renderer) return;
-            const w = editorCanvasContainer.clientWidth;
-            const h = editorCanvasContainer.clientHeight;
-            camera.aspect = w / h;
-            camera.updateProjectionMatrix();
-            renderer.setSize(w, h);
-        });
-
-        const updateStatus = (msg, type = 'info') => {
-            statusMessage.textContent = msg;
-            statusMessage.className = 'text-center mt-4 text-sm ' + (type === 'success' ? 'text-green-400' : type === 'error' ? 'text-red-400' : 'text-yellow-400');
-        };
-
-        const updateButtonStates = () => {
-            const ready = targetImageUrl && mindFileUrl && modelUrl;
-            saveSceneBtn.disabled = !ready;
-            if (ready && !savedSceneConfig) updateStatus('All files loaded. Please position your model and save.', 'info');
-        };
-
-        targetImageInput.addEventListener('change', e => {
-            const file = e.target.files[0];
-            if (!file) return;
-            targetImageUrl = URL.createObjectURL(file);
-            if (!scene) initEditor();
-            if (targetPlane) scene.remove(targetPlane);
-
-            const texLoader = new THREE.TextureLoader();
-            texLoader.load(targetImageUrl, tex => {
-                const geo = new THREE.PlaneGeometry(1, tex.image.height / tex.image.width);
-                const mat = new THREE.MeshBasicMaterial({ map: tex });
-                targetPlane = new THREE.Mesh(geo, mat);
-                scene.add(targetPlane);
-            });
-            updateButtonStates();
-        });
-
-        mindFileInput.addEventListener('change', e => {
-            const file = e.target.files[0];
-            if (!file) return;
-            mindFileUrl = URL.createObjectURL(file);
-            updateButtonStates();
-        });
-
-        modelInput.addEventListener('change', e => {
-            const file = e.target.files[0];
-            if (!file) return;
-            modelUrl = URL.createObjectURL(file);
-            if (!scene) initEditor();
-
-            const loader = new GLTFLoader();
-            loader.load(modelUrl, gltf => {
-                if (model) scene.remove(model);
-                model = gltf.scene;
-                const box = new THREE.Box3().setFromObject(model);
-                const center = box.getCenter(new THREE.Vector3());
-                const size = box.getSize(new THREE.Vector3());
-                const scale = 1 / Math.max(size.x, size.y, size.z);
-                model.position.sub(center.multiplyScalar(scale));
-                model.scale.set(scale, scale, scale);
-                scene.add(model);
-                controlsDiv.style.display = 'block';
-                resetTransforms();
-            }, undefined, () => updateStatus('Error loading model', 'error'));
-            updateButtonStates();
-        });
-
-        const transformInputs = ['pos-x', 'pos-y', 'pos-z', 'rot-x', 'rot-y', 'rot-z', 'scale'];
-        transformInputs.forEach(id => {
-            document.getElementById(id).addEventListener('input', () => {
-                if (!model) return;
-                const px = +document.getElementById('pos-x').value;
-                const py = +document.getElementById('pos-y').value;
-                const pz = +document.getElementById('pos-z').value;
-                const rx = THREE.MathUtils.degToRad(+document.getElementById('rot-x').value);
-                const ry = THREE.MathUtils.degToRad(+document.getElementById('rot-y').value);
-                const rz = THREE.MathUtils.degToRad(+document.getElementById('rot-z').value);
-                const s = +document.getElementById('scale').value;
-                model.position.set(px, py, pz);
-                model.rotation.set(rx, ry, rz);
-                model.scale.set(s, s, s);
-                savedSceneConfig = null;
-                startArBtn.disabled = true;
-                updateStatus('Scene changed. Save before starting AR.', 'warning');
-            });
-        });
-
-        const resetTransforms = () => {
-            ['pos-x', 'pos-y', 'pos-z', 'rot-x', 'rot-y', 'rot-z', 'scale'].forEach(id => {
-                const el = document.getElementById(id);
-                el.value = id === 'scale' ? 1 : 0;
-                el.dispatchEvent(new Event('input'));
-            });
-        };
-        resetBtn.addEventListener('click', resetTransforms);
-
-        saveSceneBtn.addEventListener('click', () => {
-            savedSceneConfig = {
-                position: `${document.getElementById('pos-x').value} ${document.getElementById('pos-y').value} ${document.getElementById('pos-z').value}`,
-                rotation: `${document.getElementById('rot-x').value} ${document.getElementById('rot-y').value} ${document.getElementById('rot-z').value}`,
-                scale: `${document.getElementById('scale').value} ${document.getElementById('scale').value} ${document.getElementById('scale').value}`
-            };
-            startArBtn.disabled = false;
-            updateStatus('Scene saved successfully!', 'success');
-        });
-
-        startArBtn.addEventListener('click', () => {
-            if (!savedSceneConfig) return alert("Save the scene first!");
-
-            const sceneEl = document.createElement('a-scene');
-            sceneEl.setAttribute('mindar-image', `imageTargetSrc: ${mindFileUrl}; autoStart: true; uiLoading: no; uiError: no; uiScanning: no;`);
-            sceneEl.setAttribute('color-space', 'sRGB');
-            sceneEl.setAttribute('renderer', 'colorManagement: true, physicallyCorrectLights');
-            sceneEl.setAttribute('vr-mode-ui', 'enabled: false');
-            sceneEl.setAttribute('device-orientation-permission-ui', 'enabled: false');
-
-            const cam = document.createElement('a-camera');
-            cam.setAttribute('position', '0 0 0');
-            cam.setAttribute('look-controls', 'enabled: false');
-            sceneEl.appendChild(cam);
-
-            const target = document.createElement('a-entity');
-            target.setAttribute('mindar-image-target', 'targetIndex: 0');
-
-            const modelEl = document.createElement('a-gltf-model');
-            modelEl.setAttribute('src', modelUrl);
-            modelEl.setAttribute('position', savedSceneConfig.position);
-            modelEl.setAttribute('rotation', savedSceneConfig.rotation);
-            modelEl.setAttribute('scale', savedSceneConfig.scale);
-            modelEl.setAttribute('animation-mixer', '');
-            target.appendChild(modelEl);
-
-            sceneEl.appendChild(target);
-            arContainer.innerHTML = '';
-            arContainer.appendChild(sceneEl);
-
-            mainContainer.style.display = 'none';
-            arContainer.style.display = 'block';
-            exitArBtn.style.display = 'block';
-        });
-
-        exitArBtn.addEventListener('click', () => {
-            mainContainer.style.display = 'flex';
-            arContainer.style.display = 'none';
-            exitArBtn.style.display = 'none';
-            const sceneEl = arContainer.querySelector('a-scene');
-            if (sceneEl && sceneEl.systems['mindar-image-system']) sceneEl.systems['mindar-image-system'].stop();
-        });
-    </script>
-
+// Player cards
+const card=p=>`<article class="card"><div class="ph"><img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy"><span class="num">${esc(p.jerseyNum)}</span></div>
+<div class="info"><h3 class="name">${esc(p.name)}</h3><div class="meta"><span class="tag">${esc(p.style)}</span><span>Age ${esc(p.age)}</span></div>
+<p class="sub">${esc(p.team)}${p.jerseyName?" · "+esc(p.jerseyName):""}</p></div></article>`;
+const draw=()=>{const t=$("#flt").value,l=all.filter(p=>!t||p.team===t);
+  $("#grid").innerHTML=l.length?l.map(card).join(""):"<p>No confirmed players yet.</p>"};
+async function load(){
+  $("#grid").innerHTML="<p>Loading players…</p>";
+  try{
+    all=(await(await fetch(CONFIG.API)).json()).players;
+    const teams=[...new Set(all.map(p=>p.team))].sort();
+    $("#flt").innerHTML='<option value="">All teams</option>'+teams.map(t=>`<option>${esc(t)}</option>`).join("");
+    draw();
+  }catch{$("#grid").innerHTML="<p>Could not load players. Refresh to try again.</p>"}
+}
+$("#flt").onchange=draw;
+</script>
 </body>
-
 </html>
