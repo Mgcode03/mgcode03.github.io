@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tournament admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--pitch:#0f4a33;--stripe:#135b3f;--white:#f7f8f3;--ball:#b3261e;--ink:#0e1f17}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:17px/1.5 Barlow,system-ui,sans-serif;color:var(--white);min-height:100vh;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px) fixed}
+h1,h2,button.go{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700}
+header{padding:34px 20px 18px;text-align:center}
+h1{font-size:clamp(2.4rem,9vw,3.6rem);line-height:.95}
+main{max-width:640px;margin:0 auto;padding:0 16px 60px}
+.panel{background:var(--white);color:var(--ink);border-radius:14px;padding:22px;display:grid;gap:14px}
+.f{display:grid;gap:6px;font-weight:600;font-size:.95rem}
+input{font:inherit;font-weight:400;padding:11px 13px;border:2px solid #0e1f1730;border-radius:8px;background:#fff;color:var(--ink);width:100%}
+input:focus{outline:3px solid #135b3f55;border-color:var(--stripe)}
+button{font:inherit;cursor:pointer}
+button.go{font-size:1.4rem;background:var(--ball);color:#fff;border:0;padding:10px 20px;border-radius:8px}
+button.go:disabled{opacity:.6;cursor:wait}
+.msg{font-weight:600;min-height:1.4em}.msg.err{color:var(--ball)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.bar h2{font-size:2rem;line-height:1}
+.link{background:none;border:2px solid var(--white);color:var(--white);padding:6px 16px;border-radius:99px;font-weight:600}
+.add{display:flex;gap:10px;margin-bottom:6px}
+.add input{flex:1}
+.add .msg{color:var(--white)}
+ul{list-style:none;padding:0;display:grid;gap:12px}
+.team{background:var(--white);color:var(--ink);border-radius:10px;padding:14px 16px;display:grid;gap:10px}
+.team h2{font-size:1.7rem;line-height:1}
+.team small{opacity:.75}
+.team input{font-size:.85rem;background:#eef0e8}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button,.acts a{font-weight:600;font-size:.95rem;padding:7px 16px;border-radius:99px;border:2px solid var(--pitch);background:var(--pitch);color:var(--white);text-decoration:none}
+.acts a{background:none;color:var(--pitch)}
+.acts .x{background:none;color:var(--ball);border-color:var(--ball);margin-left:auto}
+.empty{text-align:center;opacity:.85}
+</style>
+</head>
+<body>
+<header><h1>Tournament admin</h1></header>
+<main>
+<form class="panel" id="login">
+  <label class="f">Admin ID<input name="id" required autocomplete="username"></label>
+  <label class="f">Password<input name="password" type="password" required autocomplete="current-password"></label>
+  <button class="go">Log in</button>
+  <p class="msg" id="lmsg" role="status"></p>
+</form>
+
+<section id="panel" hidden>
+  <div class="bar"><h2>Teams</h2><button class="link" id="out">Log out</button></div>
+  <form class="add" id="add">
+    <input name="team" placeholder="New team name" maxlength="40" required aria-label="New team name">
+    <button class="go">Add team</button>
+  </form>
+  <p class="msg" id="pmsg" role="status" style="color:var(--white)"></p>
+  <ul id="list"></ul>
+</section>
+</main>
+<script>
+const API="PASTE_APPS_SCRIPT_URL_HERE"; // same URL as in index.html
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let token=sessionStorage.getItem("tok");
+
+const post=async b=>(await fetch(API,{method:"POST",body:JSON.stringify(b)})).json();
+const call=async b=>{
+  const j=await post({...b,token});
+  if(j.expired){showLogin(j.error)}
+  return j;
+};
+const note=(el,t,err)=>{$(el).textContent=t;$(el).className="msg"+(err?" err":"")};
+
+function showLogin(t){
+  token=null;sessionStorage.removeItem("tok");
+  $("#panel").hidden=true;$("#login").hidden=false;note("#lmsg",t||"");
+}
+function showPanel(){$("#login").hidden=true;$("#panel").hidden=false;run(()=>call({action:"teams"}))}
+
+// Team links point to index.html next to this page
+const link=code=>{const u=new URL("index.html",location.href);u.searchParams.set("t",code);return u.href};
+function render(teams){
+  $("#list").innerHTML=teams.length?teams.map(t=>`<li class="team" data-c="${esc(t.code)}">
+    <div><h2>${esc(t.name)}</h2><small>${t.players} player${t.players==1?"":"s"} registered</small></div>
+    <input readonly value="${esc(link(t.code))}" aria-label="Registration link for ${esc(t.name)}">
+    <div class="acts">
+      <button data-a="copy">Copy link</button>
+      <a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Register the "+t.name+" players here: "+link(t.code))}">Send on WhatsApp</a>
+      <button class="x" data-a="del">Delete</button>
+    </div></li>`).join(""):'<li class="empty">No teams yet. Add the first one above.</li>';
+}
+async function run(f){
+  try{const j=await f();if(!j.ok)throw new Error(j.error);render(j.teams);note("#pmsg","");return true}
+  catch(err){note("#pmsg",err.message||"Could not reach the server.",1);return false}
+}
+
+$("#login").onsubmit=async e=>{
+  e.preventDefault();
+  const btn=e.target.querySelector("button");btn.disabled=true;note("#lmsg","Checking…");
+  try{
+    const j=await post({action:"login",...Object.fromEntries(new FormData(e.target))});
+    if(!j.ok)throw new Error(j.error);
+    token=j.token;sessionStorage.setItem("tok",token);e.target.reset();note("#lmsg","");showPanel();
+  }catch(err){note("#lmsg",err.message||"Could not reach the server.",1)}
+  btn.disabled=false;
+};
+$("#add").onsubmit=async e=>{
+  e.preventDefault();
+  if(await run(()=>call({action:"addTeam",name:e.target.team.value})))e.target.reset();
+};
+$("#out").onclick=async()=>{try{await call({action:"logout"})}catch{}showLogin()};
+$("#list").onclick=async e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  const li=b.closest("li"),box=li.querySelector("input");
+  if(b.dataset.a==="copy"){
+    try{await navigator.clipboard.writeText(box.value)}catch{box.select();document.execCommand("copy")}
+    b.textContent="Copied";setTimeout(()=>b.textContent="Copy link",1500);
+  }else if(confirm("Delete this team? Its link stops working. Players already registered stay in the sheet.")){
+    run(()=>call({action:"delTeam",code:li.dataset.c}));
+  }
+};
+if(token)showPanel();
+</script>
+</body>
+</html>
