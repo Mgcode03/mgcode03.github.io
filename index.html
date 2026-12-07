@@ -12,13 +12,16 @@
 [hidden]{display:none!important}
 body{font:17px/1.5 Barlow,system-ui,sans-serif;color:var(--white);min-height:100vh;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px) fixed}
 .d,h1,h2,.num,.name,.go{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700}
-header{padding:34px 20px 6px;text-align:center}
+header{position:relative;padding:58px 20px 6px;text-align:center}
+.admin{position:absolute;top:14px;right:14px;color:var(--white);background:#0a2e2066;border:2px solid #f7f8f355;padding:5px 16px;border-radius:99px;font-weight:600;font-size:.95rem;text-decoration:none}
+.admin:focus-visible{outline:3px solid var(--white);outline-offset:2px}
 h1{font-size:clamp(2.6rem,10vw,4.4rem);line-height:.95}
 header p{opacity:.8;margin-top:8px}
 .tabs{display:flex;gap:4px;background:#0a2e20;padding:4px;border-radius:99px;width:max-content;margin:18px auto 22px}
 .tabs button{font:600 1rem Barlow,sans-serif;border:0;background:none;color:var(--white);padding:9px 24px;border-radius:99px;cursor:pointer}
 .tabs button.on{background:var(--white);color:var(--ink)}
-main{max-width:640px;margin:0 auto;padding:0 16px 60px}
+main{max-width:1000px;margin:0 auto;padding:0 16px 60px}
+#reg{max-width:640px;margin:0 auto}
 form{background:var(--white);color:var(--ink);border-radius:14px;padding:22px;display:grid;gap:18px}
 .f{display:grid;gap:6px;font-weight:600;font-size:.95rem}
 input,textarea,select{font:inherit;font-weight:400;padding:11px 13px;border:2px solid #0e1f1730;border-radius:8px;background:#fff;color:var(--ink);width:100%}
@@ -41,30 +44,32 @@ input[readonly]{background:#e9ece4}
 .done{background:var(--white);color:var(--ink);border-radius:14px;padding:28px;text-align:center}
 .done h2{font-size:2.4rem;line-height:1}
 .flt{max-width:260px;margin-bottom:16px;color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:14px}
-.card{background:var(--white);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 6px 18px #0a2e2088}
-.ph{position:relative;aspect-ratio:4/5;background:#cdd3c6}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.num{position:absolute;right:8px;bottom:0;font-size:4.6rem;line-height:.9;color:#fff;text-shadow:0 2px 14px #000b}
-.info{padding:10px 12px 12px}
-.name{font-size:1.5rem;line-height:1.05}
-.meta{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:.9rem}
-.tag{background:var(--ball);color:#fff;font-weight:600;font-size:.8rem;padding:1px 10px;border-radius:99px}
-.sub{margin-top:6px;font-size:.85rem;opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
+.card{display:grid;grid-template-columns:minmax(120px,36%) 1fr;min-height:220px;background:var(--white);color:var(--ink);border-radius:12px;overflow:hidden;box-shadow:0 6px 18px #0a2e2088}
+.ph{position:relative;background:#cdd3c6}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.num{position:absolute;left:10px;bottom:2px;font-size:4.6rem;line-height:.9;color:#fff;text-shadow:0 2px 14px #000b}
+.info{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.team{font-weight:600;font-size:.9rem;color:var(--ball)}
+.name{font-size:2.2rem;line-height:1}
+.tag{align-self:flex-start;background:var(--ball);color:#fff;font-weight:600;font-size:.85rem;padding:2px 12px;border-radius:99px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:.95rem;margin-top:auto}
+.facts dt{opacity:.65}.facts dd{font-weight:600}
 @media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-3px)}}
 </style>
 </head>
 <body>
 <header>
+  <a class="admin" href="admin.html">Admin</a>
   <h1 id="title"></h1>
-  <p>Register your player. Entry fee ₹250.</p>
+  <p>Entry fee ₹250 per player.</p>
 </header>
 <nav class="tabs">
-  <button class="on" data-v="reg">Register</button>
-  <button data-v="pl">Players</button>
+  <button class="on" data-v="pl">Players</button>
+  <button data-v="reg">Register</button>
 </nav>
 <main>
-<section id="reg">
+<section id="reg" hidden>
   <div class="done" id="gate"><p id="gtxt">Checking your team link…</p></div>
   <form id="form" hidden>
     <label class="f">Team<input id="team" name="team" readonly></label>
@@ -80,7 +85,9 @@ input[readonly]{background:#e9ece4}
       <label class="f">Name on jersey<input name="jerseyName" required maxlength="20"></label>
       <label class="f">Jersey number<input name="jerseyNum" type="number" min="0" max="999" required></label>
     </div>
-    <div class="f">Player style<div class="chips" id="styles"></div></div>
+    <div class="f">Player role<div class="chips" id="styles"></div></div>
+    <div class="f">Batting hand<div class="chips" id="bats"></div></div>
+    <label class="f">Bowling style<select name="bowl" id="bowl" required></select></label>
     <div class="fee">
       <div><span class="d">₹250</span><small>Pay to <span id="upi"></span>, then enter the transaction ID.</small></div>
       <a class="pay" id="pay">Pay with UPI</a>
@@ -94,14 +101,14 @@ input[readonly]{background:#e9ece4}
     <p>Your player card appears under Players once the organiser confirms your payment.</p>
   </div>
 </section>
-<section id="pl" hidden>
+<section id="pl">
   <select class="flt" id="flt" aria-label="Filter by team"></select>
   <div class="grid" id="grid"></div>
 </section>
 </main>
 <script>
 const CONFIG={
-  API:"https://script.google.com/macros/s/AKfycby_qdwwdWizrjrncsvjl7BB5ci-r_jCANc3So2luZmILaaalmjYk45NqqjuL3-gAb52bQ/exec",
+  API:"PASTE_APPS_SCRIPT_URL_HERE",
   UPI:"yourname@upi",
   NAME:"Cricket Tournament",
   FEE:250
@@ -124,7 +131,10 @@ const code=new URLSearchParams(location.search).get("t");
 
 const chips=(el,name,opts)=>$(el).innerHTML=opts.map(o=>`<label class="chip"><input type="radio" name="${name}" value="${o}" required><span>${o}</span></label>`).join("");
 chips("#sizes","size",["S","M","L","XL","XXL","XXXL"]);
-chips("#styles","style",["Batting","Bowling","All-Rounder"]);
+chips("#styles","style",["Batting","Bowling","All-Rounder","Wicketkeeper"]);
+chips("#bats","bat",["Right-hand","Left-hand"]);
+const bowls=["Does not bowl","Right-arm fast","Right-arm fast-medium","Right-arm medium pace","Right-arm off spin","Right-arm leg spin","Left-arm fast","Left-arm fast-medium","Left-arm medium pace","Left-arm orthodox spin","Left-arm wrist spin"];
+$("#bowl").innerHTML='<option value="" disabled selected>Choose one</option>'+bowls.map(b=>`<option>${b}</option>`).join("");
 
 // Shrink photos in the browser so uploads stay small
 const shrink=(file,max,q)=>new Promise((ok,no)=>{
@@ -156,12 +166,11 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
   $("#reg").hidden=b.dataset.v!=="reg";$("#pl").hidden=b.dataset.v!=="pl";
   if(b.dataset.v==="pl"&&!loaded){loaded=true;load()}
 });
-if(location.hash==="#players")document.querySelector("[data-v=pl]").click();
 
 // Player cards
 const card=p=>`<article class="card"><div class="ph"><img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy"><span class="num">${esc(p.jerseyNum)}</span></div>
-<div class="info"><h3 class="name">${esc(p.name)}</h3><div class="meta"><span class="tag">${esc(p.style)}</span><span>Age ${esc(p.age)}</span></div>
-<p class="sub">${esc(p.team)}${p.jerseyName?" · "+esc(p.jerseyName):""}</p></div></article>`;
+<div class="info"><span class="team">${esc(p.team)}</span><h3 class="name">${esc(p.name)}</h3><span class="tag">${esc(p.style)}</span>
+<dl class="facts"><dt>Age</dt><dd>${esc(p.age)}</dd><dt>Batting</dt><dd>${esc(p.bat||"-")}</dd><dt>Bowling</dt><dd>${esc(p.bowl||"-")}</dd><dt>Jersey name</dt><dd>${esc(p.jerseyName)}</dd></dl></div></article>`;
 const draw=()=>{const t=$("#flt").value,l=all.filter(p=>!t||p.team===t);
   $("#grid").innerHTML=l.length?l.map(card).join(""):"<p>No confirmed players yet.</p>"};
 async function load(){
@@ -174,6 +183,8 @@ async function load(){
   }catch{$("#grid").innerHTML="<p>Could not load players. Refresh to try again.</p>"}
 }
 $("#flt").onchange=draw;
+// Players tab is the default; a team link opens the registration form
+if(code)document.querySelector("[data-v=reg]").click();else{loaded=true;load()}
 </script>
 </body>
 </html>
