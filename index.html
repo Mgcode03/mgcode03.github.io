@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
 <style>
 :root{--pitch:#0f4a33;--stripe:#135b3f;--white:#f7f8f3;--ball:#b3261e;--ink:#0e1f17;--gold:#d9b45b;--gold-hi:#f3e0a2;--gold-lo:#8d6a26}
 *{box-sizing:border-box;margin:0}
@@ -56,6 +57,25 @@ input:focus,textarea:focus,select:focus{outline:3px solid #135b3f55;border-color
 .done{background:var(--white);color:var(--ink);border-radius:14px;padding:28px;text-align:center;display:grid;gap:12px;justify-items:center}
 .done h2{font-size:2.4rem;line-height:1}
 .again{font:600 1rem Barlow,sans-serif;background:var(--pitch);color:var(--white);border:0;padding:9px 22px;border-radius:99px;cursor:pointer}
+
+/* Photo preview bar */
+.preview-row{display:flex;align-items:center;gap:12px;margin-top:6px;padding:8px 10px;border:1px solid #0e1f1722;border-radius:8px;background:#0f4a330a}
+.preview-row img{width:48px;height:60px;object-fit:cover;border-radius:6px;background:#0e1f1715}
+.preview-info{flex:1;font-size:.85rem;font-weight:500;color:var(--pitch)}
+.recrop-btn{font:600 .82rem Barlow,sans-serif;background:var(--white);color:var(--ink);border:1px solid #0e1f1735;padding:5px 12px;border-radius:6px;cursor:pointer}
+
+/* Crop modal */
+.modal{position:fixed;inset:0;z-index:100;background:#04160ee6;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:var(--white);color:var(--ink);border-radius:14px;width:100%;max-width:520px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px #000a}
+.modal-head{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #0e1f1718}
+.modal-head h3{font:700 1.3rem 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--pitch);letter-spacing:.03em}
+.crop-area{width:100%;height:min(58vh,420px);background:#0e1f17;overflow:hidden}
+.crop-area img{display:block;max-width:100%}
+.modal-foot{padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;border-top:1px solid #0e1f1718;background:#f7f8f3}
+.m-btn{font:600 .9rem Barlow,sans-serif;padding:9px 16px;border-radius:8px;border:1px solid #0e1f1730;background:#fff;color:var(--ink);cursor:pointer}
+.m-btn.primary{background:var(--pitch);border-color:var(--pitch);color:#fff}
+.m-btn:disabled{opacity:.6;cursor:wait}
+
 @media(max-width:420px){.row,.checks{grid-template-columns:1fr}}
 </style>
 </head>
@@ -74,7 +94,15 @@ input:focus,textarea:focus,select:focus{outline:3px solid #135b3f55;border-color
     <button class="close-btn" id="close" type="button">Close</button>
   </div>
   <form id="form">
-    <label class="f">Player photo <small>(high-resolution photo for auction display)</small><input id="photo" type="file" accept="image/*" required></label>
+    <div class="f">
+      <label for="photo">Player photo <small>(high-resolution photo for auction display)</small></label>
+      <input id="photo" type="file" accept="image/*" required>
+      <div class="preview-row" id="previewRow" hidden>
+        <img id="previewImg" alt="Selected photo preview">
+        <span class="preview-info" id="previewStatus">Photo ready</span>
+        <button class="recrop-btn" id="recropBtn" type="button">Crop</button>
+      </div>
+    </div>
     <label class="f">Player name<input name="name" required maxlength="60" autocomplete="name"></label>
     <div class="row">
       <label class="f">Mobile number<input name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required autocomplete="tel-national"></label>
@@ -98,6 +126,24 @@ input:focus,textarea:focus,select:focus{outline:3px solid #135b3f55;border-color
   </div>
 </main>
 
+<!-- Crop modal -->
+<div class="modal" id="cropModal" hidden role="dialog" aria-modal="true" aria-label="Crop player photo">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Crop Photo (Card Fit)</h3>
+      <button class="m-btn" id="cropCancel" type="button" style="padding:4px 10px">✕</button>
+    </div>
+    <div class="crop-area">
+      <img id="cropTarget" alt="Crop target">
+    </div>
+    <div class="modal-foot">
+      <button class="m-btn" id="useOriginal" type="button">Use Original</button>
+      <button class="m-btn primary" id="cropConfirm" type="button">Crop & Use</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 <script>
 const CONFIG={
   API:"https://script.google.com/macros/s/AKfycby_qdwwdWizrjrncsvjl7BB5ci-r_jCANc3So2luZmILaaalmjYk45NqqjuL3-gAb52bQ/exec",
@@ -132,13 +178,19 @@ const chips=(el,name,opts)=>$(el).innerHTML=opts.map(o=>`<label class="chip"><in
 chips("#sizes","size",["S","M","L","XL","XXL","XXXL"]);
 $("#styles").innerHTML=["Batting","Bowling","All-Rounder","Wicketkeeper"].map(o=>`<label class="check"><input type="checkbox" name="style" value="${o}"><span>${o}</span></label>`).join("");
 
-/* ---------- Full-resolution Cloudinary upload ---------- */
+/* ---------- Cropper & Cloudinary upload ---------- */
+let rawFile=null;
+let rawUrl=null;
+let finalBlob=null;
+let previewUrl=null;
 let uploadTask=null;
-async function uploadToCloudinary(file){
-  if(!file||!file.type.startsWith("image/"))throw fail("Please select a valid image file.");
-  if(file.size>15*1024*1024)throw fail("Photo must be smaller than 15 MB.");
+let cropper=null;
+
+async function uploadToCloudinary(fileOrBlob){
+  if(!fileOrBlob)throw fail("Please select a valid image file.");
+  if(fileOrBlob.size>15*1024*1024)throw fail("Photo must be smaller than 15 MB.");
   const fd=new FormData();
-  fd.append("file",file);
+  fd.append("file",fileOrBlob,"player.jpg");
   fd.append("upload_preset",CONFIG.CLOUDINARY_PRESET);
   const res=await fetch(`https://api.cloudinary.com/v1_1/${CONFIG.CLOUDINARY_CLOUD}/image/upload`,{method:"POST",body:fd});
   const data=await res.json();
@@ -146,19 +198,100 @@ async function uploadToCloudinary(file){
   return data.secure_url;
 }
 
-// Start uploading as soon as the photo is picked
+function startBackgroundUpload(blob){
+  finalBlob=blob;
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  previewUrl=URL.createObjectURL(blob);
+  $("#previewImg").src=previewUrl;
+  $("#previewRow").hidden=false;
+  $("#previewStatus").textContent="Uploading photo…";
+  uploadTask=uploadToCloudinary(blob).then(url=>{
+    $("#previewStatus").textContent="Photo uploaded ✓";
+    return url;
+  }).catch(err=>{
+    $("#previewStatus").textContent="Upload failed — will retry on submit";
+    throw err;
+  });
+}
+
+function openCropper(file){
+  if(cropper){cropper.destroy();cropper=null}
+  if(rawUrl)URL.revokeObjectURL(rawUrl);
+  rawUrl=URL.createObjectURL(file);
+  const img=$("#cropTarget");
+  img.src=rawUrl;
+  $("#cropModal").hidden=false;
+  cropper=new Cropper(img,{
+    aspectRatio:4/5,
+    viewMode:1,
+    dragMode:"move",
+    autoCropArea:0.9,
+    responsive:true,
+    background:false
+  });
+}
+
+function closeCropper(){
+  if(cropper){cropper.destroy();cropper=null}
+  $("#cropModal").hidden=true;
+}
+
 $("#photo").onchange=e=>{
   const file=e.target.files[0];
-  uploadTask=file?uploadToCloudinary(file):null;
+  if(!file)return;
+  if(!file.type.startsWith("image/")){
+    msg("Please select a valid image file.",1);
+    $("#photo").value="";
+    return;
+  }
+  msg("");
+  rawFile=file;
+  if(typeof Cropper==="function"){
+    openCropper(file);
+  }else{
+    startBackgroundUpload(file);
+  }
 };
 
+$("#recropBtn").onclick=()=>{
+  if(rawFile&&typeof Cropper==="function")openCropper(rawFile);
+};
+
+$("#cropCancel").onclick=()=>{
+  closeCropper();
+  if(!finalBlob)$("#photo").value="";
+};
+
+$("#useOriginal").onclick=()=>{
+  closeCropper();
+  if(rawFile)startBackgroundUpload(rawFile);
+};
+
+$("#cropConfirm").onclick=()=>{
+  if(!cropper)return;
+  const btn=$("#cropConfirm");
+  btn.disabled=true;
+  const canvas=cropper.getCroppedCanvas({
+    maxWidth:2400,
+    maxHeight:2400,
+    imageSmoothingEnabled:true,
+    imageSmoothingQuality:"high"
+  });
+  canvas.toBlob(blob=>{
+    btn.disabled=false;
+    closeCropper();
+    if(blob)startBackgroundUpload(blob);
+  },"image/jpeg",0.92);
+};
+
+/* ---------- Form submit ---------- */
 const msg=(t,err)=>{$("#msg").textContent=t;$("#msg").className="msg"+(err?" err":"")};
 $("#form").onsubmit=async e=>{
   e.preventDefault();
   const fd=new FormData(e.target),btn=$("#send"),styles=fd.getAll("style");
   if(!styles.length){msg("Choose at least one playing style.",1);$("#styles input").focus();return}
-  const file=$("#photo").files[0];
-  if(!file){msg("Please select a player photo.",1);return}
+  const toUpload=finalBlob||$("#photo").files[0];
+  if(!toUpload){msg("Please select a player photo.",1);return}
 
   const d=Object.fromEntries(fd);
   d.style=styles.join(", ");
@@ -167,7 +300,7 @@ $("#form").onsubmit=async e=>{
   msg("Uploading & registering, please wait…");
 
   try{
-    if(!uploadTask)uploadTask=uploadToCloudinary(file);
+    if(!uploadTask)uploadTask=uploadToCloudinary(toUpload);
     d.photo=await uploadTask;
     const j=await(await fetch(CONFIG.API,{method:"POST",body:JSON.stringify(d)})).json();
     if(!j.ok)throw fail(j.error);
@@ -182,7 +315,10 @@ $("#form").onsubmit=async e=>{
 
 $("#again").onclick=()=>{
   const f=$("#form");
-  f.reset();uploadTask=null;msg("");
+  f.reset();
+  rawFile=null;finalBlob=null;uploadTask=null;
+  $("#previewRow").hidden=true;
+  msg("");
   $("#done").hidden=true;f.hidden=false;f.elements.name.focus();
 };
 </script>
