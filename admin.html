@@ -37,7 +37,9 @@ table{width:100%;border-collapse:collapse;min-width:820px;font-size:.92rem}
 th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #0e1f1718;vertical-align:middle}
 th{background:#0a2e20;color:var(--gold-hi);font-weight:600;text-transform:uppercase;font-size:.78rem;letter-spacing:.08em;position:sticky;top:0}
 tr:hover td{background:#0f4a330a}
-.thumb{width:46px;height:46px;border-radius:8px;object-fit:cover;display:block;background:#0e1f1715}
+.thumb-link{display:inline-block;border-radius:8px;overflow:hidden;line-height:0}
+.thumb{width:46px;height:46px;border-radius:8px;object-fit:cover;display:block;background:#0e1f1715;transition:transform .15s}
+.thumb-link:hover .thumb{transform:scale(1.08)}
 .link{color:var(--pitch);font-weight:600;text-decoration:none;white-space:nowrap}
 .link:hover{text-decoration:underline}
 .del-btn{background:none;border:0;color:#b3261e;cursor:pointer;padding:6px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;transition:background .15s}
@@ -71,23 +73,33 @@ tr:hover td{background:#0f4a330a}
 .facts dd{font-size:2rem;line-height:1}
 .jn{grid-area:jn;min-width:0;text-align:center;padding:12px 16px 10px;font-size:1.5rem;letter-spacing:.3em;text-transform:uppercase;color:#1e1503;background:linear-gradient(90deg,#b8923f,var(--gold-hi) 50%,#b8923f);overflow-wrap:anywhere}
 
-/* Full-page single card view */
+/* Full-page & Presentation single card view — balanced big-screen scale */
 .full-card-page{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px 24px;position:relative}
 .back-link{position:fixed;top:16px;left:16px;z-index:10;font:600 .9rem Barlow,sans-serif;color:var(--gold-hi);background:#0a2e20cc;border:1px solid #d9b45b66;padding:7px 14px;border-radius:99px;text-decoration:none;opacity:.75;transition:opacity .15s}
 .back-link:hover{opacity:1}
-.full-card-stage{width:100%;max-width:1180px}
-.full-card-stage .ph{min-height:min(68vh,620px)}
-.full-card-stage .name{font-size:clamp(2.8rem,6.5vw,5rem)}
-.full-card-stage .num{font-size:clamp(5.5rem,12vw,9.5rem)}
-.full-card-stage .facts dd{font-size:2.6rem}
-.full-card-stage .jn{font-size:2rem;padding:16px}
+.full-card-stage{width:100%;max-width:1240px}
+.full-card-stage .card{padding:4px;border-radius:28px}
+.full-card-stage .face{border-radius:24px}
+.full-card-stage .ph{min-height:min(70vh,640px)}
+.full-card-stage .ct{padding:32px 44px 0}
+.full-card-stage .lg{font-size:1.15rem;letter-spacing:.22em}
+.full-card-stage .crest{font-size:1.2rem;padding:4px 16px;border-radius:6px}
+.full-card-stage .body{padding:28px 44px 36px}
+.full-card-stage .name{font-size:clamp(3.2rem,6vw,5.4rem);line-height:.96}
+.full-card-stage .tags{gap:12px;margin-top:22px}
+.full-card-stage .tags span{font-size:1.25rem;letter-spacing:.12em;padding:8px 24px;border-width:1.5px}
+.full-card-stage .facts{margin-top:34px}
+.full-card-stage .facts div{gap:20px;padding-top:20px}
+.full-card-stage .facts dt{font-size:1.15rem;letter-spacing:.18em}
+.full-card-stage .facts dd{font-size:3.1rem}
+.full-card-stage .num{font-size:clamp(6rem,11vw,9.5rem);right:24px;bottom:14px}
+.full-card-stage .jn{font-size:2.3rem;letter-spacing:.34em;padding:18px 24px 16px}
 
 /* Full-screen Auction Presentation Mode */
 .pres-overlay{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px)}
 .pres-exit{position:fixed;top:16px;right:16px;z-index:210;font:600 .9rem Barlow,sans-serif;color:var(--gold-hi);background:#0a2e20cc;border:1px solid #d9b45b66;padding:7px 16px;border-radius:99px;cursor:pointer;opacity:.75;transition:opacity .15s}
 .pres-exit:hover{opacity:1}
-.pres-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 28px 96px;overflow:auto}
-.pres-stage .full-card-stage{max-width:1240px}
+.pres-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 32px 96px;overflow:auto}
 .pres-title{text-align:center;max-width:900px;padding:40px 24px}
 .pres-title .eyebrow{font-weight:600;font-size:clamp(1rem,2vw,1.3rem);letter-spacing:.32em;text-transform:uppercase;color:var(--gold-hi)}
 .pres-title h1{font-size:clamp(3.2rem,9vw,7rem);line-height:.94;text-transform:uppercase;margin-top:14px;background:linear-gradient(180deg,#fff,var(--gold-hi) 65%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 20px #04160eaa)}
@@ -99,27 +111,28 @@ tr:hover td{background:#0f4a330a}
 .step-btn:hover{background:#18704e}
 .step-btn:disabled{opacity:.35;cursor:not-allowed}
 .seq-wrap{display:flex;align-items:center;gap:6px;color:var(--gold-hi);font-weight:600;font-size:.95rem}
-.seq-input{width:72px;text-align:center;font:700 1.25rem 'Barlow Condensed',sans-serif;padding:5px 8px;border:2px solid var(--gold);border-radius:8px;background:#0a2e20;color:#fff}
+.seq-input{width:72px;text-align:center;font:700 1.25rem 'Barlow Condensed',sans-serif;padding:5px 8px;border:2px solid var(--gold);border-radius:8px;background:#0a2e20;color:#fff;-moz-appearance:textfield;appearance:textfield}
+.seq-input::-webkit-outer-spin-button,.seq-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .seq-input:focus{outline:2px solid var(--gold-hi);outline-offset:2px}
 .seq-total{opacity:.75;font-size:.9rem}
 
 /* Phones: keep cards horizontal and never over-stretched */
 @media(max-width:560px){
-  .card{padding:2px;border-radius:18px}
-  .face{border-radius:16px;grid-template-columns:42% 58%}
+  .card,.full-card-stage .card{padding:2px;border-radius:18px}
+  .face,.full-card-stage .face{border-radius:16px;grid-template-columns:42% 58%}
   .ph,.full-card-stage .ph{min-height:210px}
   .ini{font-size:4.5rem}
   .num,.full-card-stage .num{font-size:3rem;right:8px;bottom:6px}
-  .ct{padding:10px 12px 0;gap:6px}
-  .lg{font-size:.58rem;letter-spacing:.08em}
-  .crest{font-size:.62rem;padding:1px 6px}
-  .body{padding:8px 12px 10px}
+  .ct,.full-card-stage .ct{padding:10px 12px 0;gap:6px}
+  .lg,.full-card-stage .lg{font-size:.58rem;letter-spacing:.08em}
+  .crest,.full-card-stage .crest{font-size:.62rem;padding:1px 6px;border-radius:4px}
+  .body,.full-card-stage .body{padding:8px 12px 10px}
   .name,.full-card-stage .name{font-size:1.45rem}
-  .tags{gap:4px;margin-top:6px}
-  .tags span{font-size:.58rem;padding:2px 7px}
-  .facts{margin-top:8px}
-  .facts div{gap:8px;padding-top:6px}
-  .facts dt{font-size:.64rem}
+  .tags,.full-card-stage .tags{gap:4px;margin-top:6px}
+  .tags span,.full-card-stage .tags span{font-size:.58rem;padding:2px 7px;border-width:1px}
+  .facts,.full-card-stage .facts{margin-top:8px}
+  .facts div,.full-card-stage .facts div{gap:8px;padding-top:6px}
+  .facts dt,.full-card-stage .facts dt{font-size:.64rem}
   .facts dd,.full-card-stage .facts dd{font-size:1.3rem}
   .jn,.full-card-stage .jn{font-size:.95rem;letter-spacing:.16em;padding:6px 8px}
   .full-card-page,.pres-stage{padding:56px 12px 92px}
@@ -172,7 +185,7 @@ tr:hover td{background:#0f4a330a}
 
 <script>
 const CONFIG={
-  API:"https://script.google.com/macros/s/AKfycby_qdwwdWizrjrncsvjl7BB5ci-r_jCANc3So2luZmILaaalmjYk45NqqjuL3-gAb52bQ/exec"
+  API:"https://script.google.com/macros/s/AKfycby_qdwwdWizrjrncsvjl7BB5ci-r_jCANc3So2luZmILaaalmjYk45NqqjuL3-gAb52bQ/execE"
 };
 const CACHE_KEY="mpl_admin_players_v2";
 const $=s=>document.querySelector(s);
@@ -305,7 +318,7 @@ function render(){
   const mob=String(p.mobile||"").replace(/\D/g,"");
   return `<tr>
   <td>${i+1}</td>
-  <td><img class="thumb" src="${esc(thumbUrl(p.photo,120))}" alt="${esc(p.name)}" loading="lazy"></td>
+  <td><a class="thumb-link" href="${esc(p.photo)}" target="_blank" rel="noopener" title="Open full-resolution photo"><img class="thumb" src="${esc(thumbUrl(p.photo,120))}" alt="${esc(p.name)}" loading="lazy"></a></td>
   <td><strong>${esc(p.name)}</strong></td>
   <td>${esc(p.age)}</td>
   <td>${esc(p.mobile)}</td>
@@ -361,24 +374,27 @@ $("#tableView").addEventListener("click",e=>{
 });
 
 /* Presentation controls */
+const seqInput=$("#seqInput");
 $("#presExit").onclick=closePresentation;
 $("#prevSeq").onclick=()=>setSeq(presSeq-1);
 $("#nextSeq").onclick=()=>setSeq(presSeq+1);
-$("#seqInput").oninput=e=>{
+seqInput.addEventListener("focus",()=>seqInput.select());
+seqInput.addEventListener("mouseup",e=>e.preventDefault());
+seqInput.oninput=e=>{
   const val=parseInt(e.target.value,10);
   if(!isNaN(val)&&val>=0){
     presSeq=val;
     renderPresentation();
   }
 };
-$("#seqInput").onchange=e=>{
+seqInput.onchange=e=>{
   const val=parseInt(e.target.value,10);
   setSeq(isNaN(val)?0:val);
 };
 document.addEventListener("keydown",e=>{
   if($("#presOverlay").hidden)return;
   if(e.key==="Escape")closePresentation();
-  if(document.activeElement===$("#seqInput"))return;
+  if(document.activeElement===seqInput)return;
   if(e.key==="ArrowLeft")setSeq(presSeq-1);
   if(e.key==="ArrowRight")setSeq(presSeq+1);
 });
