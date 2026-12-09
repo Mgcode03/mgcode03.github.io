@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mali Premier League</title>
+<title>Mali Premium League — Season 2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,14 +16,11 @@ body{font:17px/1.5 Barlow,system-ui,sans-serif;color:var(--white);min-height:100
 body.open{justify-content:flex-start}
 h1,h2,.go,.cta{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700}
 
-/* Home header */
-header{padding:56px 20px 32px;text-align:center}
-.eyebrow{font-weight:600;font-size:.95rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-hi)}
-h1{font-size:clamp(3rem,12vw,5.6rem);line-height:.92;letter-spacing:.01em;text-transform:uppercase;margin-top:8px}
-.rule{width:110px;height:2px;margin:18px auto 16px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-.details{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.details span{border:1px solid #d9b45b88;background:#0a2e2066;color:var(--gold-hi);padding:5px 18px;border-radius:99px;font-weight:600;font-size:.95rem}
-.cta{margin-top:28px;font-size:1.6rem;letter-spacing:.05em;text-transform:uppercase;background:var(--ball);color:#fff;border:0;padding:13px 38px;border-radius:99px;cursor:pointer;box-shadow:0 6px 18px #0a2e2088;transition:transform .15s}
+/* Home header with large logo */
+header{padding:40px 20px 32px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.hero-logo{width:min(88vw,430px);height:auto;display:block;border-radius:22px;border:3px solid var(--gold);box-shadow:0 20px 50px #04160ecc;transition:width .25s ease}
+body.open .hero-logo{width:min(54vw,210px);border-radius:16px;border-width:2px}
+.cta{margin-top:28px;font-size:1.65rem;letter-spacing:.05em;text-transform:uppercase;background:var(--ball);color:#fff;border:0;padding:13px 42px;border-radius:99px;cursor:pointer;box-shadow:0 8px 22px #04160e99;transition:transform .15s}
 .cta:hover{transform:translateY(-2px)}
 .cta:focus-visible,.again:focus-visible,.close-btn:focus-visible{outline:3px solid var(--white);outline-offset:3px}
 
@@ -81,10 +78,7 @@ input:focus,textarea:focus,select:focus{outline:3px solid #135b3f55;border-color
 </head>
 <body>
 <header>
-  <p class="eyebrow">December 2026</p>
-  <h1 id="title"></h1>
-  <div class="rule"></div>
-  <div class="details"><span>Tennis ball</span><span>10 overs</span></div>
+  <img id="heroLogo" class="hero-logo" src="logo.jpg" alt="Mali Premium League Season 2 Delhi">
   <button class="cta" id="cta" type="button">Register now</button>
 </header>
 
@@ -153,7 +147,8 @@ const CONFIG={
 };
 const $=s=>document.querySelector(s);
 const fail=m=>Object.assign(new Error(m),{show:1});
-document.title=CONFIG.NAME;$("#title").textContent=CONFIG.NAME;
+document.title=CONFIG.NAME;
+$("#heroLogo").src=CONFIG.LOGO;
 
 /* ---------- Toggle registration form ---------- */
 function openForm(scroll){
