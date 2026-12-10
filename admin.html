@@ -81,7 +81,7 @@ tr:hover td{background:#0f4a330a}
 .full-card-stage .face{border-radius:24px}
 .full-card-stage .ph{min-height:min(70vh,640px)}
 .full-card-stage .ct{padding:28px 44px 0}
-.full-card-stage .card-logo{height:96px;border-radius:14px;border-width:2px}
+.full-card-stage .card-logo{height:clamp(120px,17vh,170px);border-radius:16px;border-width:2px}
 .full-card-stage .body{padding:24px 44px 36px}
 .full-card-stage .name{font-size:clamp(3.2rem,6vw,5.4rem);line-height:.96}
 .full-card-stage .tags{gap:12px;margin-top:22px}
@@ -98,7 +98,7 @@ tr:hover td{background:#0f4a330a}
 .pres-exit{position:fixed;top:16px;right:16px;z-index:210;font:600 .9rem Barlow,sans-serif;color:var(--gold-hi);background:#0a2e20cc;border:1px solid #d9b45b66;padding:7px 16px;border-radius:99px;cursor:pointer;opacity:.75;transition:opacity .15s}
 .pres-exit:hover{opacity:1}
 .pres-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 32px 96px;overflow:auto}
-.pres-logo{max-height:76vh;max-width:90vw;width:auto;height:auto;display:block;border-radius:26px;border:3px solid var(--gold);box-shadow:0 24px 64px #04160ee6}
+.pres-logo{height:76vh;width:auto;max-width:90vw;object-fit:contain;display:block;border-radius:26px;border:3px solid var(--gold);box-shadow:0 24px 64px #04160ee6}
 
 .pres-controls{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:210;display:flex;align-items:center;gap:10px;background:#06241ae6;border:1px solid #d9b45b88;padding:8px 14px;border-radius:99px;box-shadow:0 12px 32px #0009}
 .step-btn{width:40px;height:40px;border-radius:50%;border:1px solid #d9b45b66;background:#0f4a33;color:var(--gold-hi);font-size:1.1rem;font-weight:700;cursor:pointer;display:grid;place-items:center}
