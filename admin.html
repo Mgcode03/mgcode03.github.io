@@ -15,6 +15,14 @@
 body{font:16px/1.45 Barlow,system-ui,sans-serif;color:var(--white);min-height:100vh;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px) fixed}
 h1,h2,.num,.name,.jn,.facts dd{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700}
 
+/* Simple login gate */
+.gate{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px)}
+.gate-box{background:var(--white);color:var(--ink);padding:28px;border-radius:16px;width:100%;max-width:360px;display:grid;gap:14px;text-align:center;box-shadow:0 20px 50px #04160ecc}
+.gate-box h2{font-size:2rem;text-transform:uppercase;color:var(--pitch)}
+.gate-box input{font:inherit;text-align:center;letter-spacing:.2em;padding:11px 13px;border:2px solid #0e1f1730;border-radius:8px;width:100%}
+.gate-box button{font:700 1.25rem 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;background:var(--pitch);color:var(--white);border:0;padding:11px;border-radius:8px;cursor:pointer}
+.gate-err{color:var(--ball);font-weight:600;font-size:.9rem;min-height:1.2em}
+  
 /* Top bar */
 .wrap{max-width:1200px;margin:0 auto;padding:28px 16px 60px}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px}
@@ -134,7 +142,14 @@ tr:hover td{background:#0f4a330a}
 </style>
 </head>
 <body>
-
+<div class="gate" id="gate">
+  <form class="gate-box" id="loginForm">
+    <h2>Admin Login</h2>
+    <input type="password" id="codeInput" placeholder="Enter login code" required autofocus>
+    <button type="submit">Unlock</button>
+    <p class="gate-err" id="loginErr"></p>
+  </form>
+</div>
 <div class="wrap" id="app">
   <div class="top">
     <div>
@@ -422,7 +437,30 @@ try{
 $("#refresh").onclick=()=>fetchPlayers(true);
 $("#search").oninput=render;
 document.querySelectorAll(".toggle button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+const LOGIN_CODE = "2626";
+const UNLOCK_KEY = "mpl_admin_unlocked";
 
+function unlockAdmin() {
+  sessionStorage.setItem(UNLOCK_KEY, "1");
+  $("#gate").hidden = true;
+  fetchPlayers(true);
+}
+
+$("#loginForm").onsubmit = e => {
+  e.preventDefault();
+  if ($("#codeInput").value.trim() === LOGIN_CODE) {
+    $("#loginErr").textContent = "";
+    unlockAdmin();
+  } else {
+    $("#loginErr").textContent = "Incorrect login code.";
+    $("#codeInput").select();
+  }
+};
+
+if (sessionStorage.getItem(UNLOCK_KEY) === "1") {
+  $("#gate").hidden = true;
+  fetchPlayers(true);
+}
 fetchPlayers(true);
 </script>
 </body>
