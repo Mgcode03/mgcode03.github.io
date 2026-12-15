@@ -13,16 +13,17 @@
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 body{font:16px/1.45 Barlow,system-ui,sans-serif;color:var(--white);min-height:100vh;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px) fixed}
-h1,h2,.num,.name,.jn,.facts dd{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700}
+h1,h2,h3,.num,.name,.jn,.facts dd,.wheel-hub,.winner-banner{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700}
 
 /* Simple login gate */
 .gate{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px)}
 .gate-box{background:var(--white);color:var(--ink);padding:28px;border-radius:16px;width:100%;max-width:360px;display:grid;gap:14px;text-align:center;box-shadow:0 20px 50px #04160ecc}
 .gate-box h2{font-size:2rem;text-transform:uppercase;color:var(--pitch)}
 .gate-box input{font:inherit;text-align:center;letter-spacing:.2em;padding:11px 13px;border:2px solid #0e1f1730;border-radius:8px;width:100%}
+.gate-box input:focus{outline:3px solid #135b3f44;border-color:var(--pitch)}
 .gate-box button{font:700 1.25rem 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;background:var(--pitch);color:var(--white);border:0;padding:11px;border-radius:8px;cursor:pointer}
 .gate-err{color:var(--ball);font-weight:600;font-size:.9rem;min-height:1.2em}
-  
+
 /* Top bar */
 .wrap{max-width:1200px;margin:0 auto;padding:28px 16px 60px}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px}
@@ -80,11 +81,11 @@ tr:hover td{background:#0f4a330a}
 .facts dd{font-size:2rem;line-height:1}
 .jn{grid-area:jn;min-width:0;text-align:center;padding:12px 16px 10px;font-size:1.5rem;letter-spacing:.3em;text-transform:uppercase;color:#1e1503;background:linear-gradient(90deg,#b8923f,var(--gold-hi) 50%,#b8923f);overflow-wrap:anywhere}
 
-/* Full-page & Presentation single card view — balanced big-screen scale */
+/* Full-page & Auction single card view — balanced big-screen scale */
 .full-card-page{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px 24px;position:relative}
 .back-link{position:fixed;top:16px;left:16px;z-index:10;font:600 .9rem Barlow,sans-serif;color:var(--gold-hi);background:#0a2e20cc;border:1px solid #d9b45b66;padding:7px 14px;border-radius:99px;text-decoration:none;opacity:.75;transition:opacity .15s}
 .back-link:hover{opacity:1}
-.full-card-stage{width:100%;max-width:1240px}
+.full-card-stage{width:100%;max-width:1240px;transition:max-width .3s ease}
 .full-card-stage .card{padding:4px;border-radius:28px}
 .full-card-stage .face{border-radius:24px}
 .full-card-stage .ph{min-height:min(70vh,640px)}
@@ -101,55 +102,139 @@ tr:hover td{background:#0f4a330a}
 .full-card-stage .num{font-size:clamp(6rem,11vw,9.5rem);right:24px;bottom:14px}
 .full-card-stage .jn{font-size:2.3rem;letter-spacing:.34em;padding:18px 24px 16px}
 
-/* Full-screen Auction Presentation Mode */
+/* Full-screen Auction Mode */
 .pres-overlay{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px)}
-.pres-exit{position:fixed;top:16px;right:16px;z-index:210;font:600 .9rem Barlow,sans-serif;color:var(--gold-hi);background:#0a2e20cc;border:1px solid #d9b45b66;padding:7px 16px;border-radius:99px;cursor:pointer;opacity:.75;transition:opacity .15s}
+.pres-exit{position:fixed;top:16px;right:16px;z-index:220;font:600 .9rem Barlow,sans-serif;color:var(--gold-hi);background:#0a2e20cc;border:1px solid #d9b45b66;padding:7px 16px;border-radius:99px;cursor:pointer;opacity:.8;transition:opacity .15s}
 .pres-exit:hover{opacity:1}
-.pres-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 32px 96px;overflow:auto}
+.pres-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 32px 96px;overflow:auto;gap:32px}
 .pres-logo{height:76vh;width:auto;max-width:90vw;object-fit:contain;display:block;border-radius:26px;border:3px solid var(--gold);box-shadow:0 24px 64px #04160ee6}
 
-.pres-controls{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:210;display:flex;align-items:center;gap:10px;background:#06241ae6;border:1px solid #d9b45b88;padding:8px 14px;border-radius:99px;box-shadow:0 12px 32px #0009}
-.step-btn{width:40px;height:40px;border-radius:50%;border:1px solid #d9b45b66;background:#0f4a33;color:var(--gold-hi);font-size:1.1rem;font-weight:700;cursor:pointer;display:grid;place-items:center}
+/* Split layout when tie-breaker wheel is open alongside the player card */
+.pres-stage.with-wheel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(350px,460px);align-items:center;align-content:center;justify-items:center;max-width:1520px;width:100%;margin:0 auto;padding:24px 36px 96px;gap:32px}
+.pres-stage.with-wheel .full-card-stage{max-width:100%}
+.pres-stage.with-wheel .full-card-stage .ph{min-height:min(60vh,540px)}
+.pres-stage.with-wheel .full-card-stage .ct{padding:22px 30px 0}
+.pres-stage.with-wheel .full-card-stage .card-logo{height:clamp(84px,12vh,124px);border-radius:12px}
+.pres-stage.with-wheel .full-card-stage .body{padding:18px 30px 24px}
+.pres-stage.with-wheel .full-card-stage .name{font-size:clamp(2.4rem,4vw,4rem)}
+.pres-stage.with-wheel .full-card-stage .tags{gap:8px;margin-top:14px}
+.pres-stage.with-wheel .full-card-stage .tags span{font-size:1rem;padding:5px 16px}
+.pres-stage.with-wheel .full-card-stage .facts{margin-top:22px}
+.pres-stage.with-wheel .full-card-stage .facts div{gap:14px;padding-top:14px}
+.pres-stage.with-wheel .full-card-stage .facts dt{font-size:.95rem}
+.pres-stage.with-wheel .full-card-stage .facts dd{font-size:2.4rem}
+.pres-stage.with-wheel .full-card-stage .num{font-size:clamp(4.5rem,7vw,7.2rem);right:18px;bottom:10px}
+.pres-stage.with-wheel .full-card-stage .jn{font-size:1.75rem;letter-spacing:.26em;padding:12px 16px}
+
+/* Classy Tie-Breaker Wheel Panel */
+.wheel-panel{width:100%;max-width:450px;background:radial-gradient(120% 90% at 50% 0%,#16523a 0%,#092b1e 65%,#051b13 100%);border:2px solid var(--gold);border-radius:24px;padding:18px 20px 22px;box-shadow:0 22px 54px #04160ee6;display:flex;flex-direction:column;align-items:center;gap:14px;animation:panelIn .28s ease}
+@keyframes panelIn{from{opacity:0;transform:translateX(18px) scale(.97)}to{opacity:1;transform:none}}
+.wheel-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wheel-title{font:700 1.35rem 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-hi)}
+.wheel-head-actions{display:flex;align-items:center;gap:8px}
+.w-pill{font:600 .84rem Barlow,sans-serif;background:#0a2e20;color:var(--gold-hi);border:1px solid #d9b45b88;padding:6px 13px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.w-pill:hover{background:#18704e;color:#fff}
+.w-pill:disabled{opacity:.45;cursor:not-allowed}
+.w-close{width:32px;height:32px;padding:0;justify-content:center}
+
+.wheel-stage{position:relative;width:min(350px,78vw);height:min(350px,78vw);display:grid;place-items:center;margin-top:6px}
+.wheel-pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:5;width:36px;height:40px;filter:drop-shadow(0 5px 8px #000b);transition:transform .12s ease}
+.wheel-pointer.pop{transform:translateX(-50%) scale(1.18)}
+.wheel-rotor{width:100%;height:100%;border-radius:50%;will-change:transform;filter:drop-shadow(0 12px 26px #0009)}
+.wheel-rotor canvas{width:100%;height:100%;display:block;border-radius:50%}
+.wheel-hub{position:absolute;z-index:4;width:68px;height:68px;border-radius:50%;border:3px solid var(--gold-hi);background:radial-gradient(circle at 35% 30%,#d4352c,#8a1812);color:#fff;font-size:1.15rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 18px #000a,inset 0 2px 6px #ffffff44;transition:transform .15s}
+.wheel-hub:hover:not(:disabled){transform:scale(1.07)}
+.wheel-hub:disabled{opacity:.75;cursor:wait}
+
+.spin-btn{width:100%;font:700 1.45rem 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(135deg,#c92c23,#961b14);color:#fff;border:1.5px solid var(--gold);padding:10px 20px;border-radius:99px;cursor:pointer;box-shadow:0 8px 20px #0006;transition:transform .15s,filter .15s}
+.spin-btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.08)}
+.spin-btn:disabled{opacity:.55;cursor:wait}
+
+.winner-banner{width:100%;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 14px;border-radius:12px;border:1px solid #d9b45b44;background:#06241acc;color:var(--gold-hi);font-size:1.05rem;letter-spacing:.06em;transition:all .25s ease}
+.winner-banner.won{background:linear-gradient(135deg,#b8923f,var(--gold-hi) 50%,#c49a40);color:#1d1403;border-color:#fff6;box-shadow:0 8px 26px #d9b45b55;animation:winPop .35s ease}
+.winner-banner .win-label{font:600 .72rem Barlow,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+.winner-banner .win-team{font-size:1.85rem;line-height:1.05;text-transform:uppercase;letter-spacing:.04em}
+@keyframes winPop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+/* Team Editor Modal */
+.tmodal{position:fixed;inset:0;z-index:260;background:#04160ed9;backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px}
+.tmodal-box{width:100%;max-width:440px;background:var(--white);color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 26px 64px #000c;border:2px solid var(--gold)}
+.tmodal-head{padding:16px 20px;background:#0a2e20;color:var(--gold-hi);display:flex;justify-content:space-between;align-items:center}
+.tmodal-head h3{font-size:1.5rem;letter-spacing:.06em;text-transform:uppercase}
+.tmodal-sub{font-size:.84rem;opacity:.82;padding:10px 20px 4px;color:#0e1f17cc}
+.team-list{padding:8px 20px 14px;display:grid;gap:8px}
+.team-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;border:2px solid #0e1f171c;background:#fff;transition:border-color .15s,background .15s}
+.team-row.active{border-color:var(--pitch);background:#0f4a330c}
+.team-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--pitch);cursor:pointer;flex:none}
+.team-dot{width:14px;height:14px;border-radius:50%;flex:none;border:1.5px solid #0003}
+.team-name-in{flex:1;min-width:0;font:600 .98rem Barlow,sans-serif;color:var(--ink);border:1px solid transparent;background:transparent;padding:4px 8px;border-radius:6px;transition:border-color .15s,background .15s}
+.team-name-in:hover{border-color:#0e1f1728;background:#fff}
+.team-name-in:focus{outline:none;border-color:var(--pitch);background:#fff}
+.team-hint{padding:0 20px 10px;font-size:.82rem;font-weight:600;color:var(--pitch);min-height:1.4em}
+.team-hint.err{color:var(--ball)}
+.tmodal-foot{padding:12px 20px 16px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #0e1f1714;background:#f2f4ed}
+.tmodal-btn{font:600 .92rem Barlow,sans-serif;padding:8px 18px;border-radius:99px;border:1px solid #0e1f1728;background:#fff;color:var(--ink);cursor:pointer}
+.tmodal-btn.primary{background:var(--pitch);border-color:var(--pitch);color:#fff}
+
+/* Bottom Auction Controls */
+.pres-controls{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:220;display:flex;align-items:center;gap:10px;background:#06241ae6;border:1px solid #d9b45b88;padding:8px 14px;border-radius:99px;box-shadow:0 12px 32px #0009;max-width:96vw}
+.step-btn{width:40px;height:40px;border-radius:50%;border:1px solid #d9b45b66;background:#0f4a33;color:var(--gold-hi);font-size:1.1rem;font-weight:700;cursor:pointer;display:grid;place-items:center;flex:none}
 .step-btn:hover{background:#18704e}
 .step-btn:disabled{opacity:.35;cursor:not-allowed}
 .seq-wrap{display:flex;align-items:center;gap:6px;color:var(--gold-hi);font-weight:600;font-size:.95rem}
-.seq-input{width:72px;text-align:center;font:700 1.25rem 'Barlow Condensed',sans-serif;padding:5px 8px;border:2px solid var(--gold);border-radius:8px;background:#0a2e20;color:#fff;-moz-appearance:textfield;appearance:textfield}
+.seq-input{width:68px;text-align:center;font:700 1.25rem 'Barlow Condensed',sans-serif;padding:5px 8px;border:2px solid var(--gold);border-radius:8px;background:#0a2e20;color:#fff;-moz-appearance:textfield;appearance:textfield}
 .seq-input::-webkit-outer-spin-button,.seq-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .seq-input:focus{outline:2px solid var(--gold-hi);outline-offset:2px}
-.seq-total{opacity:.75;font-size:.9rem}
+.seq-total{opacity:.75;font-size:.9rem;white-space:nowrap}
+.ctrl-sep{width:1px;height:24px;background:#d9b45b44}
+.wheel-toggle-btn{font:600 .9rem Barlow,sans-serif;background:linear-gradient(135deg,#b8923f,var(--gold-hi));color:#1e1503;border:0;padding:8px 16px;border-radius:99px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,filter .15s}
+.wheel-toggle-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.wheel-toggle-btn.active{background:var(--ball);color:#fff}
+
+/* Tablet / smaller desktop: stack wheel smoothly below card */
+@media(max-width:960px){
+  .pres-stage.with-wheel{grid-template-columns:1fr;align-content:start;padding:60px 18px 98px;gap:22px}
+  .pres-stage.with-wheel .full-card-stage .ph{min-height:280px}
+}
 
 /* Phones: keep cards horizontal and never over-stretched */
 @media(max-width:560px){
   .card,.full-card-stage .card{padding:2px;border-radius:18px}
   .face,.full-card-stage .face{border-radius:16px;grid-template-columns:42% 58%}
-  .ph,.full-card-stage .ph{min-height:210px}
+  .ph,.full-card-stage .ph,.pres-stage.with-wheel .full-card-stage .ph{min-height:210px}
   .ini{font-size:4.5rem}
-  .num,.full-card-stage .num{font-size:3rem;right:8px;bottom:6px}
-  .ct,.full-card-stage .ct{padding:10px 12px 0}
-  .card-logo,.full-card-stage .card-logo{height:36px;border-radius:6px;border-width:1px}
-  .body,.full-card-stage .body{padding:8px 12px 10px}
-  .name,.full-card-stage .name{font-size:1.45rem}
-  .tags,.full-card-stage .tags{gap:4px;margin-top:6px}
-  .tags span,.full-card-stage .tags span{font-size:.58rem;padding:2px 7px;border-width:1px}
-  .facts,.full-card-stage .facts{margin-top:8px}
-  .facts div,.full-card-stage .facts div{gap:8px;padding-top:6px}
-  .facts dt,.full-card-stage .facts dt{font-size:.64rem}
-  .facts dd,.full-card-stage .facts dd{font-size:1.3rem}
-  .jn,.full-card-stage .jn{font-size:.95rem;letter-spacing:.16em;padding:6px 8px}
-  .full-card-page,.pres-stage{padding:56px 12px 92px}
+  .num,.full-card-stage .num,.pres-stage.with-wheel .full-card-stage .num{font-size:3rem;right:8px;bottom:6px}
+  .ct,.full-card-stage .ct,.pres-stage.with-wheel .full-card-stage .ct{padding:10px 12px 0}
+  .card-logo,.full-card-stage .card-logo,.pres-stage.with-wheel .full-card-stage .card-logo{height:36px;border-radius:6px;border-width:1px}
+  .body,.full-card-stage .body,.pres-stage.with-wheel .full-card-stage .body{padding:8px 12px 10px}
+  .name,.full-card-stage .name,.pres-stage.with-wheel .full-card-stage .name{font-size:1.45rem}
+  .tags,.full-card-stage .tags,.pres-stage.with-wheel .full-card-stage .tags{gap:4px;margin-top:6px}
+  .tags span,.full-card-stage .tags span,.pres-stage.with-wheel .full-card-stage .tags span{font-size:.58rem;padding:2px 7px;border-width:1px}
+  .facts,.full-card-stage .facts,.pres-stage.with-wheel .full-card-stage .facts{margin-top:8px}
+  .facts div,.full-card-stage .facts div,.pres-stage.with-wheel .full-card-stage .facts div{gap:8px;padding-top:6px}
+  .facts dt,.full-card-stage .facts dt,.pres-stage.with-wheel .full-card-stage .facts dt{font-size:.64rem}
+  .facts dd,.full-card-stage .facts dd,.pres-stage.with-wheel .full-card-stage .facts dd{font-size:1.3rem}
+  .jn,.full-card-stage .jn,.pres-stage.with-wheel .full-card-stage .jn{font-size:.95rem;letter-spacing:.16em;padding:6px 8px}
+  .full-card-page,.pres-stage{padding:56px 12px 96px}
   .pres-logo{border-radius:18px;border-width:2px}
+  .pres-controls{padding:6px 10px;gap:6px}
+  .step-btn{width:34px;height:34px;font-size:.95rem}
+  .seq-input{width:54px;font-size:1.1rem}
+  .wheel-toggle-btn{padding:7px 12px;font-size:.82rem}
 }
 </style>
 </head>
 <body>
+
 <div class="gate" id="gate">
   <form class="gate-box" id="loginForm">
     <h2>Admin Login</h2>
-    <input type="password" id="codeInput" placeholder="Enter login code" required autofocus>
+    <input type="password" id="codeInput" placeholder="Enter login code" required autofocus autocomplete="off">
     <button type="submit">Unlock</button>
     <p class="gate-err" id="loginErr"></p>
   </form>
 </div>
+
 <div class="wrap" id="app">
   <div class="top">
     <div>
@@ -177,10 +262,51 @@ tr:hover td{background:#0f4a330a}
   <div class="full-card-stage" id="singleStage"></div>
 </div>
 
-<!-- Auction Presentation Overlay -->
+<!-- Auction Full-Screen Overlay -->
 <div class="pres-overlay" id="presOverlay" hidden>
   <button class="pres-exit" id="presExit" type="button">✕ Exit</button>
-  <div class="pres-stage" id="presStage"></div>
+
+  <div class="pres-stage" id="presStage">
+    <div id="presCardSlot" style="width:100%;display:flex;justify-content:center"></div>
+
+    <!-- Side-by-Side Tie-Breaker Wheel -->
+    <aside class="wheel-panel" id="wheelPanel" hidden>
+      <div class="wheel-head">
+        <span class="wheel-title">Tie-Breaker Wheel</span>
+        <div class="wheel-head-actions">
+          <button class="w-pill" id="editWheelBtn" type="button">✎ Edit Teams</button>
+          <button class="w-pill w-close" id="closeWheelBtn" type="button" aria-label="Close wheel">✕</button>
+        </div>
+      </div>
+
+      <div class="wheel-stage">
+        <svg class="wheel-pointer" id="wheelPointer" viewBox="0 0 36 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="ptrGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff4c8"/>
+              <stop offset="55%" stop-color="#d9b45b"/>
+              <stop offset="100%" stop-color="#8d6a26"/>
+            </linearGradient>
+          </defs>
+          <path d="M18 38 L3 7 Q18 0 33 7 Z" fill="url(#ptrGrad)" stroke="#1a1204" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="18" cy="11" r="3.5" fill="#1a1204"/>
+        </svg>
+
+        <div class="wheel-rotor" id="wheelRotor">
+          <canvas id="wheelCanvas" width="760" height="760"></canvas>
+        </div>
+
+        <button class="wheel-hub" id="wheelHub" type="button">Spin</button>
+      </div>
+
+      <button class="spin-btn" id="spinBtn" type="button">Spin the Wheel</button>
+
+      <div class="winner-banner" id="winnerBanner" aria-live="polite">
+        <span class="win-label">Ready for Tie-Breaker</span>
+      </div>
+    </aside>
+  </div>
+
   <div class="pres-controls">
     <button class="step-btn" id="prevSeq" type="button" aria-label="Previous player">◀</button>
     <label class="seq-wrap">
@@ -189,6 +315,25 @@ tr:hover td{background:#0f4a330a}
       <span class="seq-total" id="seqTotal">/ 0</span>
     </label>
     <button class="step-btn" id="nextSeq" type="button" aria-label="Next player">▶</button>
+    <span class="ctrl-sep" id="wheelSep" hidden></span>
+    <button class="wheel-toggle-btn" id="wheelToggleBtn" type="button" hidden>Spin Wheel</button>
+  </div>
+</div>
+
+<!-- Team Multi-Select & Rename Modal -->
+<div class="tmodal" id="teamModal" hidden role="dialog" aria-modal="true" aria-label="Edit wheel teams">
+  <div class="tmodal-box">
+    <div class="tmodal-head">
+      <h3>Edit Wheel Teams</h3>
+      <button class="w-pill w-close" id="teamModalClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <p class="tmodal-sub">Select 2 to 6 bidding teams. Click any team name to rename it.</p>
+    <div class="team-list" id="teamList"></div>
+    <p class="team-hint" id="teamHint"></p>
+    <div class="tmodal-foot">
+      <button class="tmodal-btn" id="resetTeamsBtn" type="button">Reset Defaults</button>
+      <button class="tmodal-btn primary" id="teamModalDone" type="button">Done</button>
+    </div>
   </div>
 </div>
 
@@ -196,16 +341,53 @@ tr:hover td{background:#0f4a330a}
 const CONFIG={
   API:"https://script.google.com/macros/s/AKfycby_qdwwdWizrjrncsvjl7BB5ci-r_jCANc3So2luZmILaaalmjYk45NqqjuL3-gAb52bQ/exec"
 };
+const LOGIN_CODE="2626";
+const UNLOCK_KEY="mpl_admin_unlocked";
 const CACHE_KEY="mpl_admin_players_v2";
+const TEAMS_KEY="mpl_auction_teams_v1";
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 
 const TRASH_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM6 9h12l-1 11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 9z"/></svg>';
 
+const SLICE_COLORS=["#a82024","#16426e","#146644","#b36a14","#5e2761","#165f6e"];
+const DEFAULT_TEAMS=()=>[1,2,3,4,5,6].map((n,i)=>({
+  id:n,
+  name:`Team ${n}`,
+  active:i<4, // 4 active by default (customizable between 2 and 6)
+  color:SLICE_COLORS[i]
+}));
+
 let allPlayers=[];
 let presSeq=0;
 let lastView="table";
+let wheelOpen=false;
+let wheelRotation=0;
+let isSpinning=false;
+let teams=loadTeams();
+
 const cardParam=new URLSearchParams(location.search).get("card");
+
+function loadTeams(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(TEAMS_KEY)||"null");
+    if(Array.isArray(saved)&&saved.length===6){
+      const fixed=saved.map((t,i)=>({
+        id:i+1,
+        name:String(t.name||`Team ${i+1}`).slice(0,26),
+        active:Boolean(t.active),
+        color:SLICE_COLORS[i]
+      }));
+      if(fixed.filter(t=>t.active).length>=2)return fixed;
+    }
+  }catch{}
+  return DEFAULT_TEAMS();
+}
+function saveTeams(){
+  try{localStorage.setItem(TEAMS_KEY,JSON.stringify(teams))}catch{}
+}
+const activeTeams=()=>teams.filter(t=>t.active);
 
 const thumbUrl=(url,w)=>{
   const u=String(url||"");
@@ -220,7 +402,7 @@ function buildCard(p,idx,fullRes){
   return `<article class="card"><div class="face">
 <div class="ph"><span class="ini" aria-hidden="true">${ini}</span><img src="${esc(photo)}" alt="${esc(p.name)}"${lazy} onerror="this.remove()"><span class="num">${esc(p.jerseyNum)}</span></div>
 <div class="main">
-  <div class="ct"><img class="card-logo" src="logo.jpg" alt="Mali Premium League Season 2"></div>
+  <div class="ct"><img class="card-logo" src="logo.jpeg" alt="Mali Premium League Season 2"></div>
   <div class="body">
     <h3 class="name">${esc(p.name)}</h3>
     <div class="tags">${tags}</div>
@@ -250,6 +432,226 @@ function renderSingle(){
   $("#singleStage").innerHTML=buildCard(player,0,true);
 }
 
+/* ---------- Tie-Breaker Wheel ---------- */
+function drawWheel(){
+  const canvas=$("#wheelCanvas");
+  const ctx=canvas.getContext("2d");
+  const size=canvas.width;
+  const cx=size/2,cy=size/2,r=size/2-18;
+  const list=activeTeams();
+  const n=list.length;
+  const arc=(Math.PI*2)/n;
+
+  ctx.clearRect(0,0,size,size);
+
+  // Outer metallic gold ring
+  const rimGrad=ctx.createLinearGradient(0,0,size,size);
+  rimGrad.addColorStop(0,"#f7e8b2");
+  rimGrad.addColorStop(0.5,"#c89d42");
+  rimGrad.addColorStop(1,"#7a5a1c");
+  ctx.beginPath();
+  ctx.arc(cx,cy,r+14,0,Math.PI*2);
+  ctx.fillStyle=rimGrad;
+  ctx.fill();
+
+  // Slices starting at 12 o'clock (-Math.PI / 2)
+  list.forEach((team,i)=>{
+    const start=-Math.PI/2+i*arc;
+    const end=start+arc;
+
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,start,end);
+    ctx.closePath();
+
+    const grad=ctx.createRadialGradient(cx,cy,r*0.1,cx,cy,r);
+    grad.addColorStop(0,"#0d261c");
+    grad.addColorStop(0.28,team.color);
+    grad.addColorStop(1,team.color);
+    ctx.fillStyle=grad;
+    ctx.fill();
+
+    // Subtle sheen & gold divider
+    ctx.lineWidth=4;
+    ctx.strokeStyle="#e5c573";
+    ctx.stroke();
+
+    // Team label radially aligned
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(start+arc/2);
+    ctx.textAlign="right";
+    ctx.textBaseline="middle";
+    const label=(team.name.trim()||`Team ${team.id}`).toUpperCase();
+    const fontSize=n<=3?40:n===4?36:31;
+    ctx.font=`700 ${fontSize}px 'Barlow Condensed','Arial Narrow',sans-serif`;
+    ctx.fillStyle="#f7f8f3";
+    ctx.shadowColor="rgba(0,0,0,0.65)";
+    ctx.shadowBlur=6;
+    ctx.fillText(label,r-34,0,r-115);
+    ctx.restore();
+  });
+
+  // Inner gold trim ring
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.lineWidth=5;
+  ctx.strokeStyle="#f3e0a2";
+  ctx.stroke();
+
+  // Subtle decorative gold rivets on outer rim
+  const studs=n*2;
+  for(let i=0;i<studs;i++){
+    const a=-Math.PI/2+(i*Math.PI*2)/studs;
+    const sx=cx+Math.cos(a)*(r+7);
+    const sy=cy+Math.sin(a)*(r+7);
+    ctx.beginPath();
+    ctx.arc(sx,sy,3.2,0,Math.PI*2);
+    ctx.fillStyle="#241804";
+    ctx.fill();
+  }
+}
+
+function resetWinnerBanner(){
+  const b=$("#winnerBanner");
+  b.classList.remove("won");
+  const p=presSeq>0?allPlayers[presSeq-1]:null;
+  b.innerHTML=`<span class="win-label">${p?`Tie-breaker for ${esc(p.name)}`:"Ready for Tie-Breaker"}</span>`;
+}
+
+function setWheelVisible(show){
+  wheelOpen=show&&presSeq>0;
+  $("#wheelPanel").hidden=!wheelOpen;
+  $("#presStage").classList.toggle("with-wheel",wheelOpen);
+  $("#wheelToggleBtn").classList.toggle("active",wheelOpen);
+  $("#wheelToggleBtn").textContent=wheelOpen?"Hide Wheel":"Spin Wheel";
+  if(wheelOpen){
+    drawWheel();
+    resetWinnerBanner();
+  }
+}
+
+function spinWheel(){
+  if(isSpinning)return;
+  const list=activeTeams();
+  if(list.length<2)return;
+
+  isSpinning=true;
+  $("#spinBtn").disabled=true;
+  $("#wheelHub").disabled=true;
+  $("#editWheelBtn").disabled=true;
+
+  const b=$("#winnerBanner");
+  b.classList.remove("won");
+  b.innerHTML='<span class="win-label">Spinning…</span>';
+
+  const n=list.length;
+  const sliceDeg=360/n;
+
+  // Cryptographically uniform random pick
+  const rnd=new Uint32Array(2);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(rnd);
+  else{rnd[0]=Math.random()*1e9;rnd[1]=Math.random()*1e9}
+
+  const winIdx=rnd[0]%n;
+  const frac=(rnd[1]/4294967296); // [0, 1)
+  // Keep 16% away from borders so pointer is unmistakably inside the winning slice
+  const offsetInside=(0.16+frac*0.68)*sliceDeg;
+  const targetLocal=winIdx*sliceDeg+offsetInside;
+  const desiredMod=(360-(targetLocal%360)+360)%360;
+  const currentMod=((wheelRotation%360)+360)%360;
+  const delta=(desiredMod-currentMod+360)%360;
+  const extraSpins=(6+(rnd[0]%4))*360;
+
+  wheelRotation+=extraSpins+delta;
+
+  const rotor=$("#wheelRotor");
+  rotor.style.transition="transform 4.6s cubic-bezier(0.12, 0.86, 0.16, 1)";
+  rotor.style.transform=`rotate(${wheelRotation}deg)`;
+
+  setTimeout(()=>{
+    isSpinning=false;
+    $("#spinBtn").disabled=false;
+    $("#wheelHub").disabled=false;
+    $("#editWheelBtn").disabled=false;
+
+    const winner=list[winIdx];
+    const p=presSeq>0?allPlayers[presSeq-1]:null;
+    const ptr=$("#wheelPointer");
+    ptr.classList.add("pop");
+    setTimeout(()=>ptr.classList.remove("pop"),320);
+
+    b.classList.add("won");
+    b.innerHTML=`<span class="win-label">${p?`${esc(p.name)} goes to`:"Winning Team"}</span><span class="win-team">${esc(winner.name.trim()||`Team ${winner.id}`)}</span>`;
+  },4650);
+}
+
+/* ---------- Team Editor Modal ---------- */
+function renderTeamModal(hintMsg,isErr){
+  const activeCount=activeTeams().length;
+  $("#teamList").innerHTML=teams.map((t,i)=>`<div class="team-row ${t.active?"active":""}">
+    <input type="checkbox" data-idx="${i}" ${t.active?"checked":""} aria-label="Include ${esc(t.name)}">
+    <span class="team-dot" style="background:${t.color}"></span>
+    <input class="team-name-in" type="text" data-idx="${i}" value="${esc(t.name)}" maxlength="26" placeholder="Team ${i+1}" aria-label="Team ${i+1} name">
+  </div>`).join("");
+  const hint=$("#teamHint");
+  hint.textContent=hintMsg||`${activeCount} of 6 teams selected (min 2 required)`;
+  hint.className="team-hint"+(isErr?" err":"");
+}
+
+function openTeamModal(){
+  if(isSpinning)return;
+  renderTeamModal();
+  $("#teamModal").hidden=false;
+}
+function closeTeamModal(){
+  $("#teamModal").hidden=true;
+}
+
+$("#teamList").addEventListener("change",e=>{
+  if(e.target.type!=="checkbox")return;
+  const idx=Number(e.target.dataset.idx);
+  const wantChecked=e.target.checked;
+  if(!wantChecked&&activeTeams().length<=2){
+    e.target.checked=true;
+    renderTeamModal("At least 2 teams must remain selected.",true);
+    return;
+  }
+  teams[idx].active=wantChecked;
+  saveTeams();
+  drawWheel();
+  resetWinnerBanner();
+  renderTeamModal();
+});
+
+$("#teamList").addEventListener("input",e=>{
+  if(!e.target.classList.contains("team-name-in"))return;
+  const idx=Number(e.target.dataset.idx);
+  teams[idx].name=e.target.value;
+  saveTeams();
+  drawWheel();
+});
+
+$("#teamList").addEventListener("blur",e=>{
+  if(!e.target.classList.contains("team-name-in"))return;
+  const idx=Number(e.target.dataset.idx);
+  if(!e.target.value.trim()){
+    teams[idx].name=`Team ${idx+1}`;
+    e.target.value=teams[idx].name;
+    saveTeams();
+    drawWheel();
+  }
+},true);
+
+$("#resetTeamsBtn").onclick=()=>{
+  teams=DEFAULT_TEAMS();
+  saveTeams();
+  drawWheel();
+  resetWinnerBanner();
+  renderTeamModal("Teams reset to defaults.",false);
+};
+
+/* ---------- Auction Presentation ---------- */
 function renderPresentation(){
   const total=allPlayers.length;
   $("#seqInput").max=total;
@@ -257,22 +659,31 @@ function renderPresentation(){
   $("#prevSeq").disabled=presSeq<=0;
   $("#nextSeq").disabled=presSeq>=total;
 
+  const hasPlayer=presSeq>0&&Boolean(allPlayers[presSeq-1]);
+  $("#wheelSep").hidden=!hasPlayer;
+  $("#wheelToggleBtn").hidden=!hasPlayer;
+
   if(presSeq<=0){
-    $("#presStage").innerHTML='<img class="pres-logo" src="logo.jpg" alt="Mali Premium League Season 2 Delhi">';
+    setWheelVisible(false);
+    $("#presCardSlot").innerHTML='<img class="pres-logo" src="logo.jpeg" alt="Mali Premium League Season 2 Delhi">';
     return;
   }
 
   const player=allPlayers[presSeq-1];
   if(!player){
-    $("#presStage").innerHTML=`<p class="empty">No player at sequence #${presSeq} (Total: ${total})</p>`;
+    setWheelVisible(false);
+    $("#presCardSlot").innerHTML=`<p class="empty">No player at sequence #${presSeq} (Total: ${total})</p>`;
     return;
   }
-  $("#presStage").innerHTML=`<div class="full-card-stage">${buildCard(player,0,true)}</div>`;
+
+  $("#presCardSlot").innerHTML=`<div class="full-card-stage">${buildCard(player,0,true)}</div>`;
+  if(wheelOpen)resetWinnerBanner();
 }
 
 function openPresentation(){
   presSeq=0;
   $("#seqInput").value=0;
+  setWheelVisible(false);
   $("#presOverlay").hidden=false;
   renderPresentation();
   if(document.documentElement.requestFullscreen){
@@ -281,6 +692,8 @@ function openPresentation(){
 }
 
 function closePresentation(){
+  closeTeamModal();
+  setWheelVisible(false);
   $("#presOverlay").hidden=true;
   if(document.fullscreenElement&&document.exitFullscreen){
     document.exitFullscreen().catch(()=>{});
@@ -289,12 +702,14 @@ function closePresentation(){
 }
 
 function setSeq(n){
+  if(isSpinning)return;
   const clamped=Math.max(0,Math.min(allPlayers.length,n));
   presSeq=clamped;
   $("#seqInput").value=clamped;
   renderPresentation();
 }
 
+/* ---------- Table & Cards Views ---------- */
 function render(){
   if(cardParam){
     renderSingle();
@@ -313,7 +728,6 @@ function render(){
     return;
   }
 
-  // Tabular view
   $("#tableView").innerHTML=`<table>
 <thead><tr>
   <th>#</th><th>Photo</th><th>Name</th><th>Age</th><th>Mobile</th><th>Playing Style</th><th>Jersey</th><th>Address</th><th>Card</th><th>Delete</th>
@@ -334,7 +748,6 @@ function render(){
 </tr>`;
 }).join("")}</tbody></table>`;
 
-  // Card list view
   $("#cardView").innerHTML=list.map((p,idx)=>buildCard(p,idx,false)).join("");
 }
 
@@ -377,14 +790,24 @@ $("#tableView").addEventListener("click",e=>{
   deletePlayer(btn.dataset.mobile,btn.dataset.name,btn);
 });
 
-/* Presentation controls */
+/* ---------- Event Listeners ---------- */
 const seqInput=$("#seqInput");
 $("#presExit").onclick=closePresentation;
 $("#prevSeq").onclick=()=>setSeq(presSeq-1);
 $("#nextSeq").onclick=()=>setSeq(presSeq+1);
+$("#wheelToggleBtn").onclick=()=>setWheelVisible(!wheelOpen);
+$("#closeWheelBtn").onclick=()=>setWheelVisible(false);
+$("#spinBtn").onclick=spinWheel;
+$("#wheelHub").onclick=spinWheel;
+$("#editWheelBtn").onclick=openTeamModal;
+$("#teamModalClose").onclick=closeTeamModal;
+$("#teamModalDone").onclick=closeTeamModal;
+$("#teamModal").addEventListener("click",e=>{if(e.target===$("#teamModal"))closeTeamModal()});
+
 seqInput.addEventListener("focus",()=>seqInput.select());
 seqInput.addEventListener("mouseup",e=>e.preventDefault());
 seqInput.oninput=e=>{
+  if(isSpinning)return;
   const val=parseInt(e.target.value,10);
   if(!isNaN(val)&&val>=0){
     presSeq=val;
@@ -395,10 +818,17 @@ seqInput.onchange=e=>{
   const val=parseInt(e.target.value,10);
   setSeq(isNaN(val)?0:val);
 };
+
 document.addEventListener("keydown",e=>{
   if($("#presOverlay").hidden)return;
-  if(e.key==="Escape")closePresentation();
-  if(document.activeElement===seqInput)return;
+  if(e.key==="Escape"){
+    if(!$("#teamModal").hidden)closeTeamModal();
+    else if(wheelOpen)setWheelVisible(false);
+    else closePresentation();
+    return;
+  }
+  const tag=document.activeElement?.tagName;
+  if(tag==="INPUT"||tag==="TEXTAREA")return;
   if(e.key==="ArrowLeft")setSeq(presSeq-1);
   if(e.key==="ArrowRight")setSeq(presSeq+1);
 });
@@ -437,31 +867,38 @@ try{
 $("#refresh").onclick=()=>fetchPlayers(true);
 $("#search").oninput=render;
 document.querySelectorAll(".toggle button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
-const LOGIN_CODE = "2626";
-const UNLOCK_KEY = "mpl_admin_unlocked";
 
-function unlockAdmin() {
-  sessionStorage.setItem(UNLOCK_KEY, "1");
-  $("#gate").hidden = true;
+/* ---------- Auto-Login Gate ---------- */
+function unlockAdmin(){
+  sessionStorage.setItem(UNLOCK_KEY,"1");
+  $("#gate").hidden=true;
+  $("#codeInput").value="";
+  $("#codeInput").blur();
   fetchPlayers(true);
 }
 
-$("#loginForm").onsubmit = e => {
-  e.preventDefault();
-  if ($("#codeInput").value.trim() === LOGIN_CODE) {
-    $("#loginErr").textContent = "";
+$("#codeInput").addEventListener("input",()=>{
+  $("#loginErr").textContent="";
+  if($("#codeInput").value.trim()===LOGIN_CODE){
     unlockAdmin();
-  } else {
-    $("#loginErr").textContent = "Incorrect login code.";
+  }
+});
+
+$("#loginForm").onsubmit=e=>{
+  e.preventDefault();
+  if($("#codeInput").value.trim()===LOGIN_CODE){
+    $("#loginErr").textContent="";
+    unlockAdmin();
+  }else{
+    $("#loginErr").textContent="Incorrect login code.";
     $("#codeInput").select();
   }
 };
 
-if (sessionStorage.getItem(UNLOCK_KEY) === "1") {
-  $("#gate").hidden = true;
+if(sessionStorage.getItem(UNLOCK_KEY)==="1"){
+  $("#gate").hidden=true;
   fetchPlayers(true);
 }
-fetchPlayers(true);
 </script>
 </body>
 </html>
