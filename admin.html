@@ -104,13 +104,13 @@ tr:hover td{background:#0f4a330a}
 
 /* Full-screen Auction Mode */
 .pres-overlay{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px)}
-.pres-exit{position:fixed;top:16px;right:16px;z-index:220;font:600 .9rem Barlow,sans-serif;color:var(--gold-hi);background:#0a2e20cc;border:1px solid #d9b45b66;padding:7px 16px;border-radius:99px;cursor:pointer;opacity:.8;transition:opacity .15s}
+.pres-exit{position:fixed;top:14px;right:14px;z-index:220;font:600 .9rem Barlow,sans-serif;color:var(--gold-hi);background:#0a2e20cc;border:1px solid #d9b45b66;padding:6px 15px;border-radius:99px;cursor:pointer;opacity:.85;transition:opacity .15s}
 .pres-exit:hover{opacity:1}
 .pres-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 32px 96px;overflow:auto;gap:32px}
 .pres-logo{height:76vh;width:auto;max-width:90vw;object-fit:contain;display:block;border-radius:26px;border:3px solid var(--gold);box-shadow:0 24px 64px #04160ee6}
 
 /* Split layout when tie-breaker wheel is open alongside the player card */
-.pres-stage.with-wheel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(350px,460px);align-items:center;align-content:center;justify-items:center;max-width:1520px;width:100%;margin:0 auto;padding:24px 36px 96px;gap:32px}
+.pres-stage.with-wheel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(360px,470px);align-items:center;align-content:center;justify-items:center;max-width:1520px;width:100%;margin:0 auto;padding:24px 36px 96px;gap:32px}
 .pres-stage.with-wheel .full-card-stage{max-width:100%}
 .pres-stage.with-wheel .full-card-stage .ph{min-height:min(60vh,540px)}
 .pres-stage.with-wheel .full-card-stage .ct{padding:22px 30px 0}
@@ -127,7 +127,7 @@ tr:hover td{background:#0f4a330a}
 .pres-stage.with-wheel .full-card-stage .jn{font-size:1.75rem;letter-spacing:.26em;padding:12px 16px}
 
 /* Classy Tie-Breaker Wheel Panel */
-.wheel-panel{width:100%;max-width:450px;background:radial-gradient(120% 90% at 50% 0%,#16523a 0%,#092b1e 65%,#051b13 100%);border:2px solid var(--gold);border-radius:24px;padding:18px 20px 22px;box-shadow:0 22px 54px #04160ee6;display:flex;flex-direction:column;align-items:center;gap:14px;animation:panelIn .28s ease}
+.wheel-panel{width:100%;max-width:460px;background:radial-gradient(120% 90% at 50% 0%,#16523a 0%,#092b1e 65%,#051b13 100%);border:2px solid var(--gold);border-radius:24px;padding:18px 20px 20px;box-shadow:0 22px 54px #04160ee6;display:flex;flex-direction:column;align-items:center;gap:14px;animation:panelIn .28s ease}
 @keyframes panelIn{from{opacity:0;transform:translateX(18px) scale(.97)}to{opacity:1;transform:none}}
 .wheel-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .wheel-title{font:700 1.35rem 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-hi)}
@@ -137,18 +137,15 @@ tr:hover td{background:#0f4a330a}
 .w-pill:disabled{opacity:.45;cursor:not-allowed}
 .w-close{width:32px;height:32px;padding:0;justify-content:center}
 
-.wheel-stage{position:relative;width:min(350px,78vw);height:min(350px,78vw);display:grid;place-items:center;margin-top:6px}
+.wheel-stage{position:relative;width:min(380px,46vh);height:min(380px,46vh);display:grid;place-items:center;margin-top:6px}
 .wheel-pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:5;width:36px;height:40px;filter:drop-shadow(0 5px 8px #000b);transition:transform .12s ease}
 .wheel-pointer.pop{transform:translateX(-50%) scale(1.18)}
 .wheel-rotor{width:100%;height:100%;border-radius:50%;will-change:transform;filter:drop-shadow(0 12px 26px #0009)}
 .wheel-rotor canvas{width:100%;height:100%;display:block;border-radius:50%}
-.wheel-hub{position:absolute;z-index:4;width:68px;height:68px;border-radius:50%;border:3px solid var(--gold-hi);background:radial-gradient(circle at 35% 30%,#d4352c,#8a1812);color:#fff;font-size:1.15rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 18px #000a,inset 0 2px 6px #ffffff44;transition:transform .15s}
-.wheel-hub:hover:not(:disabled){transform:scale(1.07)}
+.wheel-hub{position:absolute;z-index:4;width:78px;height:78px;border-radius:50%;border:3px solid var(--gold-hi);background:radial-gradient(circle at 35% 30%,#dc382f,#8a1812);color:#fff;font-size:1.3rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 22px #000b,inset 0 2px 6px #ffffff4d;transition:transform .15s,filter .15s}
+.wheel-hub:hover:not(:disabled){transform:scale(1.08);filter:brightness(1.08)}
+.wheel-hub:active:not(:disabled){transform:scale(.96)}
 .wheel-hub:disabled{opacity:.75;cursor:wait}
-
-.spin-btn{width:100%;font:700 1.45rem 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(135deg,#c92c23,#961b14);color:#fff;border:1.5px solid var(--gold);padding:10px 20px;border-radius:99px;cursor:pointer;box-shadow:0 8px 20px #0006;transition:transform .15s,filter .15s}
-.spin-btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.08)}
-.spin-btn:disabled{opacity:.55;cursor:wait}
 
 .winner-banner{width:100%;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 14px;border-radius:12px;border:1px solid #d9b45b44;background:#06241acc;color:var(--gold-hi);font-size:1.05rem;letter-spacing:.06em;transition:all .25s ease}
 .winner-banner.won{background:linear-gradient(135deg,#b8923f,var(--gold-hi) 50%,#c49a40);color:#1d1403;border-color:#fff6;box-shadow:0 8px 26px #d9b45b55;animation:winPop .35s ease}
@@ -175,9 +172,10 @@ tr:hover td{background:#0f4a330a}
 .tmodal-foot{padding:12px 20px 16px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #0e1f1714;background:#f2f4ed}
 .tmodal-btn{font:600 .92rem Barlow,sans-serif;padding:8px 18px;border-radius:99px;border:1px solid #0e1f1728;background:#fff;color:var(--ink);cursor:pointer}
 .tmodal-btn.primary{background:var(--pitch);border-color:var(--pitch);color:#fff}
+.tmodal-btn:disabled{opacity:.6;cursor:wait}
 
 /* Bottom Auction Controls */
-.pres-controls{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:220;display:flex;align-items:center;gap:10px;background:#06241ae6;border:1px solid #d9b45b88;padding:8px 14px;border-radius:99px;box-shadow:0 12px 32px #0009;max-width:96vw}
+.pres-controls{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:220;display:flex;align-items:center;gap:10px;background:#06241ae6;border:1px solid #d9b45b88;padding:8px 14px;border-radius:99px;box-shadow:0 12px 32px #0009;max-width:96vw}
 .step-btn{width:40px;height:40px;border-radius:50%;border:1px solid #d9b45b66;background:#0f4a33;color:var(--gold-hi);font-size:1.1rem;font-weight:700;cursor:pointer;display:grid;place-items:center;flex:none}
 .step-btn:hover{background:#18704e}
 .step-btn:disabled{opacity:.35;cursor:not-allowed}
@@ -191,36 +189,66 @@ tr:hover td{background:#0f4a330a}
 .wheel-toggle-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .wheel-toggle-btn.active{background:var(--ball);color:#fff}
 
-/* Tablet / smaller desktop: stack wheel smoothly below card */
+/* Tablet / narrower desktop: stack wheel smoothly below card */
 @media(max-width:960px){
-  .pres-stage.with-wheel{grid-template-columns:1fr;align-content:start;padding:60px 18px 98px;gap:22px}
-  .pres-stage.with-wheel .full-card-stage .ph{min-height:280px}
+  .pres-stage.with-wheel{grid-template-columns:1fr;align-content:center;padding:54px 16px 86px;gap:16px}
+  .pres-stage.with-wheel .full-card-stage .ph{min-height:220px}
+  .wheel-stage{width:min(320px,38vh);height:min(320px,38vh)}
 }
 
-/* Phones: keep cards horizontal and never over-stretched */
+/* Phones: keep card horizontal AND fit both card + wheel cleanly without scrolling */
 @media(max-width:560px){
   .card,.full-card-stage .card{padding:2px;border-radius:18px}
   .face,.full-card-stage .face{border-radius:16px;grid-template-columns:42% 58%}
-  .ph,.full-card-stage .ph,.pres-stage.with-wheel .full-card-stage .ph{min-height:210px}
+  .ph,.full-card-stage .ph{min-height:210px}
   .ini{font-size:4.5rem}
-  .num,.full-card-stage .num,.pres-stage.with-wheel .full-card-stage .num{font-size:3rem;right:8px;bottom:6px}
-  .ct,.full-card-stage .ct,.pres-stage.with-wheel .full-card-stage .ct{padding:10px 12px 0}
-  .card-logo,.full-card-stage .card-logo,.pres-stage.with-wheel .full-card-stage .card-logo{height:36px;border-radius:6px;border-width:1px}
-  .body,.full-card-stage .body,.pres-stage.with-wheel .full-card-stage .body{padding:8px 12px 10px}
-  .name,.full-card-stage .name,.pres-stage.with-wheel .full-card-stage .name{font-size:1.45rem}
-  .tags,.full-card-stage .tags,.pres-stage.with-wheel .full-card-stage .tags{gap:4px;margin-top:6px}
-  .tags span,.full-card-stage .tags span,.pres-stage.with-wheel .full-card-stage .tags span{font-size:.58rem;padding:2px 7px;border-width:1px}
-  .facts,.full-card-stage .facts,.pres-stage.with-wheel .full-card-stage .facts{margin-top:8px}
-  .facts div,.full-card-stage .facts div,.pres-stage.with-wheel .full-card-stage .facts div{gap:8px;padding-top:6px}
-  .facts dt,.full-card-stage .facts dt,.pres-stage.with-wheel .full-card-stage .facts dt{font-size:.64rem}
-  .facts dd,.full-card-stage .facts dd,.pres-stage.with-wheel .full-card-stage .facts dd{font-size:1.3rem}
-  .jn,.full-card-stage .jn,.pres-stage.with-wheel .full-card-stage .jn{font-size:.95rem;letter-spacing:.16em;padding:6px 8px}
-  .full-card-page,.pres-stage{padding:56px 12px 96px}
+  .num,.full-card-stage .num{font-size:3rem;right:8px;bottom:6px}
+  .ct,.full-card-stage .ct{padding:10px 12px 0}
+  .card-logo,.full-card-stage .card-logo{height:36px;border-radius:6px;border-width:1px}
+  .body,.full-card-stage .body{padding:8px 12px 10px}
+  .name,.full-card-stage .name{font-size:1.45rem}
+  .tags,.full-card-stage .tags{gap:4px;margin-top:6px}
+  .tags span,.full-card-stage .tags span{font-size:.58rem;padding:2px 7px;border-width:1px}
+  .facts,.full-card-stage .facts{margin-top:8px}
+  .facts div,.full-card-stage .facts div{gap:8px;padding-top:6px}
+  .facts dt,.full-card-stage .facts dt{font-size:.64rem}
+  .facts dd,.full-card-stage .facts dd{font-size:1.3rem}
+  .jn,.full-card-stage .jn{font-size:.95rem;letter-spacing:.16em;padding:6px 8px}
+
+  .full-card-page,.pres-stage{padding:52px 12px 84px}
   .pres-logo{border-radius:18px;border-width:2px}
-  .pres-controls{padding:6px 10px;gap:6px}
+  .pres-exit{top:10px;right:10px;padding:4px 12px;font-size:.82rem}
+  .pres-controls{bottom:10px;padding:5px 10px;gap:6px}
   .step-btn{width:34px;height:34px;font-size:.95rem}
-  .seq-input{width:54px;font-size:1.1rem}
-  .wheel-toggle-btn{padding:7px 12px;font-size:.82rem}
+  .seq-input{width:52px;font-size:1.05rem;padding:4px 6px}
+  .wheel-toggle-btn{padding:6px 12px;font-size:.82rem}
+
+  /* Compact single-screen mobile layout when wheel is active */
+  .pres-stage.with-wheel{padding:44px 10px 68px;gap:10px;align-content:center}
+  .pres-stage.with-wheel .full-card-stage .ph{min-height:142px}
+  .pres-stage.with-wheel .full-card-stage .num{font-size:2.3rem;right:6px;bottom:4px}
+  .pres-stage.with-wheel .full-card-stage .ct{padding:7px 10px 0}
+  .pres-stage.with-wheel .full-card-stage .card-logo{height:26px}
+  .pres-stage.with-wheel .full-card-stage .body{padding:5px 10px 7px}
+  .pres-stage.with-wheel .full-card-stage .name{font-size:1.25rem}
+  .pres-stage.with-wheel .full-card-stage .tags{gap:3px;margin-top:4px}
+  .pres-stage.with-wheel .full-card-stage .tags span{font-size:.54rem;padding:1px 6px}
+  .pres-stage.with-wheel .full-card-stage .facts{margin-top:5px}
+  .pres-stage.with-wheel .full-card-stage .facts div{gap:6px;padding-top:4px}
+  .pres-stage.with-wheel .full-card-stage .facts dt{font-size:.58rem}
+  .pres-stage.with-wheel .full-card-stage .facts dd{font-size:1.1rem}
+  .pres-stage.with-wheel .full-card-stage .jn{font-size:.82rem;letter-spacing:.14em;padding:4px 6px}
+
+  .wheel-panel{padding:10px 12px 12px;gap:8px;border-radius:18px;max-width:340px}
+  .wheel-title{font-size:1.08rem}
+  .w-pill{padding:4px 10px;font-size:.76rem}
+  .w-close{width:26px;height:26px}
+  .wheel-stage{width:min(62vw,34vh,235px);height:min(62vw,34vh,235px);margin-top:2px}
+  .wheel-pointer{top:-10px;width:26px;height:28px}
+  .wheel-hub{width:54px;height:54px;font-size:.95rem;border-width:2px}
+  .winner-banner{min-height:40px;padding:5px 10px;border-radius:10px}
+  .winner-banner .win-label{font-size:.64rem}
+  .winner-banner .win-team{font-size:1.35rem}
 }
 </style>
 </head>
@@ -293,16 +321,14 @@ tr:hover td{background:#0f4a330a}
         </svg>
 
         <div class="wheel-rotor" id="wheelRotor">
-          <canvas id="wheelCanvas" width="760" height="760"></canvas>
+          <canvas id="wheelCanvas" width="800" height="800"></canvas>
         </div>
 
         <button class="wheel-hub" id="wheelHub" type="button">Spin</button>
       </div>
 
-      <button class="spin-btn" id="spinBtn" type="button">Spin the Wheel</button>
-
       <div class="winner-banner" id="winnerBanner" aria-live="polite">
-        <span class="win-label">Ready for Tie-Breaker</span>
+        <span class="win-label">Tap SPIN for Tie-Breaker</span>
       </div>
     </aside>
   </div>
@@ -327,12 +353,12 @@ tr:hover td{background:#0f4a330a}
       <h3>Edit Wheel Teams</h3>
       <button class="w-pill w-close" id="teamModalClose" type="button" aria-label="Close">✕</button>
     </div>
-    <p class="tmodal-sub">Select 2 to 6 bidding teams. Click any team name to rename it.</p>
+    <p class="tmodal-sub">Select 2 to 6 bidding teams. Click any team name to rename — saved across all devices.</p>
     <div class="team-list" id="teamList"></div>
     <p class="team-hint" id="teamHint"></p>
     <div class="tmodal-foot">
       <button class="tmodal-btn" id="resetTeamsBtn" type="button">Reset Defaults</button>
-      <button class="tmodal-btn primary" id="teamModalDone" type="button">Done</button>
+      <button class="tmodal-btn primary" id="teamModalSave" type="button">Save Teams</button>
     </div>
   </div>
 </div>
@@ -355,7 +381,7 @@ const SLICE_COLORS=["#a82024","#16426e","#146644","#b36a14","#5e2761","#165f6e"]
 const DEFAULT_TEAMS=()=>[1,2,3,4,5,6].map((n,i)=>({
   id:n,
   name:`Team ${n}`,
-  active:i<4, // 4 active by default (customizable between 2 and 6)
+  active:i<4,
   color:SLICE_COLORS[i]
 }));
 
@@ -365,28 +391,34 @@ let lastView="table";
 let wheelOpen=false;
 let wheelRotation=0;
 let isSpinning=false;
-let teams=loadTeams();
+let teamsDirty=false;
+let teams=loadLocalTeams();
 
 const cardParam=new URLSearchParams(location.search).get("card");
 
-function loadTeams(){
+function normalizeTeams(arr){
+  if(!Array.isArray(arr)||arr.length!==6)return null;
+  const fixed=arr.map((t,i)=>({
+    id:i+1,
+    name:String(t&&t.name?t.name:`Team ${i+1}`).replace(/\s+/g," ").trim().slice(0,30)||`Team ${i+1}`,
+    active:Boolean(t&&t.active),
+    color:SLICE_COLORS[i]
+  }));
+  return fixed.filter(t=>t.active).length>=2?fixed:null;
+}
+
+function loadLocalTeams(){
   try{
-    const saved=JSON.parse(localStorage.getItem(TEAMS_KEY)||"null");
-    if(Array.isArray(saved)&&saved.length===6){
-      const fixed=saved.map((t,i)=>({
-        id:i+1,
-        name:String(t.name||`Team ${i+1}`).slice(0,26),
-        active:Boolean(t.active),
-        color:SLICE_COLORS[i]
-      }));
-      if(fixed.filter(t=>t.active).length>=2)return fixed;
-    }
+    const saved=normalizeTeams(JSON.parse(localStorage.getItem(TEAMS_KEY)||"null"));
+    if(saved)return saved;
   }catch{}
   return DEFAULT_TEAMS();
 }
-function saveTeams(){
+
+function saveLocalTeams(){
   try{localStorage.setItem(TEAMS_KEY,JSON.stringify(teams))}catch{}
 }
+
 const activeTeams=()=>teams.filter(t=>t.active);
 
 const thumbUrl=(url,w)=>{
@@ -432,7 +464,109 @@ function renderSingle(){
   $("#singleStage").innerHTML=buildCard(player,0,true);
 }
 
-/* ---------- Tie-Breaker Wheel ---------- */
+/* ---------- Curved Concentric Multiline Wheel Rendering ---------- */
+function measureTracked(ctx,text,tracking){
+  const chars=Array.from(text);
+  let w=0;
+  for(let i=0;i<chars.length;i++)w+=ctx.measureText(chars[i]).width;
+  return w+tracking*Math.max(0,chars.length-1);
+}
+
+function drawCurvedLine(ctx,text,cx,cy,radius,centerAngle,maxArc,tracking){
+  const chars=Array.from(text);
+  if(!chars.length)return;
+  const widths=chars.map(ch=>ctx.measureText(ch).width);
+  const totalW=widths.reduce((a,b)=>a+b,0)+tracking*Math.max(0,chars.length-1);
+  const rawArc=totalW/radius;
+  const scale=rawArc>maxArc?maxArc/rawArc:1;
+  let cur=centerAngle-(rawArc*scale)/2;
+
+  for(let i=0;i<chars.length;i++){
+    const charArc=(widths[i]/radius)*scale;
+    const angle=cur+charArc/2;
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(angle+Math.PI/2);
+    ctx.fillText(chars[i],0,-radius);
+    ctx.restore();
+    cur+=((widths[i]+tracking)/radius)*scale;
+  }
+}
+
+function layoutCurvedText(ctx,label,sliceArc,r){
+  const words=label.split(/\s+/).filter(Boolean);
+  const maxArc=Math.min(sliceArc*0.78,1.38);
+  const midR=r*0.70;
+  const baseFont=sliceArc>2.2?46:sliceArc>1.5?42:sliceArc>1.2?37:33;
+
+  for(let fs=baseFont;fs>=20;fs-=2){
+    const tracking=Math.max(1.2,fs*0.05);
+    ctx.font=`700 ${fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
+    const step=fs*1.16;
+
+    // 1 line
+    if(measureTracked(ctx,label,tracking)<=maxArc*midR){
+      return{fs,tracking,lines:[{text:label,radius:midR}]};
+    }
+
+    // Balanced 2 lines (preferring slightly wider outer arc)
+    if(words.length>=2){
+      const r1=midR+step*0.52;
+      const r2=midR-step*0.52;
+      let best=null;
+      for(let split=1;split<words.length;split++){
+        const l1=words.slice(0,split).join(" ");
+        const l2=words.slice(split).join(" ");
+        const w1=measureTracked(ctx,l1,tracking);
+        const w2=measureTracked(ctx,l2,tracking);
+        if(w1<=maxArc*r1&&w2<=maxArc*r2){
+          const score=Math.max(w1/r1,w2/r2);
+          if(!best||score<best.score)best={score,l1,l2};
+        }
+      }
+      if(best){
+        return{fs,tracking,lines:[{text:best.l1,radius:r1},{text:best.l2,radius:r2}]};
+      }
+    }
+
+    // 3 lines for very long multi-word names
+    if(words.length>=3){
+      const radii=[midR+step,midR,midR-step];
+      if(radii[2]>=r*0.42){
+        const built=["","",""];
+        let li=0,ok=true;
+        for(const w of words){
+          while(li<3){
+            const cand=built[li]?built[li]+" "+w:w;
+            if(!built[li]||measureTracked(ctx,cand,tracking)<=maxArc*radii[li]){
+              built[li]=cand;
+              break;
+            }
+            li++;
+          }
+          if(li>=3){ok=false;break}
+        }
+        const used=built.filter(Boolean);
+        if(ok&&used.every((t,idx)=>measureTracked(ctx,t,tracking)<=maxArc*radii[idx])){
+          return{fs,tracking,lines:used.map((t,idx)=>({text:t,radius:radii[idx]}))};
+        }
+      }
+    }
+  }
+
+  // Fallback for a single ultra-long word with no spaces
+  const fs=22,tracking=1.2,step=fs*1.16;
+  ctx.font=`700 ${fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
+  if(words.length===1&&label.length>=10){
+    const half=Math.ceil(label.length/2);
+    return{fs,tracking,lines:[
+      {text:label.slice(0,half),radius:midR+step*0.52},
+      {text:label.slice(half),radius:midR-step*0.52}
+    ]};
+  }
+  return{fs,tracking,lines:[{text:label,radius:midR}]};
+}
+
 function drawWheel(){
   const canvas=$("#wheelCanvas");
   const ctx=canvas.getContext("2d");
@@ -441,6 +575,7 @@ function drawWheel(){
   const list=activeTeams();
   const n=list.length;
   const arc=(Math.PI*2)/n;
+  const maxArc=Math.min(arc*0.80,1.42);
 
   ctx.clearRect(0,0,size,size);
 
@@ -458,6 +593,7 @@ function drawWheel(){
   list.forEach((team,i)=>{
     const start=-Math.PI/2+i*arc;
     const end=start+arc;
+    const mid=start+arc/2;
 
     ctx.beginPath();
     ctx.moveTo(cx,cy);
@@ -471,24 +607,24 @@ function drawWheel(){
     ctx.fillStyle=grad;
     ctx.fill();
 
-    // Subtle sheen & gold divider
     ctx.lineWidth=4;
     ctx.strokeStyle="#e5c573";
     ctx.stroke();
 
-    // Team label radially aligned
-    ctx.save();
-    ctx.translate(cx,cy);
-    ctx.rotate(start+arc/2);
-    ctx.textAlign="right";
-    ctx.textBaseline="middle";
+    // Concentric curved multiline label
     const label=(team.name.trim()||`Team ${team.id}`).toUpperCase();
-    const fontSize=n<=3?40:n===4?36:31;
-    ctx.font=`700 ${fontSize}px 'Barlow Condensed','Arial Narrow',sans-serif`;
+    const layout=layoutCurvedText(ctx,label,arc,r);
+
+    ctx.save();
+    ctx.font=`700 ${layout.fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
     ctx.fillStyle="#f7f8f3";
-    ctx.shadowColor="rgba(0,0,0,0.65)";
-    ctx.shadowBlur=6;
-    ctx.fillText(label,r-34,0,r-115);
+    ctx.shadowColor="rgba(0,0,0,0.72)";
+    ctx.shadowBlur=7;
+    layout.lines.forEach(line=>{
+      drawCurvedLine(ctx,line.text,cx,cy,line.radius,mid,maxArc,layout.tracking);
+    });
     ctx.restore();
   });
 
@@ -499,24 +635,28 @@ function drawWheel(){
   ctx.strokeStyle="#f3e0a2";
   ctx.stroke();
 
-  // Subtle decorative gold rivets on outer rim
+  // Decorative gold rivets on outer rim
   const studs=n*2;
   for(let i=0;i<studs;i++){
     const a=-Math.PI/2+(i*Math.PI*2)/studs;
     const sx=cx+Math.cos(a)*(r+7);
     const sy=cy+Math.sin(a)*(r+7);
     ctx.beginPath();
-    ctx.arc(sx,sy,3.2,0,Math.PI*2);
+    ctx.arc(sx,sy,3.4,0,Math.PI*2);
     ctx.fillStyle="#241804";
     ctx.fill();
   }
+}
+
+if(document.fonts&&document.fonts.ready){
+  document.fonts.ready.then(()=>{if(wheelOpen)drawWheel()});
 }
 
 function resetWinnerBanner(){
   const b=$("#winnerBanner");
   b.classList.remove("won");
   const p=presSeq>0?allPlayers[presSeq-1]:null;
-  b.innerHTML=`<span class="win-label">${p?`Tie-breaker for ${esc(p.name)}`:"Ready for Tie-Breaker"}</span>`;
+  b.innerHTML=`<span class="win-label">${p?`Tie-breaker for ${esc(p.name)}`:"Tap SPIN for Tie-Breaker"}</span>`;
 }
 
 function setWheelVisible(show){
@@ -537,7 +677,6 @@ function spinWheel(){
   if(list.length<2)return;
 
   isSpinning=true;
-  $("#spinBtn").disabled=true;
   $("#wheelHub").disabled=true;
   $("#editWheelBtn").disabled=true;
 
@@ -548,14 +687,12 @@ function spinWheel(){
   const n=list.length;
   const sliceDeg=360/n;
 
-  // Cryptographically uniform random pick
   const rnd=new Uint32Array(2);
   if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(rnd);
   else{rnd[0]=Math.random()*1e9;rnd[1]=Math.random()*1e9}
 
   const winIdx=rnd[0]%n;
-  const frac=(rnd[1]/4294967296); // [0, 1)
-  // Keep 16% away from borders so pointer is unmistakably inside the winning slice
+  const frac=rnd[1]/4294967296;
   const offsetInside=(0.16+frac*0.68)*sliceDeg;
   const targetLocal=winIdx*sliceDeg+offsetInside;
   const desiredMod=(360-(targetLocal%360)+360)%360;
@@ -571,7 +708,6 @@ function spinWheel(){
 
   setTimeout(()=>{
     isSpinning=false;
-    $("#spinBtn").disabled=false;
     $("#wheelHub").disabled=false;
     $("#editWheelBtn").disabled=false;
 
@@ -586,13 +722,13 @@ function spinWheel(){
   },4650);
 }
 
-/* ---------- Team Editor Modal ---------- */
+/* ---------- Team Editor Modal (Cloud-Synced Across Devices) ---------- */
 function renderTeamModal(hintMsg,isErr){
   const activeCount=activeTeams().length;
   $("#teamList").innerHTML=teams.map((t,i)=>`<div class="team-row ${t.active?"active":""}">
     <input type="checkbox" data-idx="${i}" ${t.active?"checked":""} aria-label="Include ${esc(t.name)}">
     <span class="team-dot" style="background:${t.color}"></span>
-    <input class="team-name-in" type="text" data-idx="${i}" value="${esc(t.name)}" maxlength="26" placeholder="Team ${i+1}" aria-label="Team ${i+1} name">
+    <input class="team-name-in" type="text" data-idx="${i}" value="${esc(t.name)}" maxlength="30" placeholder="Team ${i+1}" aria-label="Team ${i+1} name">
   </div>`).join("");
   const hint=$("#teamHint");
   hint.textContent=hintMsg||`${activeCount} of 6 teams selected (min 2 required)`;
@@ -601,11 +737,54 @@ function renderTeamModal(hintMsg,isErr){
 
 function openTeamModal(){
   if(isSpinning)return;
+  teamsDirty=false;
   renderTeamModal();
   $("#teamModal").hidden=false;
 }
+
+async function persistTeamsToServer(closeAfter){
+  teams.forEach((t,i)=>{
+    t.name=String(t.name||"").replace(/\s+/g," ").trim().slice(0,30)||`Team ${i+1}`;
+  });
+  saveLocalTeams();
+  drawWheel();
+
+  const saveBtn=$("#teamModalSave");
+  saveBtn.disabled=true;
+  saveBtn.textContent="Saving…";
+  $("#teamHint").textContent="Syncing team names across devices…";
+  $("#teamHint").className="team-hint";
+
+  try{
+    const payload=teams.map(t=>({id:t.id,name:t.name,active:t.active}));
+    const res=await fetch(CONFIG.API,{
+      method:"POST",
+      body:JSON.stringify({action:"saveTeams",teams:payload})
+    });
+    const data=await res.json();
+    if(!data.ok)throw new Error(data.error||"Could not save teams.");
+    const synced=normalizeTeams(data.teams);
+    if(synced){
+      teams=synced;
+      saveLocalTeams();
+      drawWheel();
+    }
+    teamsDirty=false;
+    if(closeAfter)$("#teamModal").hidden=true;
+  }catch(err){
+    $("#teamHint").textContent=(err.message||"Could not sync to server.")+" (Saved locally)";
+    $("#teamHint").className="team-hint err";
+  }
+  saveBtn.disabled=false;
+  saveBtn.textContent="Save Teams";
+}
+
 function closeTeamModal(){
-  $("#teamModal").hidden=true;
+  if(teamsDirty){
+    persistTeamsToServer(true);
+  }else{
+    $("#teamModal").hidden=true;
+  }
 }
 
 $("#teamList").addEventListener("change",e=>{
@@ -618,7 +797,8 @@ $("#teamList").addEventListener("change",e=>{
     return;
   }
   teams[idx].active=wantChecked;
-  saveTeams();
+  teamsDirty=true;
+  saveLocalTeams();
   drawWheel();
   resetWinnerBanner();
   renderTeamModal();
@@ -628,7 +808,8 @@ $("#teamList").addEventListener("input",e=>{
   if(!e.target.classList.contains("team-name-in"))return;
   const idx=Number(e.target.dataset.idx);
   teams[idx].name=e.target.value;
-  saveTeams();
+  teamsDirty=true;
+  saveLocalTeams();
   drawWheel();
 });
 
@@ -638,17 +819,19 @@ $("#teamList").addEventListener("blur",e=>{
   if(!e.target.value.trim()){
     teams[idx].name=`Team ${idx+1}`;
     e.target.value=teams[idx].name;
-    saveTeams();
+    teamsDirty=true;
+    saveLocalTeams();
     drawWheel();
   }
 },true);
 
 $("#resetTeamsBtn").onclick=()=>{
   teams=DEFAULT_TEAMS();
-  saveTeams();
+  teamsDirty=true;
+  saveLocalTeams();
   drawWheel();
   resetWinnerBanner();
-  renderTeamModal("Teams reset to defaults.",false);
+  renderTeamModal("Defaults restored — click Save Teams to sync.",false);
 };
 
 /* ---------- Auction Presentation ---------- */
@@ -692,7 +875,7 @@ function openPresentation(){
 }
 
 function closePresentation(){
-  closeTeamModal();
+  if(!$("#teamModal").hidden)$("#teamModal").hidden=true;
   setWheelVisible(false);
   $("#presOverlay").hidden=true;
   if(document.fullscreenElement&&document.exitFullscreen){
@@ -797,11 +980,10 @@ $("#prevSeq").onclick=()=>setSeq(presSeq-1);
 $("#nextSeq").onclick=()=>setSeq(presSeq+1);
 $("#wheelToggleBtn").onclick=()=>setWheelVisible(!wheelOpen);
 $("#closeWheelBtn").onclick=()=>setWheelVisible(false);
-$("#spinBtn").onclick=spinWheel;
 $("#wheelHub").onclick=spinWheel;
 $("#editWheelBtn").onclick=openTeamModal;
 $("#teamModalClose").onclick=closeTeamModal;
-$("#teamModalDone").onclick=closeTeamModal;
+$("#teamModalSave").onclick=()=>persistTeamsToServer(true);
 $("#teamModal").addEventListener("click",e=>{if(e.target===$("#teamModal"))closeTeamModal()});
 
 seqInput.addEventListener("focus",()=>seqInput.select());
@@ -841,6 +1023,13 @@ async function fetchPlayers(showLoading){
     if(!data.ok)throw new Error(data.error||"Failed to load players.");
     allPlayers=data.players;
     try{localStorage.setItem(CACHE_KEY,JSON.stringify(allPlayers))}catch{}
+
+    const serverTeams=normalizeTeams(data.teams);
+    if(serverTeams&&!teamsDirty){
+      teams=serverTeams;
+      saveLocalTeams();
+      if(wheelOpen)drawWheel();
+    }
     render();
   }catch(err){
     if(!allPlayers.length){
