@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Admin — Mali Premium League</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1132,6 +1135,168 @@ const savedRole=sessionStorage.getItem(ROLE_KEY);
 if(savedRole==="admin"||savedRole==="view"){
   unlockAdmin(savedRole);
 }
+/* ---------- Auto-logout & reload when GitHub HTML changes (mobile-safe) ---------- */
+(function () {
+  if (location.protocol !== "http:" && location.protocol !== "https:") return;
+
+  const HASH_KEY = "mpl_admin_html_hash_v2";
+  const LOOP_KEY = "mpl_admin_reload_guard_v2";
+  const CHECK_MS = 10000; // check every 10 seconds while active
+  let baselineHash = null;
+  let checking = false;
+  let lastCheckAt = 0;
+
+  function hashText(str) {
+    const clean = str.replace(/\r\n/g, "\n");
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+  }
+
+  function isLoopBlocked(newHash) {
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(LOOP_KEY) || "null");
+      return Boolean(raw && raw.hash === newHash && Date.now() - raw.ts < 15000);
+    } catch {
+      return false;
+    }
+  }
+
+  function markReload(newHash) {
+    try {
+      sessionStorage.setItem(LOOP_KEY, JSON.stringify({ hash: newHash, ts: Date.now() }));
+    } catch {}
+  }
+
+  function showUpdateBanner(msg) {
+    if (document.getElementById("mplUpdateBanner")) return;
+    const el = document.createElement("div");
+    el.id = "mplUpdateBanner";
+    el.textContent = msg;
+    el.style.cssText =
+      "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;" +
+      "background:#06241a;color:#f3e0a2;border:2px solid #d9b45b;padding:10px 18px;" +
+      "border-radius:99px;font:600 14px Barlow,system-ui,sans-serif;box-shadow:0 10px 28px #000a;white-space:nowrap";
+    document.body.appendChild(el);
+  }
+
+  function forceReload(newHash, shouldLogout) {
+    if (isLoopBlocked(newHash)) return;
+    markReload(newHash);
+
+    let wasUnlocked = false;
+    try {
+      wasUnlocked = Boolean(sessionStorage.getItem(ROLE_KEY));
+      localStorage.setItem(HASH_KEY, newHash);
+      if (shouldLogout) {
+        sessionStorage.removeItem(ROLE_KEY);
+        sessionStorage.removeItem(UNLOCK_KEY);
+      }
+    } catch {}
+
+    if (shouldLogout && typeof lockAdmin === "function") {
+      try {
+        lockAdmin();
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      } catch {}
+    }
+
+    if (shouldLogout || wasUnlocked) {
+      showUpdateBanner(shouldLogout ? "Update found — reloading…" : "Loading latest version…");
+    }
+
+    const nextUrl = new URL(location.href);
+    nextUrl.searchParams.set("v", newHash);
+    nextUrl.searchParams.delete("_cb");
+
+    setTimeout(() => location.replace(nextUrl.toString()), 120);
+  }
+
+  async function checkForUpdate(force) {
+    if (checking) return;
+    if (!force && Date.now() - lastCheckAt < 3000) return;
+    checking = true;
+    lastCheckAt = Date.now();
+
+    try {
+      const checkUrl = location.origin + location.pathname + "?_cb=" + Date.now();
+      const res = await fetch(checkUrl, {
+        method: "GET",
+        cache: "no-store",
+        credentials: "same-origin",
+        headers: {
+          "Cache-Control": "no-cache, no-store, must-revalidate",
+          "Pragma": "no-cache"
+        }
+      });
+      if (!res.ok) return;
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      if (!ct.includes("text/html")) return;
+
+      const html = await res.text();
+      if (!html || html.length < 500 || !html.includes("loginForm")) return;
+
+      const latestHash = hashText(html);
+      const urlV = new URL(location.href).searchParams.get("v");
+      let savedHash = null;
+      try { savedHash = localStorage.getItem(HASH_KEY); } catch {}
+
+      if (baselineHash === null) {
+        baselineHash = latestHash;
+        const hashChanged = Boolean((savedHash && savedHash !== latestHash) || (urlV && urlV !== latestHash));
+        if (hashChanged) {
+          forceReload(latestHash, true);
+          return;
+        }
+        // Attach ?v=<hash> once on bare URLs so mobile disk cache never serves stale HTML
+        if (!urlV) {
+          forceReload(latestHash, !savedHash);
+          return;
+        }
+        try { localStorage.setItem(HASH_KEY, latestHash); } catch {}
+        return;
+      }
+
+      if (latestHash !== baselineHash) {
+        baselineHash = latestHash;
+        forceReload(latestHash, true);
+      }
+    } catch {
+      // Ignore temporary offline errors
+    } finally {
+      checking = false;
+    }
+  }
+
+  // Also check when tapping the in-page Refresh button
+  const refreshBtn = document.getElementById("refresh");
+  if (refreshBtn) refreshBtn.addEventListener("click", () => checkForUpdate(true));
+
+  // Sync instantly across multiple tabs in the same browser
+  window.addEventListener("storage", e => {
+    if (e.key === HASH_KEY && e.newValue && baselineHash && e.newValue !== baselineHash) {
+      baselineHash = e.newValue;
+      forceReload(e.newValue, true);
+    }
+  });
+
+  // Trigger immediately when waking phone, switching tabs, regaining internet, or restoring from bfcache
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkForUpdate(true);
+  });
+  window.addEventListener("focus", () => checkForUpdate(false));
+  window.addEventListener("pageshow", () => checkForUpdate(true));
+  window.addEventListener("online", () => checkForUpdate(true));
+
+  checkForUpdate(true);
+  setInterval(() => checkForUpdate(false), CHECK_MS);
+})();
 </script>
 </body>
 </html>
