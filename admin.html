@@ -275,7 +275,7 @@ tr:hover td{background:#0f4a330a}
       <p class="count" id="count">Loading…</p>
     </div>
     <div class="top-actions">
-      
+      <span class="role-badge" id="roleBadge" hidden>View Only</span>
       <button class="btn" id="lockBtn" type="button">Lock</button>
     </div>
   </div>
@@ -1074,6 +1074,39 @@ function checkLoginCode(raw){
   return null;
 }
 
+function applyRoleUI(){
+  const ro=isViewOnly();
+  $("#roleBadge").hidden=!ro;
+  const editBtn=$("#editWheelBtn");
+  editBtn.disabled=ro||isSpinning;
+  editBtn.title=ro?"Disabled in view-only mode":"Edit wheel teams";
+  if(ro&&!$("#teamModal").hidden)$("#teamModal").hidden=true;
+}
+
+function unlockAdmin(role){
+  userRole=role;
+  sessionStorage.setItem(ROLE_KEY,role);
+  sessionStorage.setItem(UNLOCK_KEY,"1");
+  $("#gate").hidden=true;
+  $("#codeInput").value="";
+  $("#codeInput").blur();
+  applyRoleUI();
+  if(allPlayers.length)render();
+  fetchPlayers(true);
+}
+
+function lockAdmin(){
+  userRole=null;
+  sessionStorage.removeItem(ROLE_KEY);
+  sessionStorage.removeItem(UNLOCK_KEY);
+  if(!$("#teamModal").hidden)$("#teamModal").hidden=true;
+  if(!$("#presOverlay").hidden)closePresentation();
+  applyRoleUI();
+  $("#loginErr").textContent="";
+  $("#codeInput").value="";
+  $("#gate").hidden=false;
+  $("#codeInput").focus();
+}
 
 $("#lockBtn").onclick=lockAdmin;
 
