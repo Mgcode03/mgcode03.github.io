@@ -3,9 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <title>Admin — Mali Premium League</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,8 +30,6 @@ h1,h2,h3,.num,.name,.jn,.facts dd,.wheel-hub,.winner-banner{font-family:'Barlow 
 .top h1{font-size:clamp(2rem,5vw,3rem);text-transform:uppercase;line-height:1}
 .top h1 span{color:var(--gold-hi)}
 .count{font-size:.95rem;color:var(--gold-hi);font-weight:600}
-.top-actions{display:flex;align-items:center;gap:10px}
-.role-badge{font:700 .82rem 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#1e1503;background:linear-gradient(135deg,#b8923f,var(--gold-hi));padding:5px 13px;border-radius:99px}
 
 /* Controls */
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#0a2e20cc;border:1px solid #d9b45b55;padding:12px;border-radius:12px;margin-bottom:22px}
@@ -58,9 +53,7 @@ tr:hover td{background:#0f4a330a}
 .link:hover{text-decoration:underline}
 .del-btn{background:none;border:0;color:#b3261e;cursor:pointer;padding:6px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;transition:background .15s}
 .del-btn:hover{background:#b3261e18}
-.del-btn:disabled{opacity:.35;cursor:not-allowed}
-.del-btn:disabled:hover{background:none}
-.del-btn.busy{cursor:wait}
+.del-btn:disabled{opacity:.4;cursor:wait}
 .del-btn svg{width:19px;height:19px;fill:currentColor}
 
 /* Card view — strict non-overlapping grid tracks */
@@ -141,8 +134,7 @@ tr:hover td{background:#0f4a330a}
 .wheel-head-actions{display:flex;align-items:center;gap:8px}
 .w-pill{font:600 .84rem Barlow,sans-serif;background:#0a2e20;color:var(--gold-hi);border:1px solid #d9b45b88;padding:6px 13px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
 .w-pill:hover{background:#18704e;color:#fff}
-.w-pill:disabled{opacity:.4;cursor:not-allowed}
-.w-pill:disabled:hover{background:#0a2e20;color:var(--gold-hi)}
+.w-pill:disabled{opacity:.45;cursor:not-allowed}
 .w-close{width:32px;height:32px;padding:0;justify-content:center}
 
 .wheel-stage{position:relative;width:min(380px,46vh);height:min(380px,46vh);display:grid;place-items:center;margin-top:6px}
@@ -277,10 +269,6 @@ tr:hover td{background:#0f4a330a}
       <h1>Mali Premium League <span>Admin</span></h1>
       <p class="count" id="count">Loading…</p>
     </div>
-    <div class="top-actions">
-      <span class="role-badge" id="roleBadge" hidden>View</span>
-      <button class="btn" id="lockBtn" type="button">Lock</button>
-    </div>
   </div>
 
   <div class="bar">
@@ -379,10 +367,8 @@ tr:hover td{background:#0f4a330a}
 const CONFIG={
   API:"https://script.google.com/macros/s/AKfycby_qdwwdWizrjrncsvjl7BB5ci-r_jCANc3So2luZmILaaalmjYk45NqqjuL3-gAb52bQ/exec"
 };
-const ADMIN_CODE="6262";   // Full access (delete players + edit wheel teams)
-const VIEW_CODE="2626";    // View-only (delete players & edit teams disabled)
+const LOGIN_CODE="2626";
 const UNLOCK_KEY="mpl_admin_unlocked";
-const ROLE_KEY="mpl_admin_role";
 const CACHE_KEY="mpl_admin_players_v2";
 const TEAMS_KEY="mpl_auction_teams_v1";
 
@@ -398,9 +384,6 @@ const DEFAULT_TEAMS=()=>[1,2,3,4,5,6].map((n,i)=>({
   active:i<4,
   color:SLICE_COLORS[i]
 }));
-
-let userRole=null;
-const isViewOnly=()=>userRole!=="admin";
 
 let allPlayers=[];
 let presSeq=0;
@@ -521,10 +504,12 @@ function layoutCurvedText(ctx,label,sliceArc,r){
     ctx.font=`700 ${fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
     const step=fs*1.16;
 
+    // 1 line
     if(measureTracked(ctx,label,tracking)<=maxArc*midR){
       return{fs,tracking,lines:[{text:label,radius:midR}]};
     }
 
+    // Balanced 2 lines (preferring slightly wider outer arc)
     if(words.length>=2){
       const r1=midR+step*0.52;
       const r2=midR-step*0.52;
@@ -544,6 +529,7 @@ function layoutCurvedText(ctx,label,sliceArc,r){
       }
     }
 
+    // 3 lines for very long multi-word names
     if(words.length>=3){
       const radii=[midR+step,midR,midR-step];
       if(radii[2]>=r*0.42){
@@ -568,6 +554,7 @@ function layoutCurvedText(ctx,label,sliceArc,r){
     }
   }
 
+  // Fallback for a single ultra-long word with no spaces
   const fs=22,tracking=1.2,step=fs*1.16;
   ctx.font=`700 ${fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
   if(words.length===1&&label.length>=10){
@@ -592,6 +579,7 @@ function drawWheel(){
 
   ctx.clearRect(0,0,size,size);
 
+  // Outer metallic gold ring
   const rimGrad=ctx.createLinearGradient(0,0,size,size);
   rimGrad.addColorStop(0,"#f7e8b2");
   rimGrad.addColorStop(0.5,"#c89d42");
@@ -601,6 +589,7 @@ function drawWheel(){
   ctx.fillStyle=rimGrad;
   ctx.fill();
 
+  // Slices starting at 12 o'clock (-Math.PI / 2)
   list.forEach((team,i)=>{
     const start=-Math.PI/2+i*arc;
     const end=start+arc;
@@ -622,6 +611,7 @@ function drawWheel(){
     ctx.strokeStyle="#e5c573";
     ctx.stroke();
 
+    // Concentric curved multiline label
     const label=(team.name.trim()||`Team ${team.id}`).toUpperCase();
     const layout=layoutCurvedText(ctx,label,arc,r);
 
@@ -638,12 +628,14 @@ function drawWheel(){
     ctx.restore();
   });
 
+  // Inner gold trim ring
   ctx.beginPath();
   ctx.arc(cx,cy,r,0,Math.PI*2);
   ctx.lineWidth=5;
   ctx.strokeStyle="#f3e0a2";
   ctx.stroke();
 
+  // Decorative gold rivets on outer rim
   const studs=n*2;
   for(let i=0;i<studs;i++){
     const a=-Math.PI/2+(i*Math.PI*2)/studs;
@@ -717,7 +709,7 @@ function spinWheel(){
   setTimeout(()=>{
     isSpinning=false;
     $("#wheelHub").disabled=false;
-    $("#editWheelBtn").disabled=isViewOnly();
+    $("#editWheelBtn").disabled=false;
 
     const winner=list[winIdx];
     const p=presSeq>0?allPlayers[presSeq-1]:null;
@@ -744,14 +736,13 @@ function renderTeamModal(hintMsg,isErr){
 }
 
 function openTeamModal(){
-  if(isSpinning||isViewOnly())return;
+  if(isSpinning)return;
   teamsDirty=false;
   renderTeamModal();
   $("#teamModal").hidden=false;
 }
 
 async function persistTeamsToServer(closeAfter){
-  if(isViewOnly())return;
   teams.forEach((t,i)=>{
     t.name=String(t.name||"").replace(/\s+/g," ").trim().slice(0,30)||`Team ${i+1}`;
   });
@@ -789,7 +780,7 @@ async function persistTeamsToServer(closeAfter){
 }
 
 function closeTeamModal(){
-  if(teamsDirty&&!isViewOnly()){
+  if(teamsDirty){
     persistTeamsToServer(true);
   }else{
     $("#teamModal").hidden=true;
@@ -797,7 +788,7 @@ function closeTeamModal(){
 }
 
 $("#teamList").addEventListener("change",e=>{
-  if(isViewOnly()||e.target.type!=="checkbox")return;
+  if(e.target.type!=="checkbox")return;
   const idx=Number(e.target.dataset.idx);
   const wantChecked=e.target.checked;
   if(!wantChecked&&activeTeams().length<=2){
@@ -814,7 +805,7 @@ $("#teamList").addEventListener("change",e=>{
 });
 
 $("#teamList").addEventListener("input",e=>{
-  if(isViewOnly()||!e.target.classList.contains("team-name-in"))return;
+  if(!e.target.classList.contains("team-name-in"))return;
   const idx=Number(e.target.dataset.idx);
   teams[idx].name=e.target.value;
   teamsDirty=true;
@@ -823,7 +814,7 @@ $("#teamList").addEventListener("input",e=>{
 });
 
 $("#teamList").addEventListener("blur",e=>{
-  if(isViewOnly()||!e.target.classList.contains("team-name-in"))return;
+  if(!e.target.classList.contains("team-name-in"))return;
   const idx=Number(e.target.dataset.idx);
   if(!e.target.value.trim()){
     teams[idx].name=`Team ${idx+1}`;
@@ -835,7 +826,6 @@ $("#teamList").addEventListener("blur",e=>{
 },true);
 
 $("#resetTeamsBtn").onclick=()=>{
-  if(isViewOnly())return;
   teams=DEFAULT_TEAMS();
   teamsDirty=true;
   saveLocalTeams();
@@ -912,7 +902,6 @@ function render(){
   if(!$("#presOverlay").hidden)renderPresentation();
 
   const list=filtered();
-  const readOnly=isViewOnly();
   $("#count").textContent=`Showing ${list.length} of ${allPlayers.length} players`;
 
   if(!list.length){
@@ -928,7 +917,6 @@ function render(){
 </tr></thead>
 <tbody>${list.map((p,i)=>{
   const mob=String(p.mobile||"").replace(/\D/g,"");
-  const delAttrs=readOnly?'disabled title="Disabled in view-only mode"':'title="Delete player"';
   return `<tr>
   <td>${i+1}</td>
   <td><a class="thumb-link" href="${esc(p.photo)}" target="_blank" rel="noopener" title="Open full-resolution photo"><img class="thumb" src="${esc(thumbUrl(p.photo,120))}" alt="${esc(p.name)}" loading="lazy"></a></td>
@@ -939,7 +927,7 @@ function render(){
   <td><strong>#${esc(p.jerseyNum)}</strong> ${esc(p.jerseyName)} (${esc(p.size)})</td>
   <td>${esc(p.address)}</td>
   <td><a class="link" href="?card=${encodeURIComponent(mob)}" target="_blank" rel="noopener">View Card ↗</a></td>
-  <td><button class="del-btn" type="button" ${delAttrs} aria-label="Delete ${esc(p.name)}" data-mobile="${esc(mob)}" data-name="${esc(p.name)}">${TRASH_SVG}</button></td>
+  <td><button class="del-btn" type="button" title="Delete player" aria-label="Delete ${esc(p.name)}" data-mobile="${esc(mob)}" data-name="${esc(p.name)}">${TRASH_SVG}</button></td>
 </tr>`;
 }).join("")}</tbody></table>`;
 
@@ -958,10 +946,8 @@ function setView(v){
 }
 
 async function deletePlayer(mobile,name,btn){
-  if(isViewOnly())return;
   if(!confirm(`Delete ${name} (${mobile})?\n\nThis will permanently remove their row from the spreadsheet and delete their photo from Cloudinary.`))return;
   btn.disabled=true;
-  btn.classList.add("busy");
   try{
     const res=await fetch(CONFIG.API,{
       method:"POST",
@@ -977,14 +963,13 @@ async function deletePlayer(mobile,name,btn){
     render();
   }catch(err){
     alert(err.message||"Could not delete player. Please try again.");
-    btn.classList.remove("busy");
-    btn.disabled=isViewOnly();
+    btn.disabled=false;
   }
 }
 
 $("#tableView").addEventListener("click",e=>{
   const btn=e.target.closest(".del-btn");
-  if(!btn||btn.disabled||isViewOnly())return;
+  if(!btn)return;
   deletePlayer(btn.dataset.mobile,btn.dataset.name,btn);
 });
 
@@ -1062,241 +1047,47 @@ if(cardParam){
 
 try{
   const cached=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
-  if(cached&&cached.length)allPlayers=cached;
+  if(cached&&cached.length){
+    allPlayers=cached;
+    render();
+  }
 }catch{}
 
 $("#refresh").onclick=()=>fetchPlayers(true);
 $("#search").oninput=render;
 document.querySelectorAll(".toggle button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
 
-/* ---------- Two-Role Auto-Login Gate ---------- */
-function checkLoginCode(raw){
-  const code=raw.trim();
-  if(code===ADMIN_CODE)return "admin";
-  if(code===VIEW_CODE)return "view";
-  return null;
-}
-
-function applyRoleUI(){
-  const ro=isViewOnly();
-  $("#roleBadge").hidden=!ro;
-  const editBtn=$("#editWheelBtn");
-  editBtn.disabled=ro||isSpinning;
-  editBtn.title=ro?"Disabled in view-only mode":"Edit wheel teams";
-  if(ro&&!$("#teamModal").hidden)$("#teamModal").hidden=true;
-}
-
-function unlockAdmin(role){
-  userRole=role;
-  sessionStorage.setItem(ROLE_KEY,role);
+/* ---------- Auto-Login Gate ---------- */
+function unlockAdmin(){
   sessionStorage.setItem(UNLOCK_KEY,"1");
   $("#gate").hidden=true;
   $("#codeInput").value="";
   $("#codeInput").blur();
-  applyRoleUI();
-  if(allPlayers.length)render();
   fetchPlayers(true);
 }
 
-function lockAdmin(){
-  userRole=null;
-  sessionStorage.removeItem(ROLE_KEY);
-  sessionStorage.removeItem(UNLOCK_KEY);
-  if(!$("#teamModal").hidden)$("#teamModal").hidden=true;
-  if(!$("#presOverlay").hidden)closePresentation();
-  applyRoleUI();
-  $("#loginErr").textContent="";
-  $("#codeInput").value="";
-  $("#gate").hidden=false;
-  $("#codeInput").focus();
-}
-
-$("#lockBtn").onclick=lockAdmin;
-
 $("#codeInput").addEventListener("input",()=>{
   $("#loginErr").textContent="";
-  const role=checkLoginCode($("#codeInput").value);
-  if(role)unlockAdmin(role);
+  if($("#codeInput").value.trim()===LOGIN_CODE){
+    unlockAdmin();
+  }
 });
 
 $("#loginForm").onsubmit=e=>{
   e.preventDefault();
-  const role=checkLoginCode($("#codeInput").value);
-  if(role){
+  if($("#codeInput").value.trim()===LOGIN_CODE){
     $("#loginErr").textContent="";
-    unlockAdmin(role);
+    unlockAdmin();
   }else{
     $("#loginErr").textContent="Incorrect login code.";
     $("#codeInput").select();
   }
 };
 
-const savedRole=sessionStorage.getItem(ROLE_KEY);
-if(savedRole==="admin"||savedRole==="view"){
-  unlockAdmin(savedRole);
+if(sessionStorage.getItem(UNLOCK_KEY)==="1"){
+  $("#gate").hidden=true;
+  fetchPlayers(true);
 }
-/* ---------- Auto-logout & reload when GitHub HTML changes (mobile-safe) ---------- */
-(function () {
-  if (location.protocol !== "http:" && location.protocol !== "https:") return;
-
-  const HASH_KEY = "mpl_admin_html_hash_v2";
-  const LOOP_KEY = "mpl_admin_reload_guard_v2";
-  const CHECK_MS = 10000; // check every 10 seconds while active
-  let baselineHash = null;
-  let checking = false;
-  let lastCheckAt = 0;
-
-  function hashText(str) {
-    const clean = str.replace(/\r\n/g, "\n");
-    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-    for (let i = 0; i < clean.length; i++) {
-      const ch = clean.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
-  }
-
-  function isLoopBlocked(newHash) {
-    try {
-      const raw = JSON.parse(sessionStorage.getItem(LOOP_KEY) || "null");
-      return Boolean(raw && raw.hash === newHash && Date.now() - raw.ts < 15000);
-    } catch {
-      return false;
-    }
-  }
-
-  function markReload(newHash) {
-    try {
-      sessionStorage.setItem(LOOP_KEY, JSON.stringify({ hash: newHash, ts: Date.now() }));
-    } catch {}
-  }
-
-  function showUpdateBanner(msg) {
-    if (document.getElementById("mplUpdateBanner")) return;
-    const el = document.createElement("div");
-    el.id = "mplUpdateBanner";
-    el.textContent = msg;
-    el.style.cssText =
-      "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;" +
-      "background:#06241a;color:#f3e0a2;border:2px solid #d9b45b;padding:10px 18px;" +
-      "border-radius:99px;font:600 14px Barlow,system-ui,sans-serif;box-shadow:0 10px 28px #000a;white-space:nowrap";
-    document.body.appendChild(el);
-  }
-
-  function forceReload(newHash, shouldLogout) {
-    if (isLoopBlocked(newHash)) return;
-    markReload(newHash);
-
-    let wasUnlocked = false;
-    try {
-      wasUnlocked = Boolean(sessionStorage.getItem(ROLE_KEY));
-      localStorage.setItem(HASH_KEY, newHash);
-      if (shouldLogout) {
-        sessionStorage.removeItem(ROLE_KEY);
-        sessionStorage.removeItem(UNLOCK_KEY);
-      }
-    } catch {}
-
-    if (shouldLogout && typeof lockAdmin === "function") {
-      try {
-        lockAdmin();
-        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      } catch {}
-    }
-
-    if (shouldLogout || wasUnlocked) {
-      showUpdateBanner(shouldLogout ? "Update found — reloading…" : "Loading latest version…");
-    }
-
-    const nextUrl = new URL(location.href);
-    nextUrl.searchParams.set("v", newHash);
-    nextUrl.searchParams.delete("_cb");
-
-    setTimeout(() => location.replace(nextUrl.toString()), 120);
-  }
-
-  async function checkForUpdate(force) {
-    if (checking) return;
-    if (!force && Date.now() - lastCheckAt < 3000) return;
-    checking = true;
-    lastCheckAt = Date.now();
-
-    try {
-      const checkUrl = location.origin + location.pathname + "?_cb=" + Date.now();
-      const res = await fetch(checkUrl, {
-        method: "GET",
-        cache: "no-store",
-        credentials: "same-origin",
-        headers: {
-          "Cache-Control": "no-cache, no-store, must-revalidate",
-          "Pragma": "no-cache"
-        }
-      });
-      if (!res.ok) return;
-      const ct = (res.headers.get("content-type") || "").toLowerCase();
-      if (!ct.includes("text/html")) return;
-
-      const html = await res.text();
-      if (!html || html.length < 500 || !html.includes("loginForm")) return;
-
-      const latestHash = hashText(html);
-      const urlV = new URL(location.href).searchParams.get("v");
-      let savedHash = null;
-      try { savedHash = localStorage.getItem(HASH_KEY); } catch {}
-
-      if (baselineHash === null) {
-        baselineHash = latestHash;
-        const hashChanged = Boolean((savedHash && savedHash !== latestHash) || (urlV && urlV !== latestHash));
-        if (hashChanged) {
-          forceReload(latestHash, true);
-          return;
-        }
-        // Attach ?v=<hash> once on bare URLs so mobile disk cache never serves stale HTML
-        if (!urlV) {
-          forceReload(latestHash, !savedHash);
-          return;
-        }
-        try { localStorage.setItem(HASH_KEY, latestHash); } catch {}
-        return;
-      }
-
-      if (latestHash !== baselineHash) {
-        baselineHash = latestHash;
-        forceReload(latestHash, true);
-      }
-    } catch {
-      // Ignore temporary offline errors
-    } finally {
-      checking = false;
-    }
-  }
-
-  // Also check when tapping the in-page Refresh button
-  const refreshBtn = document.getElementById("refresh");
-  if (refreshBtn) refreshBtn.addEventListener("click", () => checkForUpdate(true));
-
-  // Sync instantly across multiple tabs in the same browser
-  window.addEventListener("storage", e => {
-    if (e.key === HASH_KEY && e.newValue && baselineHash && e.newValue !== baselineHash) {
-      baselineHash = e.newValue;
-      forceReload(e.newValue, true);
-    }
-  });
-
-  // Trigger immediately when waking phone, switching tabs, regaining internet, or restoring from bfcache
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") checkForUpdate(true);
-  });
-  window.addEventListener("focus", () => checkForUpdate(false));
-  window.addEventListener("pageshow", () => checkForUpdate(true));
-  window.addEventListener("online", () => checkForUpdate(true));
-
-  checkForUpdate(true);
-  setInterval(() => checkForUpdate(false), CHECK_MS);
-})();
 </script>
 </body>
 </html>
