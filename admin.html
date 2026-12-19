@@ -275,7 +275,7 @@ tr:hover td{background:#0f4a330a}
       <p class="count" id="count">Loading…</p>
     </div>
     <div class="top-actions">
-      
+      <span class="role-badge" id="roleBadge" hidden>View Only</span>
       <button class="btn" id="lockBtn" type="button">Lock</button>
     </div>
   </div>
@@ -1132,7 +1132,6 @@ const savedRole=sessionStorage.getItem(ROLE_KEY);
 if(savedRole==="admin"||savedRole==="view"){
   unlockAdmin(savedRole);
 }
-
 </script>
 </body>
 </html>
