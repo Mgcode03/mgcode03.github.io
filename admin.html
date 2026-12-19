@@ -275,7 +275,6 @@ tr:hover td{background:#0f4a330a}
       <p class="count" id="count">Loading…</p>
     </div>
     <div class="top-actions">
-      <span class="role-badge" id="roleBadge" hidden>View Only</span>
       <button class="btn" id="lockBtn" type="button">Lock</button>
     </div>
   </div>
@@ -378,8 +377,7 @@ const CONFIG={
 };
 const ADMIN_CODE="6262";   // Full access (delete players + edit wheel teams)
 const VIEW_CODE="2636";    // View-only (delete players & edit teams disabled)
-const UNLOCK_KEY="mpl_admin_unlocked";
-const ROLE_KEY="mpl_admin_role";
+
 const CACHE_KEY="mpl_admin_players_v2";
 const TEAMS_KEY="mpl_auction_teams_v1";
 
@@ -925,7 +923,7 @@ function render(){
 </tr></thead>
 <tbody>${list.map((p,i)=>{
   const mob=String(p.mobile||"").replace(/\D/g,"");
-  const delAttrs=readOnly?'disabled title="Disabled in view-only mode"':'title="Delete player"';
+  const delAttrs=readOnly?'disabled':'title="Delete player"';
   return `<tr>
   <td>${i+1}</td>
   <td><a class="thumb-link" href="${esc(p.photo)}" target="_blank" rel="noopener" title="Open full-resolution photo"><img class="thumb" src="${esc(thumbUrl(p.photo,120))}" alt="${esc(p.name)}" loading="lazy"></a></td>
@@ -1074,39 +1072,7 @@ function checkLoginCode(raw){
   return null;
 }
 
-function applyRoleUI(){
-  const ro=isViewOnly();
-  $("#roleBadge").hidden=!ro;
-  const editBtn=$("#editWheelBtn");
-  editBtn.disabled=ro||isSpinning;
-  editBtn.title=ro?"Disabled in view-only mode":"Edit wheel teams";
-  if(ro&&!$("#teamModal").hidden)$("#teamModal").hidden=true;
-}
 
-function unlockAdmin(role){
-  userRole=role;
-  sessionStorage.setItem(ROLE_KEY,role);
-  sessionStorage.setItem(UNLOCK_KEY,"1");
-  $("#gate").hidden=true;
-  $("#codeInput").value="";
-  $("#codeInput").blur();
-  applyRoleUI();
-  if(allPlayers.length)render();
-  fetchPlayers(true);
-}
-
-function lockAdmin(){
-  userRole=null;
-  sessionStorage.removeItem(ROLE_KEY);
-  sessionStorage.removeItem(UNLOCK_KEY);
-  if(!$("#teamModal").hidden)$("#teamModal").hidden=true;
-  if(!$("#presOverlay").hidden)closePresentation();
-  applyRoleUI();
-  $("#loginErr").textContent="";
-  $("#codeInput").value="";
-  $("#gate").hidden=false;
-  $("#codeInput").focus();
-}
 
 $("#lockBtn").onclick=lockAdmin;
 
@@ -1128,10 +1094,7 @@ $("#loginForm").onsubmit=e=>{
   }
 };
 
-const savedRole=sessionStorage.getItem(ROLE_KEY);
-if(savedRole==="admin"||savedRole==="view"){
-  unlockAdmin(savedRole);
-}
+
 </script>
 </body>
 </html>
