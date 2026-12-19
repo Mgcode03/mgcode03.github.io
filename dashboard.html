@@ -1128,74 +1128,10 @@ $("#loginForm").onsubmit=e=>{
   }
 };
 
-/* ---------- Auto re-login after every new deploy ---------- */
-const BUILD_KEY="mpl_build_hash";
-const BUILD_CHECK_MS=30000;   // how often open tabs check for a new version
-let loadedBuild=null,buildChecking=false,redirecting=false;
-
-// tidy the cache-busting param left by a post-deploy refresh
-try{
-  const u=new URL(location.href);
-  if(u.searchParams.has("_r")){u.searchParams.delete("_r");history.replaceState(null,"",u.toString())}
-}catch{}
-
-function hashText(s){
-  let h=5381;
-  for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;
-  return (h>>>0).toString(36)+"."+s.length;
+const savedRole=sessionStorage.getItem(ROLE_KEY);
+if(savedRole==="admin"||savedRole==="view"){
+  unlockAdmin(savedRole);
 }
-
-async function fetchBuildHash(){
-  const ctl=new AbortController();
-  const t=setTimeout(()=>ctl.abort(),6000);
-  try{
-    const res=await fetch(location.origin+location.pathname+"?_b="+Date.now(),{cache:"no-store",signal:ctl.signal});
-    if(!res.ok)throw new Error("HTTP "+res.status);
-    return hashText(await res.text());
-  }finally{clearTimeout(t)}
-}
-
-function forceRelogin(hash){
-  redirecting=true;
-  try{localStorage.setItem(BUILD_KEY,hash)}catch{}
-  lockAdmin();                                   // clears session, closes auction/modals, shows login
-  const u=new URL(location.href);
-  u.searchParams.set("_r",Date.now());           // guarantees the fresh HTML, not a cached copy
-  location.replace(u.toString());
-}
-
-async function checkForNewBuild(){
-  if(buildChecking||redirecting||isSpinning)return false;
-  buildChecking=true;
-  try{
-    const fresh=await fetchBuildHash();
-    let known=null;
-    try{known=localStorage.getItem(BUILD_KEY)}catch{}
-    const baseline=loadedBuild||known;
-    if(baseline&&fresh!==baseline){
-      const again=await fetchBuildHash();        // confirm, so a half-updated CDN edge can't log everyone out
-      if(again===fresh){forceRelogin(fresh);return true}
-      return false;
-    }
-    loadedBuild=fresh;
-    try{localStorage.setItem(BUILD_KEY,fresh)}catch{}
-  }catch{}                                       // offline or fetch hiccup: try again next tick
-  finally{buildChecking=false}
-  return false;
-}
-
-(async function boot(){
-  const redirected=await checkForNewBuild();
-  if(!redirected){
-    const savedRole=sessionStorage.getItem(ROLE_KEY);
-    if(savedRole==="admin"||savedRole==="view")unlockAdmin(savedRole);
-  }
-  setInterval(checkForNewBuild,BUILD_CHECK_MS);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkForNewBuild()});
-  window.addEventListener("focus",checkForNewBuild);
-  window.addEventListener("pageshow",checkForNewBuild);
-  window.addEventListener("online",checkForNewBuild);
-})();
 </script>
 </body>
 </html>
