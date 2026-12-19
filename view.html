@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mali Premium League — Players</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--pitch:#0f4a33;--stripe:#135b3f;--white:#f7f8f3;--ball:#b3261e;--ink:#0e1f17;--gold:#d9b45b;--gold-hi:#f3e0a2;--gold-lo:#8d6a26}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:16px/1.45 Barlow,system-ui,sans-serif;color:var(--white);min-height:100vh;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px) fixed}
+h1,h2,h3,.num,.name,.jn,.facts dd,.wheel-hub,.winner-banner{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700}
+
+/* Top bar */
+.wrap{max-width:1200px;margin:0 auto;padding:28px 16px 60px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px}
+.top h1{font-size:clamp(2rem,5vw,3rem);text-transform:uppercase;line-height:1}
+.top h1 span{color:var(--gold-hi)}
+.count{font-size:.95rem;color:var(--gold-hi);font-weight:600}
+
+/* Controls */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#0a2e20cc;border:1px solid #d9b45b55;padding:12px;border-radius:12px;margin-bottom:22px}
+.bar input{font:inherit;padding:8px 12px;border:1px solid #d9b45b66;border-radius:8px;background:#06241a;color:var(--white);flex:1;min-width:200px}
+.toggle{display:flex;flex-wrap:wrap;background:#06241a;padding:3px;border-radius:99px;border:1px solid #d9b45b55}
+.toggle button{font:600 .9rem Barlow,sans-serif;border:0;background:none;color:var(--white);padding:6px 16px;border-radius:99px;cursor:pointer}
+.toggle button.on{background:var(--gold-hi);color:var(--ink)}
+.btn{font:600 .9rem Barlow,sans-serif;background:var(--stripe);color:var(--white);border:1px solid #d9b45b66;padding:8px 14px;border-radius:8px;cursor:pointer}
+.btn:hover{background:#18704e}
+
+/* Table view */
+.tbl-wrap{background:var(--white);color:var(--ink);border-radius:12px;overflow:auto;box-shadow:0 14px 32px #04160e99}
+table{width:100%;border-collapse:collapse;min-width:780px;font-size:.92rem}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #0e1f1718;vertical-align:middle}
+th{background:#0a2e20;color:var(--gold-hi);font-weight:600;text-transform:uppercase;font-size:.78rem;letter-spacing:.08em;position:sticky;top:0}
+tr:hover td{background:#0f4a330a}
+.thumb-link{display:inline-block;border-radius:8px;overflow:hidden;line-height:0}
+.thumb{width:46px;height:46px;border-radius:8px;object-fit:cover;display:block;background:#0e1f1715;transition:transform .15s}
+.thumb-link:hover .thumb{transform:scale(1.08)}
+.link{color:var(--pitch);font-weight:600;text-decoration:none;white-space:nowrap}
+.link:hover{text-decoration:underline}
+
+/* Card view — strict non-overlapping grid tracks */
+.grid{display:grid;grid-template-columns:1fr;gap:28px;max-width:880px;margin:0 auto}
+.empty{text-align:center;padding:40px 16px;opacity:.9}
+.card{display:flex;padding:3px;border-radius:24px;background:linear-gradient(145deg,var(--gold-hi),var(--gold-lo) 35%,var(--gold) 55%,var(--gold-lo));box-shadow:0 18px 40px #04160ecc;width:100%}
+.face{position:relative;flex:1;display:grid;grid-template-columns:40% 60%;grid-template-rows:1fr auto;grid-template-areas:"ph main" "ph jn";overflow:hidden;border-radius:21px;background:radial-gradient(120% 90% at 85% 0%,#1f7050 0%,#0d3a29 55%,#06241a 100%)}
+.face::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(115deg,#ffffff09 0 2px,transparent 2px 14px)}
+.face>*{position:relative;z-index:1;min-width:0}
+.ph{grid-area:ph;position:relative;width:100%;height:100%;min-height:340px;overflow:hidden;background:linear-gradient(160deg,#1b5a40,#0a2e20);border-right:2px solid var(--gold)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.ini{position:absolute;inset:0;display:grid;place-items:center;font:700 8rem 'Barlow Condensed',sans-serif;color:#d9b45b44}
+.ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 50%,#06241aee 100%)}
+.num{position:absolute;right:18px;bottom:10px;z-index:2;font-size:clamp(4.5rem,12vw,7.5rem);line-height:.85;background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px #000a)}
+.main{grid-area:main;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.ct{display:flex;align-items:center;padding:20px 28px 0}
+.card-logo{height:58px;width:auto;display:block;border-radius:10px;border:1.5px solid var(--gold);box-shadow:0 6px 16px #04160e88}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:16px 28px 24px}
+.name{font-size:clamp(2.2rem,5.5vw,3.6rem);line-height:.98;letter-spacing:.02em;text-transform:uppercase;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tags span{font-weight:600;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-hi);border:1px solid #d9b45b88;background:#d9b45b14;padding:3px 14px;border-radius:99px}
+.facts{margin-top:22px}
+.facts div{display:flex;align-items:baseline;gap:14px;padding-top:14px;border-top:1px solid #d9b45b44}
+.facts dt{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.facts dd{font-size:2rem;line-height:1}
+.jn{grid-area:jn;min-width:0;text-align:center;padding:12px 16px 10px;font-size:1.5rem;letter-spacing:.3em;text-transform:uppercase;color:#1e1503;background:linear-gradient(90deg,#b8923f,var(--gold-hi) 50%,#b8923f);overflow-wrap:anywhere}
+
+/* Full-page & Auction single card view — balanced big-screen scale */
+.full-card-page{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px 24px;position:relative}
+.back-link{position:fixed;top:16px;left:16px;z-index:10;font:600 .9rem Barlow,sans-serif;color:var(--gold-hi);background:#0a2e20cc;border:1px solid #d9b45b66;padding:7px 14px;border-radius:99px;text-decoration:none;opacity:.75;transition:opacity .15s}
+.back-link:hover{opacity:1}
+.full-card-stage{width:100%;max-width:1240px;transition:max-width .3s ease}
+.full-card-stage .card{padding:4px;border-radius:28px}
+.full-card-stage .face{border-radius:24px}
+.full-card-stage .ph{min-height:min(70vh,640px)}
+.full-card-stage .ct{padding:28px 44px 0}
+.full-card-stage .card-logo{height:clamp(120px,17vh,170px);border-radius:16px;border-width:2px}
+.full-card-stage .body{padding:24px 44px 36px}
+.full-card-stage .name{font-size:clamp(3.2rem,6vw,5.4rem);line-height:.96}
+.full-card-stage .tags{gap:12px;margin-top:22px}
+.full-card-stage .tags span{font-size:1.25rem;letter-spacing:.12em;padding:8px 24px;border-width:1.5px}
+.full-card-stage .facts{margin-top:34px}
+.full-card-stage .facts div{gap:20px;padding-top:20px}
+.full-card-stage .facts dt{font-size:1.15rem;letter-spacing:.18em}
+.full-card-stage .facts dd{font-size:3.1rem}
+.full-card-stage .num{font-size:clamp(6rem,11vw,9.5rem);right:24px;bottom:14px}
+.full-card-stage .jn{font-size:2.3rem;letter-spacing:.34em;padding:18px 24px 16px}
+
+/* Full-screen Auction Mode */
+.pres-overlay{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px)}
+.pres-exit{position:fixed;top:14px;right:14px;z-index:220;font:600 .9rem Barlow,sans-serif;color:var(--gold-hi);background:#0a2e20cc;border:1px solid #d9b45b66;padding:6px 15px;border-radius:99px;cursor:pointer;opacity:.85;transition:opacity .15s}
+.pres-exit:hover{opacity:1}
+.pres-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 32px 96px;overflow:auto;gap:32px}
+.pres-logo{height:76vh;width:auto;max-width:90vw;object-fit:contain;display:block;border-radius:26px;border:3px solid var(--gold);box-shadow:0 24px 64px #04160ee6}
+
+/* Split layout when tie-breaker wheel is open alongside the player card */
+.pres-stage.with-wheel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(360px,470px);align-items:center;align-content:center;justify-items:center;max-width:1520px;width:100%;margin:0 auto;padding:24px 36px 96px;gap:32px}
+.pres-stage.with-wheel .full-card-stage{max-width:100%}
+.pres-stage.with-wheel .full-card-stage .ph{min-height:min(60vh,540px)}
+.pres-stage.with-wheel .full-card-stage .ct{padding:22px 30px 0}
+.pres-stage.with-wheel .full-card-stage .card-logo{height:clamp(84px,12vh,124px);border-radius:12px}
+.pres-stage.with-wheel .full-card-stage .body{padding:18px 30px 24px}
+.pres-stage.with-wheel .full-card-stage .name{font-size:clamp(2.4rem,4vw,4rem)}
+.pres-stage.with-wheel .full-card-stage .tags{gap:8px;margin-top:14px}
+.pres-stage.with-wheel .full-card-stage .tags span{font-size:1rem;padding:5px 16px}
+.pres-stage.with-wheel .full-card-stage .facts{margin-top:22px}
+.pres-stage.with-wheel .full-card-stage .facts div{gap:14px;padding-top:14px}
+.pres-stage.with-wheel .full-card-stage .facts dt{font-size:.95rem}
+.pres-stage.with-wheel .full-card-stage .facts dd{font-size:2.4rem}
+.pres-stage.with-wheel .full-card-stage .num{font-size:clamp(4.5rem,7vw,7.2rem);right:18px;bottom:10px}
+.pres-stage.with-wheel .full-card-stage .jn{font-size:1.75rem;letter-spacing:.26em;padding:12px 16px}
+
+/* Classy Tie-Breaker Wheel Panel (View-only teams) */
+.wheel-panel{width:100%;max-width:460px;background:radial-gradient(120% 90% at 50% 0%,#16523a 0%,#092b1e 65%,#051b13 100%);border:2px solid var(--gold);border-radius:24px;padding:18px 20px 20px;box-shadow:0 22px 54px #04160ee6;display:flex;flex-direction:column;align-items:center;gap:14px;animation:panelIn .28s ease}
+@keyframes panelIn{from{opacity:0;transform:translateX(18px) scale(.97)}to{opacity:1;transform:none}}
+.wheel-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wheel-title{font:700 1.35rem 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-hi)}
+.w-pill{font:600 .84rem Barlow,sans-serif;background:#0a2e20;color:var(--gold-hi);border:1px solid #d9b45b88;padding:6px 13px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.w-pill:hover{background:#18704e;color:#fff}
+.w-close{width:32px;height:32px;padding:0;justify-content:center}
+
+.wheel-stage{position:relative;width:min(380px,46vh);height:min(380px,46vh);display:grid;place-items:center;margin-top:6px}
+.wheel-pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:5;width:36px;height:40px;filter:drop-shadow(0 5px 8px #000b);transition:transform .12s ease}
+.wheel-pointer.pop{transform:translateX(-50%) scale(1.18)}
+.wheel-rotor{width:100%;height:100%;border-radius:50%;will-change:transform;filter:drop-shadow(0 12px 26px #0009)}
+.wheel-rotor canvas{width:100%;height:100%;display:block;border-radius:50%}
+.wheel-hub{position:absolute;z-index:4;width:78px;height:78px;border-radius:50%;border:3px solid var(--gold-hi);background:radial-gradient(circle at 35% 30%,#dc382f,#8a1812);color:#fff;font-size:1.3rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 22px #000b,inset 0 2px 6px #ffffff4d;transition:transform .15s,filter .15s}
+.wheel-hub:hover:not(:disabled){transform:scale(1.08);filter:brightness(1.08)}
+.wheel-hub:active:not(:disabled){transform:scale(.96)}
+.wheel-hub:disabled{opacity:.75;cursor:wait}
+
+.winner-banner{width:100%;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 14px;border-radius:12px;border:1px solid #d9b45b44;background:#06241acc;color:var(--gold-hi);font-size:1.05rem;letter-spacing:.06em;transition:all .25s ease}
+.winner-banner.won{background:linear-gradient(135deg,#b8923f,var(--gold-hi) 50%,#c49a40);color:#1d1403;border-color:#fff6;box-shadow:0 8px 26px #d9b45b55;animation:winPop .35s ease}
+.winner-banner .win-label{font:600 .72rem Barlow,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+.winner-banner .win-team{font-size:1.85rem;line-height:1.05;text-transform:uppercase;letter-spacing:.04em}
+@keyframes winPop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+/* Bottom Auction Controls */
+.pres-controls{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:220;display:flex;align-items:center;gap:10px;background:#06241ae6;border:1px solid #d9b45b88;padding:8px 14px;border-radius:99px;box-shadow:0 12px 32px #0009;max-width:96vw}
+.step-btn{width:40px;height:40px;border-radius:50%;border:1px solid #d9b45b66;background:#0f4a33;color:var(--gold-hi);font-size:1.1rem;font-weight:700;cursor:pointer;display:grid;place-items:center;flex:none}
+.step-btn:hover{background:#18704e}
+.step-btn:disabled{opacity:.35;cursor:not-allowed}
+.seq-wrap{display:flex;align-items:center;gap:6px;color:var(--gold-hi);font-weight:600;font-size:.95rem}
+.seq-input{width:68px;text-align:center;font:700 1.25rem 'Barlow Condensed',sans-serif;padding:5px 8px;border:2px solid var(--gold);border-radius:8px;background:#0a2e20;color:#fff;-moz-appearance:textfield;appearance:textfield}
+.seq-input::-webkit-outer-spin-button,.seq-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.seq-input:focus{outline:2px solid var(--gold-hi);outline-offset:2px}
+.seq-total{opacity:.75;font-size:.9rem;white-space:nowrap}
+.ctrl-sep{width:1px;height:24px;background:#d9b45b44}
+.wheel-toggle-btn{font:600 .9rem Barlow,sans-serif;background:linear-gradient(135deg,#b8923f,var(--gold-hi));color:#1e1503;border:0;padding:8px 16px;border-radius:99px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,filter .15s}
+.wheel-toggle-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.wheel-toggle-btn.active{background:var(--ball);color:#fff}
+
+/* Tablet / narrower desktop: stack wheel smoothly below card */
+@media(max-width:960px){
+  .pres-stage.with-wheel{grid-template-columns:1fr;align-content:center;padding:54px 16px 86px;gap:16px}
+  .pres-stage.with-wheel .full-card-stage .ph{min-height:220px}
+  .wheel-stage{width:min(320px,38vh);height:min(320px,38vh)}
+}
+
+/* Phones: keep card horizontal AND fit both card + wheel cleanly without scrolling */
+@media(max-width:560px){
+  .card,.full-card-stage .card{padding:2px;border-radius:18px}
+  .face,.full-card-stage .face{border-radius:16px;grid-template-columns:42% 58%}
+  .ph,.full-card-stage .ph{min-height:210px}
+  .ini{font-size:4.5rem}
+  .num,.full-card-stage .num{font-size:3rem;right:8px;bottom:6px}
+  .ct,.full-card-stage .ct{padding:10px 12px 0}
+  .card-logo,.full-card-stage .card-logo{height:36px;border-radius:6px;border-width:1px}
+  .body,.full-card-stage .body{padding:8px 12px 10px}
+  .name,.full-card-stage .name{font-size:1.45rem}
+  .tags,.full-card-stage .tags{gap:4px;margin-top:6px}
+  .tags span,.full-card-stage .tags span{font-size:.58rem;padding:2px 7px;border-width:1px}
+  .facts,.full-card-stage .facts{margin-top:8px}
+  .facts div,.full-card-stage .facts div{gap:8px;padding-top:6px}
+  .facts dt,.full-card-stage .facts dt{font-size:.64rem}
+  .facts dd,.full-card-stage .facts dd{font-size:1.3rem}
+  .jn,.full-card-stage .jn{font-size:.95rem;letter-spacing:.16em;padding:6px 8px}
+
+  .full-card-page,.pres-stage{padding:52px 12px 84px}
+  .pres-logo{border-radius:18px;border-width:2px}
+  .pres-exit{top:10px;right:10px;padding:4px 12px;font-size:.82rem}
+  .pres-controls{bottom:10px;padding:5px 10px;gap:6px}
+  .step-btn{width:34px;height:34px;font-size:.95rem}
+  .seq-input{width:52px;font-size:1.05rem;padding:4px 6px}
+  .wheel-toggle-btn{padding:6px 12px;font-size:.82rem}
+
+  /* Compact single-screen mobile layout when wheel is active */
+  .pres-stage.with-wheel{padding:44px 10px 68px;gap:10px;align-content:center}
+  .pres-stage.with-wheel .full-card-stage .ph{min-height:142px}
+  .pres-stage.with-wheel .full-card-stage .num{font-size:2.3rem;right:6px;bottom:4px}
+  .pres-stage.with-wheel .full-card-stage .ct{padding:7px 10px 0}
+  .pres-stage.with-wheel .full-card-stage .card-logo{height:26px}
+  .pres-stage.with-wheel .full-card-stage .body{padding:5px 10px 7px}
+  .pres-stage.with-wheel .full-card-stage .name{font-size:1.25rem}
+  .pres-stage.with-wheel .full-card-stage .tags{gap:3px;margin-top:4px}
+  .pres-stage.with-wheel .full-card-stage .tags span{font-size:.54rem;padding:1px 6px}
+  .pres-stage.with-wheel .full-card-stage .facts{margin-top:5px}
+  .pres-stage.with-wheel .full-card-stage .facts div{gap:6px;padding-top:4px}
+  .pres-stage.with-wheel .full-card-stage .facts dt{font-size:.58rem}
+  .pres-stage.with-wheel .full-card-stage .facts dd{font-size:1.1rem}
+  .pres-stage.with-wheel .full-card-stage .jn{font-size:.82rem;letter-spacing:.14em;padding:4px 6px}
+
+  .wheel-panel{padding:10px 12px 12px;gap:8px;border-radius:18px;max-width:340px}
+  .wheel-title{font-size:1.08rem}
+  .w-pill{padding:4px 10px;font-size:.76rem}
+  .w-close{width:26px;height:26px}
+  .wheel-stage{width:min(62vw,34vh,235px);height:min(62vw,34vh,235px);margin-top:2px}
+  .wheel-pointer{top:-10px;width:26px;height:28px}
+  .wheel-hub{width:54px;height:54px;font-size:.95rem;border-width:2px}
+  .winner-banner{min-height:40px;padding:5px 10px;border-radius:10px}
+  .winner-banner .win-label{font-size:.64rem}
+  .winner-banner .win-team{font-size:1.35rem}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app">
+  <div class="top">
+    <div>
+      <h1>Mali Premium League <span>View Only</span></h1>
+      <p class="count" id="count">Loading…</p>
+    </div>
+  </div>
+
+  <div class="bar">
+    <input type="search" id="search" placeholder="Search name, mobile, jersey name or #…">
+    <div class="toggle" role="group" aria-label="View mode">
+      <button class="on" data-view="table" type="button">Table</button>
+      <button data-view="cards" type="button">Cards</button>
+      <button data-view="present" type="button">Auction</button>
+    </div>
+    <button class="btn" id="refresh" type="button">Refresh</button>
+  </div>
+
+  <section id="tableView" class="tbl-wrap"></section>
+  <section id="cardView" class="grid" hidden></section>
+</div>
+
+<div class="full-card-page" id="singleView" hidden>
+  <a class="back-link" href="view.html">← All Players</a>
+  <div class="full-card-stage" id="singleStage"></div>
+</div>
+
+<!-- Auction Full-Screen Overlay -->
+<div class="pres-overlay" id="presOverlay" hidden>
+  <button class="pres-exit" id="presExit" type="button">✕ Exit</button>
+
+  <div class="pres-stage" id="presStage">
+    <div id="presCardSlot" style="width:100%;display:flex;justify-content:center"></div>
+
+    <!-- Side-by-Side Tie-Breaker Wheel (No Edit Teams option) -->
+    <aside class="wheel-panel" id="wheelPanel" hidden>
+      <div class="wheel-head">
+        <span class="wheel-title">Tie-Breaker Wheel</span>
+        <button class="w-pill w-close" id="closeWheelBtn" type="button" aria-label="Close wheel">✕</button>
+      </div>
+
+      <div class="wheel-stage">
+        <svg class="wheel-pointer" id="wheelPointer" viewBox="0 0 36 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="ptrGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff4c8"/>
+              <stop offset="55%" stop-color="#d9b45b"/>
+              <stop offset="100%" stop-color="#8d6a26"/>
+            </linearGradient>
+          </defs>
+          <path d="M18 38 L3 7 Q18 0 33 7 Z" fill="url(#ptrGrad)" stroke="#1a1204" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="18" cy="11" r="3.5" fill="#1a1204"/>
+        </svg>
+
+        <div class="wheel-rotor" id="wheelRotor">
+          <canvas id="wheelCanvas" width="800" height="800"></canvas>
+        </div>
+
+        <button class="wheel-hub" id="wheelHub" type="button">Spin</button>
+      </div>
+
+      <div class="winner-banner" id="winnerBanner" aria-live="polite">
+        <span class="win-label">Tap SPIN for Tie-Breaker</span>
+      </div>
+    </aside>
+  </div>
+
+  <div class="pres-controls">
+    <button class="step-btn" id="prevSeq" type="button" aria-label="Previous player">◀</button>
+    <label class="seq-wrap">
+      <span>No.</span>
+      <input class="seq-input" id="seqInput" type="number" min="0" value="0" inputmode="numeric">
+      <span class="seq-total" id="seqTotal">/ 0</span>
+    </label>
+    <button class="step-btn" id="nextSeq" type="button" aria-label="Next player">▶</button>
+    <span class="ctrl-sep" id="wheelSep" hidden></span>
+    <button class="wheel-toggle-btn" id="wheelToggleBtn" type="button" hidden>Spin Wheel</button>
+  </div>
+</div>
+
+<script>
+const CONFIG={
+  API:"PASTE_APPS_SCRIPT_URL_HERE"
+};
+const CACHE_KEY="mpl_view_players_v1";
+const TEAMS_KEY="mpl_auction_teams_v1";
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+
+const SLICE_COLORS=["#a82024","#16426e","#146644","#b36a14","#5e2761","#165f6e"];
+const DEFAULT_TEAMS=()=>[1,2,3,4,5,6].map((n,i)=>({
+  id:n,
+  name:`Team ${n}`,
+  active:i<4,
+  color:SLICE_COLORS[i]
+}));
+
+let allPlayers=[];
+let presSeq=0;
+let lastView="table";
+let wheelOpen=false;
+let wheelRotation=0;
+let isSpinning=false;
+let teams=loadLocalTeams();
+
+const cardParam=new URLSearchParams(location.search).get("card");
+
+function normalizeTeams(arr){
+  if(!Array.isArray(arr)||arr.length!==6)return null;
+  const fixed=arr.map((t,i)=>({
+    id:i+1,
+    name:String(t&&t.name?t.name:`Team ${i+1}`).replace(/\s+/g," ").trim().slice(0,30)||`Team ${i+1}`,
+    active:Boolean(t&&t.active),
+    color:SLICE_COLORS[i]
+  }));
+  return fixed.filter(t=>t.active).length>=2?fixed:null;
+}
+
+function loadLocalTeams(){
+  try{
+    const saved=normalizeTeams(JSON.parse(localStorage.getItem(TEAMS_KEY)||"null"));
+    if(saved)return saved;
+  }catch{}
+  return DEFAULT_TEAMS();
+}
+
+function saveLocalTeams(){
+  try{localStorage.setItem(TEAMS_KEY,JSON.stringify(teams))}catch{}
+}
+
+const activeTeams=()=>teams.filter(t=>t.active);
+
+const thumbUrl=(url,w)=>{
+  const u=String(url||"");
+  return u.includes("/upload/")?u.replace("/upload/",`/upload/c_limit,w_${w},f_auto,q_auto/`):u;
+};
+
+function buildCard(p,idx,fullRes){
+  const tags=String(p.style||"").split(",").map(s=>s.trim()).filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join("");
+  const ini=esc(String(p.name||"?").trim().charAt(0).toUpperCase());
+  const photo=fullRes?p.photo:thumbUrl(p.photo,800);
+  const lazy=(!fullRes&&idx>2)?' loading="lazy"':' fetchpriority="high"';
+  return `<article class="card"><div class="face">
+<div class="ph"><span class="ini" aria-hidden="true">${ini}</span><img src="${esc(photo)}" alt="${esc(p.name)}"${lazy} onerror="this.remove()"><span class="num">${esc(p.jerseyNum)}</span></div>
+<div class="main">
+  <div class="ct"><img class="card-logo" src="logo.jpg" alt="Mali Premium League Season 2"></div>
+  <div class="body">
+    <h3 class="name">${esc(p.name)}</h3>
+    <div class="tags">${tags}</div>
+    <dl class="facts"><div><dt>Age</dt><dd>${esc(p.age)}</dd></div></dl>
+  </div>
+</div>
+<div class="jn">${esc(p.jerseyName)}</div>
+</div></article>`;
+}
+
+function filtered(){
+  const q=$("#search").value.trim().toLowerCase();
+  return allPlayers.filter(p=>{
+    if(!q)return true;
+    return [p.name,p.mobile,p.jerseyName,p.jerseyNum,p.style,p.address].some(v=>String(v||"").toLowerCase().includes(q));
+  });
+}
+
+function renderSingle(){
+  const target=String(cardParam||"").replace(/\D/g,"");
+  const player=allPlayers.find(p=>String(p.mobile||"").replace(/\D/g,"")===target);
+  if(!player){
+    $("#singleStage").innerHTML='<p class="empty">Player not found.</p>';
+    return;
+  }
+  document.title=`${player.name} — Mali Premium League`;
+  $("#singleStage").innerHTML=buildCard(player,0,true);
+}
+
+/* ---------- Curved Concentric Multiline Wheel Rendering ---------- */
+function measureTracked(ctx,text,tracking){
+  const chars=Array.from(text);
+  let w=0;
+  for(let i=0;i<chars.length;i++)w+=ctx.measureText(chars[i]).width;
+  return w+tracking*Math.max(0,chars.length-1);
+}
+
+function drawCurvedLine(ctx,text,cx,cy,radius,centerAngle,maxArc,tracking){
+  const chars=Array.from(text);
+  if(!chars.length)return;
+  const widths=chars.map(ch=>ctx.measureText(ch).width);
+  const totalW=widths.reduce((a,b)=>a+b,0)+tracking*Math.max(0,chars.length-1);
+  const rawArc=totalW/radius;
+  const scale=rawArc>maxArc?maxArc/rawArc:1;
+  let cur=centerAngle-(rawArc*scale)/2;
+
+  for(let i=0;i<chars.length;i++){
+    const charArc=(widths[i]/radius)*scale;
+    const angle=cur+charArc/2;
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(angle+Math.PI/2);
+    ctx.fillText(chars[i],0,-radius);
+    ctx.restore();
+    cur+=((widths[i]+tracking)/radius)*scale;
+  }
+}
+
+function layoutCurvedText(ctx,label,sliceArc,r){
+  const words=label.split(/\s+/).filter(Boolean);
+  const maxArc=Math.min(sliceArc*0.78,1.38);
+  const midR=r*0.70;
+  const baseFont=sliceArc>2.2?46:sliceArc>1.5?42:sliceArc>1.2?37:33;
+
+  for(let fs=baseFont;fs>=20;fs-=2){
+    const tracking=Math.max(1.2,fs*0.05);
+    ctx.font=`700 ${fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
+    const step=fs*1.16;
+
+    if(measureTracked(ctx,label,tracking)<=maxArc*midR){
+      return{fs,tracking,lines:[{text:label,radius:midR}]};
+    }
+
+    if(words.length>=2){
+      const r1=midR+step*0.52;
+      const r2=midR-step*0.52;
+      let best=null;
+      for(let split=1;split<words.length;split++){
+        const l1=words.slice(0,split).join(" ");
+        const l2=words.slice(split).join(" ");
+        const w1=measureTracked(ctx,l1,tracking);
+        const w2=measureTracked(ctx,l2,tracking);
+        if(w1<=maxArc*r1&&w2<=maxArc*r2){
+          const score=Math.max(w1/r1,w2/r2);
+          if(!best||score<best.score)best={score,l1,l2};
+        }
+      }
+      if(best){
+        return{fs,tracking,lines:[{text:best.l1,radius:r1},{text:best.l2,radius:r2}]};
+      }
+    }
+
+    if(words.length>=3){
+      const radii=[midR+step,midR,midR-step];
+      if(radii[2]>=r*0.42){
+        const built=["","",""];
+        let li=0,ok=true;
+        for(const w of words){
+          while(li<3){
+            const cand=built[li]?built[li]+" "+w:w;
+            if(!built[li]||measureTracked(ctx,cand,tracking)<=maxArc*radii[li]){
+              built[li]=cand;
+              break;
+            }
+            li++;
+          }
+          if(li>=3){ok=false;break}
+        }
+        const used=built.filter(Boolean);
+        if(ok&&used.every((t,idx)=>measureTracked(ctx,t,tracking)<=maxArc*radii[idx])){
+          return{fs,tracking,lines:used.map((t,idx)=>({text:t,radius:radii[idx]}))};
+        }
+      }
+    }
+  }
+
+  const fs=22,tracking=1.2,step=fs*1.16;
+  ctx.font=`700 ${fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
+  if(words.length===1&&label.length>=10){
+    const half=Math.ceil(label.length/2);
+    return{fs,tracking,lines:[
+      {text:label.slice(0,half),radius:midR+step*0.52},
+      {text:label.slice(half),radius:midR-step*0.52}
+    ]};
+  }
+  return{fs,tracking,lines:[{text:label,radius:midR}]};
+}
+
+function drawWheel(){
+  const canvas=$("#wheelCanvas");
+  const ctx=canvas.getContext("2d");
+  const size=canvas.width;
+  const cx=size/2,cy=size/2,r=size/2-18;
+  const list=activeTeams();
+  const n=list.length;
+  const arc=(Math.PI*2)/n;
+  const maxArc=Math.min(arc*0.80,1.42);
+
+  ctx.clearRect(0,0,size,size);
+
+  const rimGrad=ctx.createLinearGradient(0,0,size,size);
+  rimGrad.addColorStop(0,"#f7e8b2");
+  rimGrad.addColorStop(0.5,"#c89d42");
+  rimGrad.addColorStop(1,"#7a5a1c");
+  ctx.beginPath();
+  ctx.arc(cx,cy,r+14,0,Math.PI*2);
+  ctx.fillStyle=rimGrad;
+  ctx.fill();
+
+  list.forEach((team,i)=>{
+    const start=-Math.PI/2+i*arc;
+    const end=start+arc;
+    const mid=start+arc/2;
+
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,start,end);
+    ctx.closePath();
+
+    const grad=ctx.createRadialGradient(cx,cy,r*0.1,cx,cy,r);
+    grad.addColorStop(0,"#0d261c");
+    grad.addColorStop(0.28,team.color);
+    grad.addColorStop(1,team.color);
+    ctx.fillStyle=grad;
+    ctx.fill();
+
+    ctx.lineWidth=4;
+    ctx.strokeStyle="#e5c573";
+    ctx.stroke();
+
+    const label=(team.name.trim()||`Team ${team.id}`).toUpperCase();
+    const layout=layoutCurvedText(ctx,label,arc,r);
+
+    ctx.save();
+    ctx.font=`700 ${layout.fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillStyle="#f7f8f3";
+    ctx.shadowColor="rgba(0,0,0,0.72)";
+    ctx.shadowBlur=7;
+    layout.lines.forEach(line=>{
+      drawCurvedLine(ctx,line.text,cx,cy,line.radius,mid,maxArc,layout.tracking);
+    });
+    ctx.restore();
+  });
+
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.lineWidth=5;
+  ctx.strokeStyle="#f3e0a2";
+  ctx.stroke();
+
+  const studs=n*2;
+  for(let i=0;i<studs;i++){
+    const a=-Math.PI/2+(i*Math.PI*2)/studs;
+    const sx=cx+Math.cos(a)*(r+7);
+    const sy=cy+Math.sin(a)*(r+7);
+    ctx.beginPath();
+    ctx.arc(sx,sy,3.4,0,Math.PI*2);
+    ctx.fillStyle="#241804";
+    ctx.fill();
+  }
+}
+
+if(document.fonts&&document.fonts.ready){
+  document.fonts.ready.then(()=>{if(wheelOpen)drawWheel()});
+}
+
+function resetWinnerBanner(){
+  const b=$("#winnerBanner");
+  b.classList.remove("won");
+  const p=presSeq>0?allPlayers[presSeq-1]:null;
+  b.innerHTML=`<span class="win-label">${p?`Tie-breaker for ${esc(p.name)}`:"Tap SPIN for Tie-Breaker"}</span>`;
+}
+
+function setWheelVisible(show){
+  wheelOpen=show&&presSeq>0;
+  $("#wheelPanel").hidden=!wheelOpen;
+  $("#presStage").classList.toggle("with-wheel",wheelOpen);
+  $("#wheelToggleBtn").classList.toggle("active",wheelOpen);
+  $("#wheelToggleBtn").textContent=wheelOpen?"Hide Wheel":"Spin Wheel";
+  if(wheelOpen){
+    drawWheel();
+    resetWinnerBanner();
+  }
+}
+
+function spinWheel(){
+  if(isSpinning)return;
+  const list=activeTeams();
+  if(list.length<2)return;
+
+  isSpinning=true;
+  $("#wheelHub").disabled=true;
+
+  const b=$("#winnerBanner");
+  b.classList.remove("won");
+  b.innerHTML='<span class="win-label">Spinning…</span>';
+
+  const n=list.length;
+  const sliceDeg=360/n;
+
+  const rnd=new Uint32Array(2);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(rnd);
+  else{rnd[0]=Math.random()*1e9;rnd[1]=Math.random()*1e9}
+
+  const winIdx=rnd[0]%n;
+  const frac=rnd[1]/4294967296;
+  const offsetInside=(0.16+frac*0.68)*sliceDeg;
+  const targetLocal=winIdx*sliceDeg+offsetInside;
+  const desiredMod=(360-(targetLocal%360)+360)%360;
+  const currentMod=((wheelRotation%360)+360)%360;
+  const delta=(desiredMod-currentMod+360)%360;
+  const extraSpins=(6+(rnd[0]%4))*360;
+
+  wheelRotation+=extraSpins+delta;
+
+  const rotor=$("#wheelRotor");
+  rotor.style.transition="transform 4.6s cubic-bezier(0.12, 0.86, 0.16, 1)";
+  rotor.style.transform=`rotate(${wheelRotation}deg)`;
+
+  setTimeout(()=>{
+    isSpinning=false;
+    $("#wheelHub").disabled=false;
+
+    const winner=list[winIdx];
+    const p=presSeq>0?allPlayers[presSeq-1]:null;
+    const ptr=$("#wheelPointer");
+    ptr.classList.add("pop");
+    setTimeout(()=>ptr.classList.remove("pop"),320);
+
+    b.classList.add("won");
+    b.innerHTML=`<span class="win-label">${p?`${esc(p.name)} goes to`:"Winning Team"}</span><span class="win-team">${esc(winner.name.trim()||`Team ${winner.id}`)}</span>`;
+  },4650);
+}
+
+/* ---------- Auction Presentation ---------- */
+function renderPresentation(){
+  const total=allPlayers.length;
+  $("#seqInput").max=total;
+  $("#seqTotal").textContent=`/ ${total}`;
+  $("#prevSeq").disabled=presSeq<=0;
+  $("#nextSeq").disabled=presSeq>=total;
+
+  const hasPlayer=presSeq>0&&Boolean(allPlayers[presSeq-1]);
+  $("#wheelSep").hidden=!hasPlayer;
+  $("#wheelToggleBtn").hidden=!hasPlayer;
+
+  if(presSeq<=0){
+    setWheelVisible(false);
+    $("#presCardSlot").innerHTML='<img class="pres-logo" src="logo.jpg" alt="Mali Premium League Season 2 Delhi">';
+    return;
+  }
+
+  const player=allPlayers[presSeq-1];
+  if(!player){
+    setWheelVisible(false);
+    $("#presCardSlot").innerHTML=`<p class="empty">No player at sequence #${presSeq} (Total: ${total})</p>`;
+    return;
+  }
+
+  $("#presCardSlot").innerHTML=`<div class="full-card-stage">${buildCard(player,0,true)}</div>`;
+  if(wheelOpen)resetWinnerBanner();
+}
+
+function openPresentation(){
+  presSeq=0;
+  $("#seqInput").value=0;
+  setWheelVisible(false);
+  $("#presOverlay").hidden=false;
+  renderPresentation();
+  if(document.documentElement.requestFullscreen){
+    document.documentElement.requestFullscreen().catch(()=>{});
+  }
+}
+
+function closePresentation(){
+  setWheelVisible(false);
+  $("#presOverlay").hidden=true;
+  if(document.fullscreenElement&&document.exitFullscreen){
+    document.exitFullscreen().catch(()=>{});
+  }
+  setView(lastView);
+}
+
+function setSeq(n){
+  if(isSpinning)return;
+  const clamped=Math.max(0,Math.min(allPlayers.length,n));
+  presSeq=clamped;
+  $("#seqInput").value=clamped;
+  renderPresentation();
+}
+
+/* ---------- Table & Cards Views (No Delete column) ---------- */
+function render(){
+  if(cardParam){
+    renderSingle();
+    return;
+  }
+
+  if(!$("#presOverlay").hidden)renderPresentation();
+
+  const list=filtered();
+  $("#count").textContent=`Showing ${list.length} of ${allPlayers.length} players`;
+
+  if(!list.length){
+    const empty='<p class="empty">No matching players found.</p>';
+    $("#tableView").innerHTML=empty;
+    $("#cardView").innerHTML=empty;
+    return;
+  }
+
+  $("#tableView").innerHTML=`<table>
+<thead><tr>
+  <th>#</th><th>Photo</th><th>Name</th><th>Age</th><th>Mobile</th><th>Playing Style</th><th>Jersey</th><th>Address</th><th>Card</th>
+</tr></thead>
+<tbody>${list.map((p,i)=>{
+  const mob=String(p.mobile||"").replace(/\D/g,"");
+  return `<tr>
+  <td>${i+1}</td>
+  <td><a class="thumb-link" href="${esc(p.photo)}" target="_blank" rel="noopener" title="Open full-resolution photo"><img class="thumb" src="${esc(thumbUrl(p.photo,120))}" alt="${esc(p.name)}" loading="lazy"></a></td>
+  <td><strong>${esc(p.name)}</strong></td>
+  <td>${esc(p.age)}</td>
+  <td>${esc(p.mobile)}</td>
+  <td>${esc(p.style)}</td>
+  <td><strong>#${esc(p.jerseyNum)}</strong> ${esc(p.jerseyName)} (${esc(p.size)})</td>
+  <td>${esc(p.address)}</td>
+  <td><a class="link" href="?card=${encodeURIComponent(mob)}" target="_blank" rel="noopener">View Card ↗</a></td>
+</tr>`;
+}).join("")}</tbody></table>`;
+
+  $("#cardView").innerHTML=list.map((p,idx)=>buildCard(p,idx,false)).join("");
+}
+
+function setView(v){
+  if(v==="present"){
+    openPresentation();
+    return;
+  }
+  lastView=v;
+  document.querySelectorAll(".toggle button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
+  $("#tableView").hidden=v!=="table";
+  $("#cardView").hidden=v!=="cards";
+}
+
+/* ---------- Event Listeners ---------- */
+const seqInput=$("#seqInput");
+$("#presExit").onclick=closePresentation;
+$("#prevSeq").onclick=()=>setSeq(presSeq-1);
+$("#nextSeq").onclick=()=>setSeq(presSeq+1);
+$("#wheelToggleBtn").onclick=()=>setWheelVisible(!wheelOpen);
+$("#closeWheelBtn").onclick=()=>setWheelVisible(false);
+$("#wheelHub").onclick=spinWheel;
+
+seqInput.addEventListener("focus",()=>seqInput.select());
+seqInput.addEventListener("mouseup",e=>e.preventDefault());
+seqInput.oninput=e=>{
+  if(isSpinning)return;
+  const val=parseInt(e.target.value,10);
+  if(!isNaN(val)&&val>=0){
+    presSeq=val;
+    renderPresentation();
+  }
+};
+seqInput.onchange=e=>{
+  const val=parseInt(e.target.value,10);
+  setSeq(isNaN(val)?0:val);
+};
+
+document.addEventListener("keydown",e=>{
+  if($("#presOverlay").hidden)return;
+  if(e.key==="Escape"){
+    if(wheelOpen)setWheelVisible(false);
+    else closePresentation();
+    return;
+  }
+  const tag=document.activeElement?.tagName;
+  if(tag==="INPUT"||tag==="TEXTAREA")return;
+  if(e.key==="ArrowLeft")setSeq(presSeq-1);
+  if(e.key==="ArrowRight")setSeq(presSeq+1);
+});
+
+async function fetchPlayers(showLoading){
+  if(showLoading&&!cardParam)$("#count").textContent="Refreshing…";
+  try{
+    const res=await fetch(`${CONFIG.API}?mode=admin`);
+    const data=await res.json();
+    if(!data.ok)throw new Error(data.error||"Failed to load players.");
+    allPlayers=data.players;
+    try{localStorage.setItem(CACHE_KEY,JSON.stringify(allPlayers))}catch{}
+
+    const serverTeams=normalizeTeams(data.teams);
+    if(serverTeams){
+      teams=serverTeams;
+      saveLocalTeams();
+      if(wheelOpen)drawWheel();
+    }
+    render();
+  }catch(err){
+    if(!allPlayers.length){
+      if(cardParam)$("#singleStage").innerHTML='<p class="empty">Could not load player card.</p>';
+      else $("#count").textContent=err.message||"Could not load players.";
+    }
+  }
+}
+
+if(cardParam){
+  $("#app").hidden=true;
+  $("#singleView").hidden=false;
+  $("#singleStage").innerHTML='<p class="empty">Loading card…</p>';
+}
+
+try{
+  const cached=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
+  if(cached&&cached.length){
+    allPlayers=cached;
+    render();
+  }
+}catch{}
+
+$("#refresh").onclick=()=>fetchPlayers(true);
+$("#search").oninput=render;
+document.querySelectorAll(".toggle button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+
+fetchPlayers(true);
+</script>
+</body>
+</html>
