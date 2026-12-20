@@ -15,23 +15,18 @@
 body{font:15px/1.45 Barlow,system-ui,sans-serif;color:var(--white);min-height:100vh;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px) fixed}
 h1,h2,h3,.d,.big-bid,.t-stat-v{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700}
 
-/* Auto-Login Gate */
-.gate{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px)}
-.gate-box{background:var(--white);color:var(--ink);padding:28px;border-radius:16px;width:100%;max-width:360px;display:grid;gap:14px;text-align:center;box-shadow:0 20px 50px #04160ecc}
-.gate-box h2{font-size:2rem;text-transform:uppercase;color:var(--pitch)}
-.gate-box input{font:inherit;text-align:center;letter-spacing:.2em;padding:11px 13px;border:2px solid #0e1f1730;border-radius:8px;width:100%}
-.gate-box button{font:700 1.25rem 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;background:var(--pitch);color:#fff;border:0;padding:11px;border-radius:8px;cursor:pointer}
-.gate-err{color:var(--ball);font-weight:600;font-size:.9rem;min-height:1.2em}
-
 /* Main App */
 .wrap{max-width:1280px;margin:0 auto;padding:20px 14px 64px}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
 .top h1{font-size:clamp(1.8rem,4vw,2.6rem);text-transform:uppercase;line-height:1}
 .top h1 span{color:var(--gold-hi)}
 .top-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.chip{font-size:.82rem;font-weight:600;background:#06241ad9;color:var(--gold-hi);border:1px solid #d9b45b66;padding:5px 12px;border-radius:99px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip{font:600 .82rem Barlow,sans-serif;background:#06241ad9;color:var(--gold-hi);border:1px solid #d9b45b66;padding:5px 12px;border-radius:99px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{background:#0f4a33}
 .chip.tv{background:linear-gradient(135deg,#b8923f,var(--gold-hi));color:#1e1503;border:0;font-weight:700}
 .chip.tv:hover{filter:brightness(1.06)}
+
+.warn-bar{background:#5c1916;border:1.5px solid #f87171;color:#fee2e2;padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:.88rem;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 .tabs{display:flex;flex-wrap:wrap;gap:6px;background:#06241acc;border:1px solid #d9b45b55;padding:5px;border-radius:14px;margin-bottom:18px}
 .tabs button{font:600 .92rem Barlow,sans-serif;border:0;background:none;color:var(--white);padding:8px 18px;border-radius:10px;cursor:pointer}
@@ -112,7 +107,6 @@ h1,h2,h3,.d,.big-bid,.t-stat-v{font-family:'Barlow Condensed','Arial Narrow',san
 .vt-roles{padding:0 14px 10px;display:flex;flex-wrap:wrap;gap:5px}
 .vr-pill{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:6px;background:#0f4a3314;color:var(--pitch)}
 .vr-pill.warn{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
-.vr-pill.over{background:#fee2e2;color:#991b1b;border:1px solid #ef4444}
 .vt-formula{padding:0 14px 10px;font-size:.74rem;color:#0e1f17aa}
 .vt-roster{padding:8px 14px 14px;border-top:1px solid #0e1f1714;flex:1}
 .vt-roster table{width:100%;border-collapse:collapse;font-size:.82rem}
@@ -158,26 +152,22 @@ h1,h2,h3,.d,.big-bid,.t-stat-v{font-family:'Barlow Condensed','Arial Narrow',san
 </head>
 <body>
 
-<div class="gate" id="gate">
-  <form class="gate-box" id="loginForm">
-    <h2>Operator Login</h2>
-    <input type="password" id="codeInput" placeholder="Enter login code" required autofocus autocomplete="off">
-    <button type="submit">Unlock</button>
-    <p class="gate-err" id="loginErr"></p>
-  </form>
-</div>
-
-<div class="wrap" id="app" hidden>
+<div class="wrap" id="app">
   <header class="top">
     <div>
       <h1>MPL Auction <span>Operator</span></h1>
     </div>
     <div class="top-meta">
       <span class="chip" id="syncStatus">Ready</span>
-      <span class="chip" id="playerCountChip">0 Players</span>
+      <button class="chip" id="playerCountChip" type="button" title="Click to reload players from sheet">0 Players ↻</button>
       <a class="chip tv" href="auction.html" target="_blank" rel="noopener">Open Auction Screen ↗</a>
     </div>
   </header>
+
+  <div class="warn-bar" id="playerWarnBar" hidden>
+    <span id="playerWarnTxt"></span>
+    <button class="btn gold" id="warnRetryBtn" type="button" style="padding:5px 12px;font-size:.82rem">Retry</button>
+  </div>
 
   <nav class="tabs" aria-label="Operator Sections">
     <button class="on" data-tab="live" type="button">Live Bidding</button>
@@ -353,10 +343,8 @@ h1,h2,h3,.d,.big-bid,.t-stat-v{font-family:'Barlow Condensed','Arial Narrow',san
 
 <script>
 const CONFIG={
-  :"https://script.google.com/macros/s/AKfycbxHI2Jeb-W7uzFPm2T0pLA2JgE-_H41qRZtiW8DU4FzLe2qi-RC8FV--Eekx6JYgInX/exec"
+  API:"https://script.google.com/macros/s/AKfycbxHI2Jeb-W7uzFPm2T0pLA2JgE-_H41qRZtiW8DU4FzLe2qi-RC8FV--Eekx6JYgInX/exec"
 };
-const LOGIN_CODE="2626";
-const UNLOCK_KEY="mpl_operator_unlocked";
 const STATE_KEY="mpl_auction_state_v1";
 const TEAMS_KEY="mpl_auction_teams_v1";
 const PLAYERS_CACHE_KEY="mpl_auction_players_cache_v1";
@@ -451,7 +439,7 @@ function commit(msg){
   renderAll();
 }
 function pushCloudState(){
-  if(!serverSupported||!CONFIG.||CONFIG.API.includes("PASTE_"))return;
+  if(!serverSupported||!CONFIG.API||CONFIG.API.includes("PASTE_"))return;
   clearTimeout(pushTimer);
   pushTimer=setTimeout(async()=>{
     try{
@@ -704,7 +692,6 @@ function renderLive(){
     </div>`;
   }
 
-  // Wheel winner award button
   const hasWinner=state.wheel?.winnerTeamId&&state.wheel?.winnerPlayerSeq===state.currentSeq&&state.currentSeq>0;
   const awardBtn=$("#awardWinnerBtn");
   awardBtn.hidden=!hasWinner;
@@ -713,10 +700,8 @@ function renderLive(){
     awardBtn.textContent=`🏆 Award to ${wt?wt.name:"Winner"}`;
   }
 
-  // Round Pills
   $("#roundPills").innerHTML=state.rounds.map((r,i)=>`<button class="r-pill ${i===state.activeRoundIdx?"on":""}" data-r="${i}" type="button">${esc(r.name)} (Base ${esc(fmtMoney(r.base))} / +${esc(fmtMoney(r.step))})</button>`).join("");
 
-  // Current Bid box
   const round=getActiveRound();
   const nextBid=nextBidForTeam();
   const leadTeam=state.teams.find(t=>String(t.id)===String(state.leadingTeamId));
@@ -725,7 +710,6 @@ function renderLive(){
   $("#leadTeamLbl").textContent=leadTeam?leadTeam.name:"None";
   $("#leadTeamLbl").style.color=leadTeam?leadTeam.color:"#fff";
 
-  // Team Bidding Grid
   const curP=state.currentSeq>0?list[state.currentSeq-1]:null;
   const curKey=curP?playerKey(curP,state.currentSeq):null;
   const locked=Boolean(!curP||state.sold[curKey]||state.unsold[curKey]);
@@ -862,11 +846,21 @@ function renderQueue(){
 
 function renderAll(){
   const list=activePlayers();
-  $("#playerCountChip").textContent=`${list.length} ${state.useDemo?"Demo ":""}Players`;
+  $("#playerCountChip").textContent=`${list.length} ${state.useDemo?"Demo ":""}Players ↻`;
   renderLive();
   if(!$("#tab-teams").hidden)renderViewTeams();
   if(!$("#tab-setup").hidden)renderSetup();
   if(!$("#tab-queue").hidden)renderQueue();
+}
+
+function setPlayerWarning(msg){
+  const bar=$("#playerWarnBar");
+  if(msg&&!state.useDemo){
+    $("#playerWarnTxt").textContent=msg;
+    bar.hidden=false;
+  }else{
+    bar.hidden=true;
+  }
 }
 
 /* ---------- Events ---------- */
@@ -877,6 +871,8 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
   renderAll();
 });
 
+$("#playerCountChip").onclick=()=>loadData(true);
+$("#warnRetryBtn").onclick=()=>loadData(true);
 $("#pickRandBtn").onclick=pickRandom;
 $("#prevBtn").onclick=()=>gotoSeq(state.currentSeq-1);
 $("#nextBtn").onclick=()=>gotoSeq(state.currentSeq+1);
@@ -1027,6 +1023,7 @@ $("#toggleDemoBtn").onclick=()=>{
   state.useDemo=!state.useDemo;
   state.sold={};state.unsold={};state.drawn=[];state.remainingPool=[];
   state.currentSeq=0;state.currentBid=0;state.leadingTeamId=null;state.bidHistory=[];
+  setPlayerWarning("");
   ensurePoolInitialized();
   commit(state.useDemo?"Demo mode ON (12 players)":"Switched to Sheet players");
 };
@@ -1050,7 +1047,7 @@ $("#queueTableWrap").addEventListener("click",e=>{
   document.querySelector('[data-tab="live"]').click();
 });
 
-/* Incoming Sync from TV screen (if TV clicked Pick Random or Spin Wheel directly) */
+/* Incoming Sync from TV screen */
 function onIncomingState(next){
   if(next&&Number(next.updatedAt)>Number(state.updatedAt||0)){
     state=Object.assign(defaultState(),next,{roleLimits:Object.assign({Batting:0,Bowling:0,"All-Rounder":0,Wicketkeeper:0},next.roleLimits||{})});
@@ -1062,55 +1059,56 @@ if(bus)bus.onmessage=e=>{if(e.data?.type==="STATE")onIncomingState(e.data.state)
 window.addEventListener("storage",e=>{if(e.key===STATE_KEY&&e.newValue){try{onIncomingState(JSON.parse(e.newValue))}catch{}}});
 
 /* Load Players & Teams */
-async function loadData(){
+async function loadData(fresh){
   try{
     const cp=JSON.parse(localStorage.getItem(PLAYERS_CACHE_KEY)||"null");
-    if(Array.isArray(cp)&&cp.length)sheetPlayers=cp;
+    if(Array.isArray(cp)&&cp.length&&!sheetPlayers.length)sheetPlayers=cp;
   }catch{}
-  if(!CONFIG.API||CONFIG.API.includes("PASTE_")){$("#syncStatus").textContent="Local TV Sync";renderAll();return}
-  try{
-    const res=await fetch(`${CONFIG.API}?mode=admin`);
-    const data=await res.json();
-    if(data.ok){
-      sheetPlayers=data.players||[];
-      try{localStorage.setItem(PLAYERS_CACHE_KEY,JSON.stringify(sheetPlayers))}catch{}
-      if(Array.isArray(data.teams)&&data.teams.length>=2&&!state.updatedAt){
-        state.teams=data.teams.map((t,i)=>({
-          id:t.id||i+1,
-          name:String(t.name||`Team ${i+1}`).slice(0,30),
-          active:Boolean(t.active!==false),
-          color:t.color||SLICE_COLORS[i%SLICE_COLORS.length],
-          budget:t.budget??null
-        }));
-      }
-      $("#syncStatus").textContent="Cloud + TV Synced";
-      ensurePoolInitialized();
-      renderAll();
-    }
-  }catch{
+  if(!CONFIG.API||CONFIG.API.includes("PASTE_")){
     $("#syncStatus").textContent="Local TV Sync";
+    setPlayerWarning("CONFIG.API is not set in operator.html. Paste your Apps Script Web App URL or click 'Try 12 Demo Players' in Setup & Teams.");
+    renderAll();
+    return;
+  }
+  $("#syncStatus").textContent="Loading…";
+  try{
+    const sep=CONFIG.API.includes("?")?"&":"?";
+    const res=await fetch(`${CONFIG.API}${sep}mode=admin${fresh?"&fresh=1":""}`);
+    if(!res.ok)throw new Error(`HTTP ${res.status} from Apps Script.`);
+    const text=await res.text();
+    let data;
+    try{data=JSON.parse(text)}catch{
+      throw new Error("Apps Script did not return JSON. Verify Web App access is set to 'Anyone' and URL ends in /exec.");
+    }
+    if(!data.ok)throw new Error(data.error||"Failed to load players.");
+    sheetPlayers=Array.isArray(data.players)?data.players:[];
+    if(sheetPlayers.length){
+      try{localStorage.setItem(PLAYERS_CACHE_KEY,JSON.stringify(sheetPlayers))}catch{}
+      if(bus)bus.postMessage({type:"PLAYERS",players:sheetPlayers});
+      setPlayerWarning("");
+    }else{
+      setPlayerWarning(data.warning||"Connected, but 0 player rows were found in the 'Players' tab.");
+    }
+    if(Array.isArray(data.teams)&&data.teams.length>=2&&!state.updatedAt){
+      state.teams=data.teams.map((t,i)=>({
+        id:t.id||i+1,
+        name:String(t.name||`Team ${i+1}`).slice(0,30),
+        active:Boolean(t.active!==false),
+        color:t.color||SLICE_COLORS[i%SLICE_COLORS.length],
+        budget:t.budget??null
+      }));
+    }
+    $("#syncStatus").textContent="Cloud + TV Synced";
+    ensurePoolInitialized();
+    renderAll();
+  }catch(err){
+    $("#syncStatus").textContent="Load Error";
+    setPlayerWarning(err.message||"Could not load players from Apps Script.");
     renderAll();
   }
 }
 
-/* Auto-Login Gate */
-function unlock(){
-  sessionStorage.setItem(UNLOCK_KEY,"1");
-  $("#gate").hidden=true;
-  $("#app").hidden=false;
-  $("#codeInput").value="";
-  loadData();
-}
-$("#codeInput").addEventListener("input",()=>{
-  $("#loginErr").textContent="";
-  if($("#codeInput").value.trim()===LOGIN_CODE)unlock();
-});
-$("#loginForm").onsubmit=e=>{
-  e.preventDefault();
-  if($("#codeInput").value.trim()===LOGIN_CODE)unlock();
-  else{$("#loginErr").textContent="Incorrect login code.";$("#codeInput").select()}
-};
-if(sessionStorage.getItem(UNLOCK_KEY)==="1")unlock();
+loadData(false);
 </script>
 </body>
 </html>
