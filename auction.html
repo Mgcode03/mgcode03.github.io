@@ -3,355 +3,571 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mali Premium League — Live Auction</title>
+<title>Mali Premium League — Auction</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--pitch:#0f4a33;--stripe:#135b3f;--deep:#06241a;--white:#f7f8f3;--ball:#b3261e;--ink:#0e1f17;--gold:#d9b45b;--gold-hi:#f3e0a2;--gold-lo:#8d6a26}
+:root{
+  --pitch:#0f4a33;--stripe:#135b3f;--deep:#06241a;--panel:#082a1e;
+  --white:#f7f8f3;--ink:#0e1f17;--ball:#b92b22;--green:#16803d;
+  --gold:#d9b45b;--gold-hi:#f3e0a2;--gold-lo:#8d6a26;
+  --line:#d9b45b44;
+}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{font:15px/1.4 Barlow,system-ui,sans-serif;color:var(--white);min-height:100vh;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px) fixed;overflow-x:hidden}
-h1,h2,h3,.d,.num,.name,.jn,.facts dd,.bid-amt,.stamp-main,.wheel-hub,.winner-banner,.roulette-num{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700}
+body{
+  font:14px/1.4 Barlow,system-ui,sans-serif;
+  color:var(--white);
+  background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px) fixed;
+}
+.cond,h1,h2,h3,.num,.name,.jn,.facts dd,.bid-amt,.stamp-main,.wheel-hub,.roulette-num,.stat-v{
+  font-family:'Barlow Condensed','Arial Narrow',sans-serif;
+  font-weight:700;
+}
+button,input,select{font:inherit}
 
-/* Landing Screen (Before Start Auction) */
-.landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;text-align:center;gap:18px}
-.landing-logo{width:min(86vw,440px);max-height:56vh;object-fit:contain;border-radius:26px;border:3px solid var(--gold);box-shadow:0 24px 60px #04160ee6}
-.landing-sub{font:700 clamp(1.2rem,3vw,1.7rem)/1.1 'Barlow Condensed',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-hi)}
-.start-btn{font:700 clamp(1.55rem,3.5vw,2.1rem) 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(135deg,#c92c23,#8f1812);color:#fff;border:2px solid var(--gold-hi);padding:14px 48px;border-radius:99px;cursor:pointer;box-shadow:0 12px 34px #04160ecc;transition:transform .16s,filter .16s}
-.start-btn:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.08)}
-.status-chip{font-size:.86rem;font-weight:600;color:var(--gold-hi);background:#0a2e20cc;border:1px solid #d9b45b66;padding:6px 16px;border-radius:99px;display:inline-flex;align-items:center;gap:8px;max-width:min(92vw,600px)}
-.status-chip.err{background:#5c1916ee;border-color:#f87171;color:#fee2e2}
-.dot-live{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;flex:none}
-.dot-live.wait{background:#fbbf24;box-shadow:0 0 8px #fbbf24}
-.dot-live.err{background:#f87171;box-shadow:0 0 8px #f87171}
-.retry-btn{font:600 .86rem Barlow,sans-serif;background:#0a2e20;color:var(--gold-hi);border:1px solid #d9b45b88;padding:7px 18px;border-radius:99px;cursor:pointer}
-.retry-btn:hover{background:#18704e;color:#fff}
+/* Landing Screen */
+.landing{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:16px;padding:24px;text-align:center;
+}
+.landing-logo{
+  width:min(82vw,380px);max-height:54vh;object-fit:contain;
+  border-radius:24px;border:3px solid var(--gold);
+  box-shadow:0 22px 54px #04160ee6;
+}
+.start-btn{
+  font:700 1.8rem 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  background:linear-gradient(135deg,#c92c23,#8f1812);color:#fff;
+  border:2px solid var(--gold-hi);padding:12px 44px;border-radius:99px;cursor:pointer;
+  box-shadow:0 10px 28px #04160ecc;transition:transform .14s,filter .14s;
+}
+.start-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.status-pill{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:99px;
+  font-size:.82rem;font-weight:600;background:#06241ad9;border:1px solid var(--line);color:var(--gold-hi);
+  max-width:min(92vw,520px);
+}
+.status-pill.err{background:#5c1916ee;border-color:#f87171;color:#fee2e2}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;flex:none}
+.dot.wait{background:#fbbf24}
+.dot.err{background:#f87171}
 
-/* Main Fullscreen Auction Shell */
-.auction-shell{position:fixed;inset:0;display:flex;flex-direction:column;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px)}
-.top-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:#06241ad9;border-bottom:1px solid #d9b45b55;z-index:20;flex:none}
-.brand-mini{display:flex;align-items:center;gap:10px;min-width:0}
-.brand-mini img{height:38px;width:auto;border-radius:7px;border:1px solid var(--gold)}
-.brand-mini .btxt{font:700 1.25rem 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.round-badge{background:linear-gradient(135deg,#b8923f,var(--gold-hi));color:#1e1503;font:700 .88rem 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 12px;border-radius:99px;white-space:nowrap}
-.top-actions{display:flex;align-items:center;gap:8px;flex:none}
-.pill-btn{font:600 .82rem Barlow,sans-serif;color:var(--gold-hi);background:#0a2e20;border:1px solid #d9b45b66;padding:6px 13px;border-radius:99px;cursor:pointer;white-space:nowrap;transition:background .15s}
-.pill-btn:hover{background:#18704e;color:#fff}
-.pill-btn.on{background:var(--gold-hi);color:var(--ink)}
+/* App Shell */
+.shell{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.topbar{
+  flex:none;height:52px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:#051e15f2;border-bottom:1px solid var(--line);z-index:40;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand img{height:34px;border-radius:6px;border:1px solid var(--gold)}
+.brand span{font:700 1.2rem 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-hi);white-space:nowrap}
+.nav-tabs{display:flex;gap:4px;background:#04160e;padding:3px;border-radius:10px;border:1px solid var(--line)}
+.nav-tabs button{
+  border:0;background:none;color:var(--white);padding:6px 14px;border-radius:7px;
+  font-weight:600;font-size:.86rem;cursor:pointer;white-space:nowrap;
+}
+.nav-tabs button.on{background:var(--gold-hi);color:var(--ink)}
+.top-right{display:flex;align-items:center;gap:6px;flex:none}
+.icon-btn{
+  border:1px solid var(--line);background:#0a2e20;color:var(--gold-hi);
+  padding:5px 11px;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+.icon-btn:hover{background:#18704e;color:#fff}
+.icon-btn.on{background:var(--gold-hi);color:var(--ink)}
 
-/* Workspace: Card Stage (left/center) + Side-by-side Formations / Wheel (right) */
-.workspace{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,370px);gap:16px;padding:14px 18px 80px;overflow:hidden}
-.workspace.wheel-mode{grid-template-columns:minmax(0,1fr) minmax(350px,430px)}
+/* Generic Buttons */
+.btn{
+  border:0;border-radius:8px;padding:7px 13px;font-weight:700;font-size:.84rem;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  white-space:nowrap;transition:filter .12s,transform .1s;
+}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.gold{background:linear-gradient(135deg,#b8923f,var(--gold-hi));color:#1c1404}
+.btn.green{background:var(--green);color:#fff}
+.btn.red{background:var(--ball);color:#fff}
+.btn.dark{background:var(--pitch);color:#fff}
+.btn.ghost{background:#0a2e20;color:var(--gold-hi);border:1px solid var(--line)}
+.btn.light{background:#fff;color:var(--ink);border:1px solid #0e1f1726}
 
-.stage-col{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;overflow:auto;padding:2px}
+/* Live Tab Sticky Action Bar — MARK SOLD always at top */
+.action-bar{
+  flex:none;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#07271ce8;border-bottom:1px solid var(--line);z-index:35;flex-wrap:wrap;
+}
+.ab-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.step-btn{
+  width:34px;height:34px;border-radius:8px;border:1px solid var(--line);
+  background:#0f4a33;color:var(--gold-hi);font-weight:700;cursor:pointer;
+}
+.step-btn:disabled{opacity:.35;cursor:not-allowed}
+.seq-box{display:flex;align-items:center;gap:4px;font-weight:600;color:var(--gold-hi)}
+.seq-in{
+  width:52px;height:34px;text-align:center;font:700 1.15rem 'Barlow Condensed',sans-serif;
+  border:1.5px solid var(--gold);border-radius:8px;background:#04160e;color:#fff;
+  -moz-appearance:textfield;appearance:textfield;
+}
+.seq-in::-webkit-outer-spin-button,.seq-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.seq-tot{font-size:.82rem;opacity:.8}
+.rand-cnt{background:#0004;border-radius:99px;padding:1px 7px;font-size:.74rem}
+.sold-cta{
+  min-width:154px;padding:8px 18px;font:700 1.05rem 'Barlow Condensed',sans-serif;
+  letter-spacing:.06em;text-transform:uppercase;border-radius:8px;
+}
+.sold-cta.pulse{animation:ctaPulse 1.1s ease-in-out infinite}
+@keyframes ctaPulse{0%,100%{box-shadow:0 0 0 0 #f3e0a2aa}50%{box-shadow:0 0 0 6px #f3e0a200}}
+
+/* Tab Panels */
+.view-pane{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.scroll-pane{flex:1;min-height:0;overflow-y:auto;padding:16px}
+
+/* LIVE AUCTION WORKSPACE (fits 100vh on desktop with zero scroll) */
+.live-layout{
+  flex:1;min-height:0;display:grid;
+  grid-template-columns:minmax(0,1fr) 365px;
+  gap:14px;padding:12px 14px;overflow:hidden;
+}
+.stage-col{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
 
 /* Slide 0 */
-.slide0{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:18px}
-.slide0 img{height:min(54vh,430px);width:auto;max-width:85vw;object-fit:contain;border-radius:24px;border:3px solid var(--gold);box-shadow:0 22px 58px #04160ee6}
-.slide0 .s0-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.slide0 .s0-meta span{background:#06241acc;border:1px solid #d9b45b66;color:var(--gold-hi);padding:6px 18px;border-radius:99px;font:700 1.05rem 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
-.s0-err{background:#5c1916ee;border:1px solid #f87171;color:#fee2e2;padding:8px 16px;border-radius:10px;font-size:.86rem;font-weight:600;max-width:520px}
+.slide0{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:#06241a88;border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center;
+}
+.slide0 img{height:min(46vh,340px);max-width:85%;object-fit:contain;border-radius:20px;border:3px solid var(--gold);box-shadow:0 18px 46px #0009}
+.s0-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.s0-chips span{padding:5px 14px;border-radius:99px;background:#04160e;border:1px solid var(--line);color:var(--gold-hi);font:700 .95rem 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}
 
-/* Player Card — Strict Non-Overlapping Grid */
-.card-wrap{width:100%;max-width:960px;position:relative;display:flex;flex-direction:column;gap:10px}
-.card{position:relative;display:flex;padding:4px;border-radius:26px;background:linear-gradient(145deg,var(--gold-hi),var(--gold-lo) 35%,var(--gold) 55%,var(--gold-lo));box-shadow:0 18px 44px #04160ee6;width:100%;transition:box-shadow .3s ease,transform .25s ease}
-.card.bid-flash{animation:cardPulse .55s ease}
-@keyframes cardPulse{0%{transform:scale(1)}35%{transform:scale(1.018);box-shadow:0 0 0 6px var(--lead-color,#f3e0a2),0 22px 52px #000c}100%{transform:scale(1)}}
+/* Player Card */
+.card-slot{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.card{
+  position:relative;display:flex;width:100%;height:100%;max-height:420px;max-width:880px;
+  padding:3px;border-radius:22px;
+  background:linear-gradient(145deg,var(--gold-hi),var(--gold-lo) 35%,var(--gold) 55%,var(--gold-lo));
+  box-shadow:0 16px 38px #04160ecc;
+}
+.card.flash{animation:cardFlash .45s ease}
+@keyframes cardFlash{0%{transform:scale(1)}35%{transform:scale(1.015);box-shadow:0 0 0 5px var(--lead-color,var(--gold-hi)),0 18px 42px #000c}100%{transform:scale(1)}}
+.face{
+  position:relative;flex:1;min-height:0;display:grid;
+  grid-template-columns:38% 62%;grid-template-rows:1fr auto;
+  grid-template-areas:"ph main" "ph jn";
+  overflow:hidden;border-radius:19px;
+  background:radial-gradient(120% 90% at 85% 0%,#1f7050 0%,#0d3a29 55%,#06241a 100%);
+}
+.face::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,#ffffff08 0 2px,transparent 2px 14px)}
+.ph{grid-area:ph;position:relative;overflow:hidden;background:linear-gradient(160deg,#1b5a40,#0a2e20);border-right:2px solid var(--gold)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+.ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 56%,#06241aee 100%)}
+.ini{position:absolute;inset:0;display:grid;place-items:center;font:700 6rem 'Barlow Condensed',sans-serif;color:#d9b45b44}
+.ser-tag{position:absolute;top:10px;left:10px;z-index:3;padding:2px 10px;border-radius:99px;background:#06241ae6;border:1.5px solid var(--gold);color:var(--gold-hi);font:700 1.05rem 'Barlow Condensed',sans-serif}
+.num{position:absolute;right:14px;bottom:8px;z-index:2;font-size:clamp(3.2rem,6vw,5.4rem);line-height:.84;background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px #000a)}
+.main{grid-area:main;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;position:relative;z-index:1}
+.ct{display:flex;align-items:center;justify-content:space-between;padding:16px 24px 0}
+.card-logo{height:clamp(56px,9vh,88px);width:auto;border-radius:10px;border:1.5px solid var(--gold)}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px 24px 12px;min-height:0}
+.name{font-size:clamp(1.9rem,3.9vw,3.6rem);line-height:.95;text-transform:uppercase;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags span{font-weight:700;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-hi);border:1px solid #d9b45b88;background:#d9b45b18;padding:3px 12px;border-radius:99px}
+.facts{display:flex;gap:22px;margin-top:14px;padding-top:10px;border-top:1px solid #d9b45b44}
+.facts div{display:flex;align-items:baseline;gap:8px}
+.facts dt{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.facts dd{font-size:1.75rem;line-height:1}
+.jn{grid-area:jn;text-align:center;padding:8px 12px 7px;font-size:1.35rem;letter-spacing:.26em;text-transform:uppercase;color:#1e1503;background:linear-gradient(90deg,#b8923f,var(--gold-hi) 50%,#b8923f);z-index:1}
 
-.face{position:relative;flex:1;display:grid;grid-template-columns:40% 60%;grid-template-rows:1fr auto;grid-template-areas:"ph main" "ph jn";overflow:hidden;border-radius:22px;background:radial-gradient(120% 90% at 85% 0%,#1f7050 0%,#0d3a29 55%,#06241a 100%)}
-.face::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(115deg,#ffffff09 0 2px,transparent 2px 14px)}
-.face>*{position:relative;z-index:1;min-width:0}
-.ph{grid-area:ph;position:relative;width:100%;height:100%;min-height:min(49vh,440px);overflow:hidden;background:linear-gradient(160deg,#1b5a40,#0a2e20);border-right:2px solid var(--gold)}
-.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
-.ini{position:absolute;inset:0;display:grid;place-items:center;font:700 7rem 'Barlow Condensed',sans-serif;color:#d9b45b44}
-.ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 52%,#06241aee 100%)}
-.serial-badge{position:absolute;top:12px;left:12px;z-index:3;background:#06241ae0;border:1.5px solid var(--gold);color:var(--gold-hi);font:700 1.2rem 'Barlow Condensed',sans-serif;letter-spacing:.06em;padding:2px 12px;border-radius:99px}
-.num{position:absolute;right:18px;bottom:10px;z-index:2;font-size:clamp(4rem,8vw,7.2rem);line-height:.85;background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px #000a)}
-.main{grid-area:main;display:flex;flex-direction:column;min-width:0;overflow:hidden}
-.ct{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 30px 0}
-.card-logo{height:clamp(74px,11vh,112px);width:auto;display:block;border-radius:12px;border:2px solid var(--gold);box-shadow:0 6px 16px #04160e88}
-.body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:14px 30px 22px}
-.name{font-size:clamp(2.2rem,4.6vw,4.3rem);line-height:.95;letter-spacing:.02em;text-transform:uppercase;overflow-wrap:anywhere}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.tags span{font-weight:700;font-size:clamp(.82rem,1.25vw,1.08rem);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-hi);border:1.5px solid #d9b45b88;background:#d9b45b1a;padding:5px 16px;border-radius:99px}
-.facts{margin-top:18px;display:flex;gap:24px;padding-top:12px;border-top:1px solid #d9b45b44}
-.facts div{display:flex;align-items:baseline;gap:10px}
-.facts dt{font-size:.9rem;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
-.facts dd{font-size:2.2rem;line-height:1}
-.jn{grid-area:jn;min-width:0;text-align:center;padding:11px 16px 10px;font-size:1.65rem;letter-spacing:.28em;text-transform:uppercase;color:#1e1503;background:linear-gradient(90deg,#b8923f,var(--gold-hi) 50%,#b8923f);overflow-wrap:anywhere}
-
-/* SOLD / UNSOLD Stamp Overlay on Card */
-.stamp-layer{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;pointer-events:none;background:#04160e66;backdrop-filter:blur(2px);border-radius:22px}
-.stamp{transform:rotate(-8deg);padding:14px 36px;border-radius:14px;text-align:center;border:6px solid var(--gold-hi);box-shadow:0 16px 46px #000c;animation:stampSlam .38s cubic-bezier(.16,1.3,.32,1)}
-.stamp.sold{background:linear-gradient(135deg,#0f4a33ee,#06241aee);border-color:var(--gold-hi);color:var(--gold-hi)}
+/* Stamps & Toast */
+.stamp-layer{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:#04160e6e;backdrop-filter:blur(2px);border-radius:19px;pointer-events:none}
+.stamp{transform:rotate(-7deg);padding:12px 32px;border-radius:12px;border:5px solid;text-align:center;box-shadow:0 14px 40px #000c;animation:slam .34s cubic-bezier(.16,1.3,.32,1)}
+.stamp.sold{background:#093424ee;border-color:var(--gold-hi);color:var(--gold-hi)}
 .stamp.unsold{background:#520f0cee;border-color:#ff7b73;color:#ffe5e3}
-.stamp-main{font-size:clamp(3.2rem,7vw,5.4rem);line-height:.9;letter-spacing:.12em;text-transform:uppercase}
-.stamp-sub{font:700 clamp(1.1rem,2.4vw,1.8rem)/1.2 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;margin-top:4px}
-@keyframes stampSlam{0%{opacity:0;transform:scale(2.4) rotate(-18deg)}70%{opacity:1;transform:scale(.94) rotate(-6deg)}100%{transform:scale(1) rotate(-8deg)}}
+.stamp-main{font-size:clamp(2.8rem,5.5vw,4.6rem);line-height:.9;letter-spacing:.1em}
+.stamp-sub{font:700 1.35rem 'Barlow Condensed',sans-serif;color:#fff;margin-top:2px;letter-spacing:.06em;text-transform:uppercase}
+@keyframes slam{0%{opacity:0;transform:scale(2.1) rotate(-15deg)}75%{opacity:1;transform:scale(.95) rotate(-5deg)}100%{transform:scale(1) rotate(-7deg)}}
+.toast{
+  position:absolute;top:12px;right:12px;z-index:12;background:var(--lead-color,var(--ball));color:#fff;
+  border:1.5px solid #fffc;padding:5px 14px;border-radius:99px;pointer-events:none;
+  font:700 1.1rem 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  animation:toastUp 1.3s ease forwards;
+}
+@keyframes toastUp{0%{opacity:0;transform:translateY(10px) scale(.9)}20%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
 
-/* Floating Bid Toast Animation */
-.bid-toast{position:absolute;top:14px;right:14px;z-index:14;background:var(--lead-color,#b3261e);color:#fff;border:2px solid #fffc;padding:6px 16px;border-radius:99px;font:700 1.25rem 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 10px 26px #000a;pointer-events:none;animation:toastIn 1.45s ease forwards}
-@keyframes toastIn{0%{opacity:0;transform:translateY(14px) scale(.85)}18%{opacity:1;transform:translateY(0) scale(1.06)}30%{transform:scale(1)}78%{opacity:1;transform:translateY(-4px)}100%{opacity:0;transform:translateY(-22px)}}
+/* Bid Strip */
+.bid-strip{
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:8px 14px;border-radius:12px;background:#052017f0;border:1.5px solid var(--lead-color,var(--line));
+}
+.bid-main{display:flex;align-items:center;gap:12px;min-width:0}
+.bid-lbl{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi);opacity:.85}
+.bid-amt{font-size:2.1rem;line-height:.95;color:#fff}
+.bid-amt.pop{animation:numPop .26s ease}
+@keyframes numPop{0%{transform:scale(1)}45%{transform:scale(1.18);color:var(--gold-hi)}100%{transform:scale(1)}}
+.lead-chips{display:flex;flex-wrap:wrap;gap:5px}
+.lchip{padding:3px 10px;border-radius:99px;font:700 .95rem 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--tc);border:1px solid #fff8}
+.lchip.idle{background:#0a2e20;color:var(--gold-hi);border-color:var(--line)}
+.bid-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.exact-in{width:84px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:#04160e;color:#fff;font-weight:600}
 
-/* Live Bid Ticker Bar below Player Card */
-.bid-arena{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 20px;border-radius:16px;background:radial-gradient(120% 100% at 0% 0%,#0f3f2d,#06241a);border:2px solid #d9b45b88;box-shadow:0 12px 28px #04160eaa;flex-wrap:wrap;transition:border-color .25s ease,box-shadow .25s ease}
-.bid-arena.active-bid{border-color:var(--lead-color,var(--gold-hi));box-shadow:0 0 24px color-mix(in srgb,var(--lead-color,#d9b45b) 45%,transparent)}
-.bid-left{display:flex;align-items:center;gap:14px;min-width:0}
-.bid-lbl{font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-hi);opacity:.85}
-.bid-amt{font-size:clamp(2.2rem,4vw,3.1rem);line-height:1;color:#fff;transition:transform .2s ease}
-.bid-amt.pop{animation:numPop .32s ease}
-@keyframes numPop{0%{transform:scale(1)}45%{transform:scale(1.22);color:var(--gold-hi)}100%{transform:scale(1)}}
-.bid-team-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:99px;font:700 1.25rem 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--lead-color,#1f5e45);border:1.5px solid #fff8;box-shadow:0 6px 16px #0006;white-space:nowrap}
-.bid-team-chip.idle{background:#0a2e20;color:var(--gold-hi);border-color:#d9b45b55;font-size:1.05rem}
-.bid-trail{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;font-size:.78rem;font-weight:600;color:var(--white);opacity:.9}
-.bid-trail span{background:#0a2e20;border:1px solid #d9b45b44;padding:3px 9px;border-radius:99px;white-space:nowrap}
+/* Team Bidding Grid */
+.team-bid-grid{
+  flex:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;
+}
+.tb{
+  border:2px solid #ffffff33;background:var(--tc);color:#fff;border-radius:11px;
+  padding:8px 10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;
+  transition:transform .1s,filter .12s,box-shadow .15s;
+}
+.tb:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.09)}
+.tb:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.4)}
+.tb.active{border-color:var(--gold-hi);box-shadow:0 0 0 2px var(--gold-hi)}
+.tb-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tb-name{font:700 1.18rem/1 'Barlow Condensed',sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-act{font-size:.66rem;font-weight:700;background:#0007;padding:2px 6px;border-radius:5px;white-space:nowrap;letter-spacing:.04em}
+.tb-meta{font-size:.73rem;opacity:.92;font-weight:600}
 
-/* Compact Team Strip visible when Wheel occupies the right panel */
-.mini-teams-strip{width:100%;max-width:960px;display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
-.mt-chip{flex:1 0 118px;background:#06241ad9;border:1.5px solid #d9b45b44;border-left:5px solid var(--tc,#d9b45b);border-radius:10px;padding:6px 9px;display:flex;flex-direction:column;gap:2px}
-.mt-chip.lead{border-color:var(--tc);background:#0f4a33;box-shadow:0 0 14px color-mix(in srgb,var(--tc) 55%,transparent)}
-.mt-chip .mt-n{font:700 .95rem 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mt-chip .mt-m{font-size:.74rem;color:var(--gold-hi);font-weight:600;white-space:nowrap}
+/* Right Sidebar: Teams List / Spinner */
+.side{
+  min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  background:#062118f0;border:1.5px solid var(--line);border-radius:16px;
+}
+.side-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px;background:#04160e;border-bottom:1px solid var(--line)}
+.side-tabs button{
+  border:0;border-radius:8px;padding:6px 8px;background:none;color:var(--white);
+  font-weight:700;font-size:.82rem;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;
+}
+.side-tabs button.on{background:var(--gold-hi);color:var(--ink)}
+.side-tabs button.alert{background:var(--ball);color:#fff}
 
-/* Right Side Panel: Team Formations */
-.side-panel{min-height:0;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,#124933,#062118);border:1.5px solid #d9b45b77;border-radius:20px;overflow:hidden;box-shadow:0 16px 38px #04160ecc}
-.sp-head{padding:12px 14px;background:#051d14;border-bottom:1px solid #d9b45b44;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
-.sp-head h2{font-size:1.3rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-hi)}
-.sp-head small{font-size:.75rem;opacity:.75;font-weight:600}
-.formations-list{flex:1;min-height:0;overflow-y:auto;padding:10px;display:grid;gap:9px;align-content:start}
-.tf-card{background:#0a2e20cc;border:1.5px solid #d9b45b33;border-left:6px solid var(--tc,#d9b45b);border-radius:12px;padding:9px 11px;display:grid;gap:5px;transition:transform .2s,border-color .2s,box-shadow .2s}
-.tf-card.lead{background:linear-gradient(135deg,#124f37,#0b3626);border-color:var(--tc);box-shadow:0 0 18px color-mix(in srgb,var(--tc) 50%,transparent);transform:translateX(-2px)}
-.tf-card.full{opacity:.72}
-.tf-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.tf-name{font:700 1.2rem/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tf-badge{font:700 .7rem Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:var(--tc);color:#fff;white-space:nowrap}
-.tf-stats{display:flex;justify-content:space-between;align-items:baseline;font-size:.82rem}
-.tf-purse{font:700 1.2rem 'Barlow Condensed',sans-serif;color:var(--gold-hi)}
-.tf-bar{height:6px;border-radius:99px;background:#04160e;overflow:hidden}
-.tf-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--tc),var(--gold-hi));border-radius:99px;transition:width .35s ease}
-.tf-meta{display:flex;justify-content:space-between;align-items:center;font-size:.73rem;opacity:.88;gap:6px;flex-wrap:wrap}
-.role-pills{display:flex;gap:4px;flex-wrap:wrap}
-.role-pills b{font-weight:700;font-size:.66rem;background:#06241a;border:1px solid #d9b45b33;padding:1px 6px;border-radius:6px;color:var(--gold-hi)}
+.side-teams{flex:1;min-height:0;overflow-y:auto;padding:8px;display:grid;gap:8px;align-content:start}
+.st-card{background:#0a2e20cc;border:1px solid #d9b45b30;border-left:5px solid var(--tc);border-radius:10px;padding:8px 10px}
+.st-card.active{border-color:var(--tc);background:#104632}
+.st-hd{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.st-name{font:700 1.15rem/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.st-purse{font:700 1.15rem 'Barlow Condensed',sans-serif;color:var(--gold-hi)}
+.st-bar{height:4px;border-radius:99px;background:#04160e;margin:5px 0;overflow:hidden}
+.st-bar i{display:block;height:100%;background:var(--tc)}
+.st-sub{display:flex;justify-content:space-between;font-size:.72rem;opacity:.85;margin-bottom:4px}
+.st-players{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.st-p{font-size:.72rem;background:#04160e;border:1px solid #d9b45b33;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.st-p b{color:var(--gold-hi)}
+.st-empty{font-size:.72rem;opacity:.55}
 
-/* Wheel Panel */
-.wheel-panel{min-height:0;background:radial-gradient(120% 90% at 50% 0%,#16523a 0%,#092b1e 65%,#051b13 100%);border:2px solid var(--gold);border-radius:20px;padding:14px 16px 16px;box-shadow:0 22px 54px #04160ee6;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;overflow:auto}
-.wheel-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.wheel-title{font:700 1.25rem 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-hi)}
-.w-actions{display:flex;gap:6px;align-items:center}
-.w-pill{font:600 .78rem Barlow,sans-serif;background:#0a2e20;color:var(--gold-hi);border:1px solid #d9b45b88;padding:5px 11px;border-radius:99px;cursor:pointer}
-.w-pill:hover{background:#18704e;color:#fff}
-.w-close{width:28px;height:28px;padding:0;display:grid;place-items:center}
-.wheel-stage{position:relative;width:min(340px,42vh,76vw);height:min(340px,42vh,76vw);display:grid;place-items:center;margin:4px 0}
-.wheel-pointer{position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:5;width:32px;height:36px;filter:drop-shadow(0 5px 8px #000b);transition:transform .12s ease}
-.wheel-pointer.pop{transform:translateX(-50%) scale(1.18)}
-.wheel-rotor{width:100%;height:100%;border-radius:50%;will-change:transform;filter:drop-shadow(0 12px 26px #0009)}
+/* Spinner inside Right Sidebar */
+.side-wheel{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;overflow-y:auto}
+.wheel-wrap{position:relative;width:min(310px,38vh,74vw);height:min(310px,38vh,74vw);display:grid;place-items:center}
+.wheel-ptr{position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:5;width:30px;height:34px;filter:drop-shadow(0 4px 6px #000b);transition:transform .12s}
+.wheel-ptr.pop{transform:translateX(-50%) scale(1.2)}
+.wheel-rotor{width:100%;height:100%;border-radius:50%;filter:drop-shadow(0 10px 22px #0009)}
 .wheel-rotor canvas{width:100%;height:100%;display:block;border-radius:50%}
-.wheel-hub{position:absolute;z-index:4;width:72px;height:72px;border-radius:50%;border:3px solid var(--gold-hi);background:radial-gradient(circle at 35% 30%,#dc382f,#8a1812);color:#fff;font-size:1.2rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 22px #000b,inset 0 2px 6px #ffffff4d;transition:transform .15s}
+.wheel-hub{
+  position:absolute;z-index:4;width:66px;height:66px;border-radius:50%;
+  border:3px solid var(--gold-hi);background:radial-gradient(circle at 35% 30%,#dc382f,#8a1812);
+  color:#fff;font-size:1.1rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  box-shadow:0 6px 18px #000b;transition:transform .14s;
+}
 .wheel-hub:hover:not(:disabled){transform:scale(1.07)}
-.wheel-hub:disabled{opacity:.75;cursor:wait}
-.winner-banner{width:100%;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 12px;border-radius:12px;border:1px solid #d9b45b44;background:#06241acc;color:var(--gold-hi)}
-.winner-banner.won{background:linear-gradient(135deg,#b8923f,var(--gold-hi) 50%,#c49a40);color:#1d1403;border-color:#fff6;animation:winPop .35s ease}
-.win-label{font:600 .7rem Barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
-.win-team{font-size:1.7rem;line-height:1.05;text-transform:uppercase}
-@keyframes winPop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.wheel-hub:disabled{opacity:.65;cursor:wait}
+.wheel-status{
+  width:100%;text-align:center;padding:8px 12px;border-radius:10px;
+  border:1px solid var(--line);background:#04160e;color:var(--gold-hi);font-weight:600;font-size:.86rem;
+}
+.wheel-status.won{background:linear-gradient(135deg,#b8923f,var(--gold-hi));color:#1c1404;border-color:#fff6}
+.wheel-status .wname{display:block;font:700 1.65rem/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase}
 
-/* Team Multi-select Modal for Wheel */
-.tmodal{position:fixed;inset:0;z-index:260;background:#04160ed9;backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px}
-.tmodal-box{width:100%;max-width:440px;background:var(--white);color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 26px 64px #000c;border:2px solid var(--gold)}
-.tmodal-head{padding:14px 18px;background:#0a2e20;color:var(--gold-hi);display:flex;justify-content:space-between;align-items:center}
-.tmodal-head h3{font-size:1.4rem;text-transform:uppercase;letter-spacing:.06em}
-.team-list{padding:12px 18px;display:grid;gap:8px;max-height:58vh;overflow-y:auto}
-.team-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;border:2px solid #0e1f171c;background:#fff}
-.team-row.active{border-color:var(--pitch);background:#0f4a330c}
-.team-row input[type=checkbox]{width:19px;height:19px;accent-color:var(--pitch);cursor:pointer;flex:none}
-.team-dot{width:14px;height:14px;border-radius:50%;flex:none;border:1.5px solid #0003}
-.team-name-in{flex:1;min-width:0;font:600 .95rem Barlow,sans-serif;color:var(--ink);border:1px solid transparent;background:transparent;padding:4px 7px;border-radius:6px}
-.team-name-in:focus{outline:none;border-color:var(--pitch);background:#fff}
-.team-hint{padding:0 18px 8px;font-size:.8rem;font-weight:600;color:var(--pitch);min-height:1.3em}
-.team-hint.err{color:var(--ball)}
-.tmodal-foot{padding:10px 18px 14px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #0e1f1714;background:#f2f4ed}
-.tmodal-btn{font:600 .88rem Barlow,sans-serif;padding:7px 16px;border-radius:99px;border:1px solid #0e1f1728;background:#fff;color:var(--ink);cursor:pointer}
-.tmodal-btn.primary{background:var(--pitch);border-color:var(--pitch);color:#fff}
+/* TEAMS FULL TAB */
+.pane-hdr{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pane-hdr h2{font-size:1.5rem;text-transform:uppercase;color:var(--gold-hi);letter-spacing:.05em}
+.teams-full-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tf{background:var(--white);color:var(--ink);border-radius:14px;overflow:hidden;border-top:6px solid var(--tc);box-shadow:0 10px 26px #04160e66;display:flex;flex-direction:column}
+.tf-hd{padding:11px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #0e1f1714}
+.tf-hd h3{font-size:1.4rem;text-transform:uppercase}
+.tf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 14px;background:#f2f4ed}
+.stat-l{font-size:.66rem;font-weight:700;text-transform:uppercase;opacity:.68}
+.stat-v{font-size:1.3rem;line-height:1.1;color:var(--pitch)}
+.tf-roles{padding:8px 14px;display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid #0e1f1712}
+.rpill{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:6px;background:#0f4a3314;color:var(--pitch)}
+.rpill.warn{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
+.tf-list{padding:8px 14px 12px;flex:1}
+.tf-list table{width:100%;border-collapse:collapse;font-size:.82rem}
+.tf-list td{padding:5px 2px;border-bottom:1px solid #0e1f1712}
+.link-del{background:none;border:0;color:var(--ball);font-weight:700;cursor:pointer;font-size:.75rem}
 
-/* Random Draw Roulette Modal */
-.roulette-overlay{position:fixed;inset:0;z-index:250;background:#04160ee0;backdrop-filter:blur(5px);display:grid;place-items:center;padding:20px}
-.roulette-box{background:radial-gradient(120% 90% at 50% 0%,#17593f,#072318);border:3px solid var(--gold-hi);border-radius:26px;padding:30px 44px;text-align:center;box-shadow:0 26px 70px #000c;display:grid;gap:8px;min-width:260px}
-.roulette-lbl{font:700 1.05rem 'Barlow Condensed',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-hi)}
-.roulette-num{font-size:clamp(5rem,14vw,8.5rem);line-height:.9;color:#fff;text-shadow:0 0 28px #d9b45b88}
-.roulette-sub{font-size:.9rem;color:var(--gold-hi);opacity:.85;font-weight:600}
+/* PLAYERS & SETUP LIGHT PANELS */
+.box{background:var(--white);color:var(--ink);border-radius:14px;padding:16px;box-shadow:0 10px 26px #04160e66}
+.box h3{font-size:1.3rem;text-transform:uppercase;color:var(--pitch);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.setup-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+.te-list{display:grid;gap:8px;margin-bottom:12px}
+.te-row{display:grid;grid-template-columns:30px minmax(0,1fr) 110px auto;gap:8px;align-items:center}
+.te-row input[type=color]{width:30px;height:30px;border:0;padding:0;background:none;cursor:pointer}
+.te-row input[type=text],.te-row input[type=number],.fld input,.toolbar input,.toolbar select{
+  padding:7px 9px;border:1.5px solid #0e1f1728;border-radius:8px;background:#fff;color:var(--ink);width:100%;
+}
+.form-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld{display:grid;gap:3px;font-size:.8rem;font-weight:600}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.toolbar input{flex:1;min-width:180px}
+.toolbar select{width:auto}
+.tbl-wrap{overflow:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:.86rem;min-width:660px}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid #0e1f1714;text-align:left;vertical-align:middle}
+.tbl th{background:#0a2e20;color:var(--gold-hi);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
+.thumb{width:36px;height:36px;border-radius:6px;object-fit:cover;background:#0e1f1714;display:block}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.72rem;font-weight:700;text-transform:uppercase}
+.tag.sold{background:#dcfce7;color:#166534}
+.tag.unsold{background:#fee2e2;color:#991b1b}
+.tag.avail{background:#e5e7eb;color:#374151}
 
-/* Bottom Controls Bar */
-.bottom-bar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;background:#06241af0;border:1.5px solid #d9b45b88;padding:7px 13px;border-radius:99px;box-shadow:0 12px 32px #000b;max-width:97vw;flex-wrap:wrap;justify-content:center}
-.step-btn{width:36px;height:36px;border-radius:50%;border:1px solid #d9b45b66;background:#0f4a33;color:var(--gold-hi);font-size:1rem;font-weight:700;cursor:pointer;display:grid;place-items:center;flex:none}
-.step-btn:hover:not(:disabled){background:#18704e}
-.step-btn:disabled{opacity:.35;cursor:not-allowed}
-.seq-wrap{display:flex;align-items:center;gap:5px;color:var(--gold-hi);font-weight:600;font-size:.9rem}
-.seq-input{width:62px;text-align:center;font:700 1.2rem 'Barlow Condensed',sans-serif;padding:4px 6px;border:2px solid var(--gold);border-radius:8px;background:#0a2e20;color:#fff;-moz-appearance:textfield;appearance:textfield}
-.seq-input::-webkit-outer-spin-button,.seq-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.seq-total{opacity:.78;font-size:.86rem;white-space:nowrap}
-.ctrl-sep{width:1px;height:22px;background:#d9b45b44}
-.rand-btn{font:700 1.05rem 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(135deg,#c92c23,#941b15);color:#fff;border:1.5px solid var(--gold-hi);padding:7px 16px;border-radius:99px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,filter .15s}
-.rand-btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.1)}
-.rand-btn:disabled{opacity:.45;cursor:not-allowed}
-.rand-left{font:600 .76rem Barlow,sans-serif;background:#0004;padding:1px 7px;border-radius:99px}
-.wheel-btn{font:600 .86rem Barlow,sans-serif;background:linear-gradient(135deg,#b8923f,var(--gold-hi));color:#1e1503;border:0;padding:7px 15px;border-radius:99px;cursor:pointer;white-space:nowrap}
-.wheel-btn.active{background:var(--ball);color:#fff}
+/* Roulette Overlay */
+.roulette{position:fixed;inset:0;z-index:100;background:#04160ee0;backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
+.rbox{background:radial-gradient(120% 90% at 50% 0%,#17593f,#072318);border:3px solid var(--gold-hi);border-radius:22px;padding:26px 40px;text-align:center;min-width:240px}
+.rbox span{font:700 .95rem 'Barlow Condensed',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-hi)}
+.roulette-num{font-size:clamp(4.5rem,12vw,7.5rem);line-height:.95;color:#fff}
 
-/* Confetti Canvas */
-#confettiCanvas{position:fixed;inset:0;z-index:240;pointer-events:none}
+#confetti{position:fixed;inset:0;z-index:90;pointer-events:none}
 
-/* Tablet & Phones */
+/* Responsive (Tablet / Phone) */
 @media(max-width:960px){
-  .workspace,.workspace.wheel-mode{grid-template-columns:1fr;overflow-y:auto;padding-bottom:92px}
-  .side-panel{max-height:360px}
-  .ph{min-height:240px}
+  .shell{position:relative;min-height:100vh;overflow:visible}
+  .topbar{position:sticky;top:0;height:auto;flex-wrap:wrap;padding:8px 10px;gap:8px}
+  .action-bar{position:sticky;top:52px;padding:8px 10px}
+  .view-pane{overflow:visible}
+  .live-layout{grid-template-columns:1fr;overflow:visible;padding:10px}
+  .card{height:auto;min-height:220px;max-height:none}
+  .ph{min-height:210px}
+  .side{max-height:none}
+  .setup-grid{grid-template-columns:1fr}
 }
 @media(max-width:560px){
-  .card{padding:2px;border-radius:18px}
-  .face{border-radius:16px;grid-template-columns:42% 58%}
-  .ph{min-height:190px}
-  .num{font-size:2.9rem;right:8px;bottom:6px}
+  .brand span{display:none}
+  .nav-tabs button{padding:5px 10px;font-size:.8rem}
+  .action-bar{top:48px}
+  .sold-cta{min-width:128px;font-size:.95rem;padding:7px 12px}
+  .face{grid-template-columns:40% 60%}
+  .ph{min-height:175px}
+  .num{font-size:2.6rem;right:8px;bottom:6px}
   .ct{padding:10px 12px 0}
-  .card-logo{height:34px;border-radius:6px;border-width:1px}
-  .body{padding:8px 12px 10px}
+  .card-logo{height:34px;border-radius:6px}
+  .body{padding:6px 12px 8px}
   .name{font-size:1.5rem}
-  .tags{gap:4px;margin-top:6px}
-  .tags span{font-size:.58rem;padding:2px 7px;border-width:1px}
-  .facts{margin-top:8px;padding-top:6px}
-  .facts dt{font-size:.64rem}
+  .tags span{font-size:.62rem;padding:2px 7px}
+  .facts{margin-top:8px;padding-top:6px;gap:14px}
   .facts dd{font-size:1.25rem}
-  .jn{font-size:.95rem;letter-spacing:.14em;padding:6px 8px}
-  .bid-arena{padding:10px 12px;gap:8px}
-  .bid-amt{font-size:1.9rem}
-  .bid-team-chip{font-size:1rem;padding:4px 12px}
-  .wheel-stage{width:min(68vw,34vh,250px);height:min(68vw,34vh,250px)}
-  .wheel-hub{width:54px;height:54px;font-size:.95rem}
-  .bottom-bar{bottom:8px;padding:5px 10px;gap:6px;border-radius:20px}
-  .step-btn{width:32px;height:32px}
-  .seq-input{width:48px;font-size:1rem}
-  .rand-btn{font-size:.92rem;padding:6px 11px}
-  .wheel-btn{font-size:.78rem;padding:6px 10px}
-  .ctrl-sep{display:none}
+  .jn{font-size:.92rem;letter-spacing:.14em;padding:5px 8px}
+  .team-bid-grid{grid-template-columns:1fr 1fr}
+  .form-2{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 
-<canvas id="confettiCanvas"></canvas>
+<canvas id="confetti"></canvas>
 
-<!-- Landing Screen -->
+<!-- Start Screen -->
 <section class="landing" id="landing">
   <img class="landing-logo" src="logo.jpg" alt="Mali Premium League Season 2 Delhi">
-  <p class="landing-sub">Live Player Auction</p>
-  <button class="start-btn" id="startAuctionBtn" type="button">Start Auction</button>
-  <p class="status-chip" id="landingStatus"><span class="dot-live wait"></span> Loading players…</p>
-  <button class="retry-btn" id="retryLoadBtn" type="button" hidden>↻ Retry Loading Players</button>
+  <button class="start-btn" id="startBtn" type="button">Start Auction</button>
+  <p class="status-pill" id="loadChip"><span class="dot wait"></span> Loading players…</p>
+  <button class="btn ghost" id="landingRetryBtn" type="button" hidden>↻ Retry Load</button>
 </section>
 
-<!-- Fullscreen Auction Stage -->
-<div class="auction-shell" id="auctionShell" hidden>
-  <header class="top-strip">
-    <div class="brand-mini">
+<!-- Single Unified Auction App -->
+<div class="shell" id="shell" hidden>
+  <header class="topbar">
+    <div class="brand">
       <img src="logo.jpg" alt="MPL">
-      <span class="btxt">Mali Premium League — Live Auction</span>
-      <span class="round-badge" id="roundBadge">Round 1</span>
+      <span>MPL Live Auction</span>
     </div>
-    <div class="top-actions">
-      <button class="pill-btn" id="reloadPlayersBtn" type="button" title="Reload players from sheet">↻ Players</button>
-      <button class="pill-btn" id="soundBtn" type="button" title="Toggle Sound">🔇 Sound Off</button>
-      <button class="pill-btn" id="exitAuctionBtn" type="button">✕ Exit</button>
+    <nav class="nav-tabs" id="navTabs">
+      <button class="on" data-tab="live" type="button">Auction</button>
+      <button data-tab="teams" type="button">Teams</button>
+      <button data-tab="players" type="button">Players</button>
+      <button data-tab="setup" type="button">Setup</button>
+    </nav>
+    <div class="top-right">
+      <button class="icon-btn" id="soundBtn" type="button" title="Sound">🔇 Off</button>
+      <button class="icon-btn" id="fsBtn" type="button" title="Fullscreen">⛶</button>
     </div>
   </header>
 
-  <main class="workspace" id="workspace">
-    <!-- Left/Center: Player Card + Bid Animation -->
-    <section class="stage-col">
-      <div id="mainStage" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px"></div>
-      <div class="mini-teams-strip" id="miniTeamsStrip" hidden></div>
-    </section>
-
-    <!-- Right Panel: Team Formations (default) -->
-    <aside class="side-panel" id="formationsPanel">
-      <div class="sp-head">
-        <h2>Team Formations</h2>
-        <small id="soldProgress">0 Sold</small>
+  <!-- TAB 1: LIVE AUCTION -->
+  <section class="view-pane" id="tab-live">
+    <!-- Sticky Top Controls: MARK SOLD always accessible -->
+    <div class="action-bar">
+      <div class="ab-group">
+        <button class="step-btn" id="prevBtn" type="button" title="Previous (←)">◀</button>
+        <div class="seq-box">
+          <input class="seq-in" id="seqIn" type="number" min="0" value="0" inputmode="numeric">
+          <span class="seq-tot" id="seqTot">/ 0</span>
+        </div>
+        <button class="step-btn" id="nextBtn" type="button" title="Next (→)">▶</button>
+        <button class="btn gold" id="randBtn" type="button">🎲 Random <span class="rand-cnt" id="randCnt">0</span></button>
+        <button class="btn ghost" id="slide0Btn" type="button">Slide 0</button>
       </div>
-      <div class="formations-list" id="formationsList"></div>
-    </aside>
+      <div class="ab-group">
+        <button class="btn ghost" id="undoBidBtn" type="button" hidden>↩ Undo Bid</button>
+        <button class="btn red" id="unsoldBtn" type="button" disabled>Unsold</button>
+        <button class="btn green sold-cta" id="primaryCta" type="button" disabled>Mark Sold</button>
+      </div>
+    </div>
 
-    <!-- Right Panel: Tie-Breaker Wheel -->
-    <aside class="wheel-panel" id="wheelPanel" hidden>
-      <div class="wheel-head">
-        <span class="wheel-title">Tie-Breaker Wheel</span>
-        <div class="w-actions">
-          <button class="w-pill" id="editWheelBtn" type="button">✎ Teams</button>
-          <button class="w-pill w-close" id="closeWheelBtn" type="button" aria-label="Close wheel">✕</button>
+    <div class="live-layout">
+      <!-- Left: Card + Bid Strip + Team Buttons -->
+      <div class="stage-col">
+        <div class="card-slot" id="cardSlot"></div>
+
+        <div class="bid-strip" id="bidStrip">
+          <div class="bid-main">
+            <div>
+              <div class="bid-lbl" id="bidLbl">Base Price</div>
+              <div class="bid-amt" id="bidAmt">0</div>
+            </div>
+            <div class="lead-chips" id="leadChips"></div>
+          </div>
+          <div class="bid-tools">
+            <input class="exact-in" id="exactBidIn" type="number" min="1" placeholder="Exact">
+            <button class="btn ghost" id="exactBidBtn" type="button" disabled>Set</button>
+            <button class="btn ghost" id="resetBidBtn" type="button" disabled>Reset</button>
+          </div>
+        </div>
+
+        <div class="team-bid-grid" id="teamBidGrid"></div>
+      </div>
+
+      <!-- Right: Live Team-Wise List & Tie-Breaker Spinner -->
+      <aside class="side">
+        <div class="side-tabs">
+          <button class="on" id="sideTeamsBtn" type="button">Teams</button>
+          <button id="sideWheelBtn" type="button">Spinner</button>
+        </div>
+
+        <div class="side-teams" id="sideTeams"></div>
+
+        <div class="side-wheel" id="sideWheel" hidden>
+          <div class="wheel-wrap">
+            <svg class="wheel-ptr" id="wheelPtr" viewBox="0 0 36 40" aria-hidden="true">
+              <defs>
+                <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fff4c8"/>
+                  <stop offset="55%" stop-color="#d9b45b"/>
+                  <stop offset="100%" stop-color="#8d6a26"/>
+                </linearGradient>
+              </defs>
+              <path d="M18 38 L3 7 Q18 0 33 7 Z" fill="url(#pg)" stroke="#1a1204" stroke-width="2.2" stroke-linejoin="round"/>
+              <circle cx="18" cy="11" r="3.5" fill="#1a1204"/>
+            </svg>
+            <div class="wheel-rotor" id="wheelRotor">
+              <canvas id="wheelCanvas" width="760" height="760"></canvas>
+            </div>
+            <button class="wheel-hub" id="wheelHub" type="button">Spin</button>
+          </div>
+          <div class="wheel-status" id="wheelStatus">Match 2+ teams at the same bid to spin.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: TEAM-WISE FULL ROSTERS -->
+  <section class="view-pane" id="tab-teams" hidden>
+    <div class="scroll-pane">
+      <div class="pane-hdr">
+        <h2 id="teamsHdr">Teams</h2>
+        <button class="btn gold" id="csvBtn" type="button">Download CSV</button>
+      </div>
+      <div class="teams-full-grid" id="teamsFullGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PLAYERS LIST / QUEUE -->
+  <section class="view-pane" id="tab-players" hidden>
+    <div class="scroll-pane">
+      <div class="box">
+        <h3>
+          <span>Players</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn light" id="reloadBtn" type="button">↻ Refresh Sheet</button>
+            <button class="btn gold" id="repoolBtn" type="button">Re-Pool Unsold</button>
+          </div>
+        </h3>
+        <div class="toolbar">
+          <input type="search" id="pSearch" placeholder="Search name, jersey #, style…">
+          <select id="pFilter">
+            <option value="ALL">All</option>
+            <option value="REM">Undrawn</option>
+            <option value="SOLD">Sold</option>
+            <option value="UNSOLD">Unsold</option>
+          </select>
+        </div>
+        <div class="tbl-wrap" id="playersTblWrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SETUP -->
+  <section class="view-pane" id="tab-setup" hidden>
+    <div class="scroll-pane">
+      <div class="setup-grid">
+        <div class="box">
+          <h3>
+            <span>Teams (2–12)</span>
+            <button class="btn dark" id="addTeamBtn" type="button">+ Add Team</button>
+          </h3>
+          <div class="te-list" id="teList"></div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <button class="btn gold" id="saveTeamsBtn" type="button">Save & Sync Teams</button>
+            <span id="saveTeamsMsg" style="font-size:.82rem;font-weight:600;color:var(--pitch)"></span>
+          </div>
+        </div>
+
+        <div style="display:grid;gap:14px">
+          <div class="box">
+            <h3><span>Auction Rules</span></h3>
+            <div class="form-2">
+              <label class="fld">Currency<input type="text" id="inCur" maxlength="6" placeholder="Pts or ₹"></label>
+              <label class="fld">Team Budget<input type="number" id="inBudget" min="100" step="100"></label>
+              <label class="fld">Base Price<input type="number" id="inBase" min="0" step="50"></label>
+              <label class="fld">Bid Step (+)<input type="number" id="inStep" min="10" step="10"></label>
+              <label class="fld">Max Squad / Team<input type="number" id="inMaxSquad" min="1" max="30"></label>
+              <label class="fld">Reserve / Empty Slot<input type="number" id="inReserve" min="0" step="50"></label>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;margin:10px 0;font-size:.82rem;font-weight:600;cursor:pointer">
+              <input type="checkbox" id="inEnforce" style="width:16px;height:16px;accent-color:var(--pitch)"> Enforce max bid reserve protection
+            </label>
+            <div class="form-2" style="margin-bottom:12px">
+              <label class="fld">Min BAT (0=off)<input type="number" id="minBat" min="0" max="15"></label>
+              <label class="fld">Min BOWL (0=off)<input type="number" id="minBowl" min="0" max="15"></label>
+              <label class="fld">Min AR (0=off)<input type="number" id="minAR" min="0" max="15"></label>
+              <label class="fld">Min WK (0=off)<input type="number" id="minWK" min="0" max="15"></label>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button class="btn dark" id="saveRulesBtn" type="button">Save Rules</button>
+              <button class="btn light" id="autoSquadBtn" type="button">Auto Squad Size</button>
+              <span id="saveRulesMsg" style="font-size:.82rem;font-weight:600;color:var(--pitch)"></span>
+            </div>
+          </div>
+
+          <div class="box">
+            <h3><span>Trial & Reset</span></h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn gold" id="demoBtn" type="button">Try 12 Demo Players</button>
+              <button class="btn red" id="resetBtn" type="button">Reset All Bids & Sales</button>
+            </div>
+            <p id="cloudNote" style="margin-top:8px;font-size:.78rem;opacity:.75"></p>
+          </div>
         </div>
       </div>
-
-      <div class="wheel-stage">
-        <svg class="wheel-pointer" id="wheelPointer" viewBox="0 0 36 40" aria-hidden="true">
-          <defs>
-            <linearGradient id="ptrGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fff4c8"/>
-              <stop offset="55%" stop-color="#d9b45b"/>
-              <stop offset="100%" stop-color="#8d6a26"/>
-            </linearGradient>
-          </defs>
-          <path d="M18 38 L3 7 Q18 0 33 7 Z" fill="url(#ptrGrad)" stroke="#1a1204" stroke-width="2.2" stroke-linejoin="round"/>
-          <circle cx="18" cy="11" r="3.5" fill="#1a1204"/>
-        </svg>
-        <div class="wheel-rotor" id="wheelRotor">
-          <canvas id="wheelCanvas" width="800" height="800"></canvas>
-        </div>
-        <button class="wheel-hub" id="wheelHub" type="button">Spin</button>
-      </div>
-
-      <div class="winner-banner" id="winnerBanner" aria-live="polite">
-        <span class="win-label">Tap SPIN for Tie-Breaker</span>
-      </div>
-    </aside>
-  </main>
-
-  <nav class="bottom-bar" aria-label="Auction Controls">
-    <button class="step-btn" id="prevSeq" type="button" aria-label="Previous player">◀</button>
-    <label class="seq-wrap">
-      <span>No.</span>
-      <input class="seq-input" id="seqInput" type="number" min="0" value="0" inputmode="numeric">
-      <span class="seq-total" id="seqTotal">/ 0</span>
-    </label>
-    <button class="step-btn" id="nextSeq" type="button" aria-label="Next player">▶</button>
-    <span class="ctrl-sep"></span>
-    <button class="rand-btn" id="randBtn" type="button">🎲 Pick Random <span class="rand-left" id="randLeft">0</span></button>
-    <span class="ctrl-sep"></span>
-    <button class="wheel-btn" id="wheelToggleBtn" type="button">Spin Wheel</button>
-  </nav>
+    </div>
+  </section>
 </div>
 
-<!-- Random Serial Draw Roulette -->
-<div class="roulette-overlay" id="rouletteOverlay" hidden>
-  <div class="roulette-box">
-    <span class="roulette-lbl">Drawing Player Serial No.</span>
-    <span class="roulette-num" id="rouletteNum">#0</span>
-    <span class="roulette-sub" id="rouletteSub">Selecting randomly…</span>
-  </div>
-</div>
-
-<!-- Wheel Team Multi-Select Modal -->
-<div class="tmodal" id="teamModal" hidden role="dialog" aria-modal="true" aria-label="Select wheel teams">
-  <div class="tmodal-box">
-    <div class="tmodal-head">
-      <h3>Wheel Teams</h3>
-      <button class="w-pill w-close" id="teamModalClose" type="button">✕</button>
-    </div>
-    <div class="team-list" id="teamList"></div>
-    <p class="team-hint" id="teamHint"></p>
-    <div class="tmodal-foot">
-      <button class="tmodal-btn primary" id="teamModalDone" type="button">Done</button>
-    </div>
+<!-- Random Serial Draw Overlay -->
+<div class="roulette" id="roulette" hidden>
+  <div class="rbox">
+    <span>Drawing Serial No.</span>
+    <div class="roulette-num" id="rouletteNum">#0</div>
   </div>
 </div>
 
@@ -360,45 +576,9 @@ const CONFIG={
   API:"https://script.google.com/macros/s/AKfycbxHI2Jeb-W7uzFPm2T0pLA2JgE-_H41qRZtiW8DU4FzLe2qi-RC8FV--Eekx6JYgInX/exec"
 };
 
-const STATE_KEY="mpl_auction_state_v1";
-const TEAMS_KEY="mpl_auction_teams_v1";
+const STATE_KEY="mpl_single_auction_v2";
 const PLAYERS_CACHE_KEY="mpl_auction_players_cache_v1";
-const CHANNEL_NAME="mpl_auction_bus_v1";
-
-const SLICE_COLORS=["#a82024","#16426e","#146644","#b36a14","#5e2761","#165f6e","#7d2b46","#3d6b24","#473c8b","#994c19","#1c5e54","#6e491f"];
-
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-
-const defaultState=()=>({
-  version:1,
-  updatedAt:0,
-  started:false,
-  useDemo:false,
-  currency:"Pts",
-  globalBudget:10000,
-  maxSquad:11,
-  reservePrice:500,
-  enforceReserve:true,
-  activeRoundIdx:0,
-  rounds:[
-    {name:"Round 1",base:500,step:100},
-    {name:"Round 2",base:300,step:200},
-    {name:"Round 3",base:200,step:500}
-  ],
-  teams:[1,2,3,4].map((n,i)=>({id:n,name:`Team ${n}`,active:true,color:SLICE_COLORS[i],budget:null})),
-  currentSeq:0,
-  currentBid:0,
-  leadingTeamId:null,
-  bidHistory:[],
-  sold:{},
-  unsold:{},
-  remainingPool:[],
-  drawn:[],
-  wheel:{open:false,spinId:0,winIdx:0,frac:0.5,extraSpins:7,teamIds:[],winnerTeamId:null,winnerPlayerSeq:0},
-  randomRoll:null,
-  lastAction:null
-});
+const COLORS=["#a82024","#16426e","#146644","#b36a14","#5e2761","#165f6e","#7d2b46","#3d6b24","#473c8b","#994c19","#1c5e54","#6e491f"];
 
 const DEMO_PLAYERS=[
   {name:"Arjun Mali",mobile:"9000000001",age:24,style:"Batting",jerseyName:"ARJUN",jerseyNum:"07",size:"L",photo:""},
@@ -415,884 +595,1085 @@ const DEMO_PLAYERS=[
   {name:"Sumit Sisodia",mobile:"9000000012",age:24,style:"All-Rounder",jerseyName:"SUMIT",jerseyNum:"19",size:"M",photo:""}
 ];
 
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+
+const defaultState=()=>({
+  updatedAt:0,
+  started:false,
+  useDemo:false,
+  currency:"Pts",
+  globalBudget:10000,
+  basePrice:500,
+  bidStep:100,
+  maxSquad:11,
+  reservePrice:500,
+  enforceReserve:true,
+  roleLimits:{Batting:0,Bowling:0,"All-Rounder":0,Wicketkeeper:0},
+  teams:[1,2,3,4].map((n,i)=>({id:n,name:`Team ${n}`,active:true,color:COLORS[i],budget:null})),
+  currentSeq:0,
+  currentBid:0,
+  tiedTeamIds:[],
+  bidHistory:[],
+  sold:{},
+  unsold:{},
+  remainingPool:[],
+  drawn:[],
+  lastSaleKey:null
+});
+
 let sheetPlayers=[];
-let state=loadLocalState();
-let wheelRotation=0;
+let state=loadLocal();
+let sideTab="teams"; // "teams" | "wheel"
 let isSpinning=false;
-let lastSpinId=state.wheel?.spinId||0;
-let lastRollId=state.randomRoll?.id||0;
-let lastActionTs=state.lastAction?.ts||0;
-let lastRenderedBidKey="";
+let isResolving=false;
+let rolling=false;
+let wheelRotation=0;
+let wheelWinner=null; // { teamId, playerSeq }
+let lastFlashKey="";
+let lastToast=null; // { text, color }
 let soundOn=false;
 let audioCtx=null;
-let rollingNow=false;
-let serverSupported=true;
-let isLoadingPlayers=false;
 let loadError="";
+let loadingPlayers=false;
+let pushTimer=null;
 
-const bus=("BroadcastChannel" in window)?new BroadcastChannel(CHANNEL_NAME):null;
+function activePlayers(){return state.useDemo?DEMO_PLAYERS:sheetPlayers}
+function pKey(p,seq){const m=String(p?.mobile||"").replace(/\D/g,"");return m||`seq_${seq}`}
+function fmt(n){
+  const v=Number(n)||0,c=String(state.currency||"").trim(),s=v.toLocaleString("en-IN");
+  return c==="₹"?`₹${s}`:c?`${s} ${c}`:s;
+}
+function thumb(url,w){const u=String(url||"");return u.includes("/upload/")?u.replace("/upload/",`/upload/c_limit,w_${w},f_auto,q_auto/`):u}
+function rand(){const a=new Uint32Array(1);if(window.crypto&&crypto.getRandomValues){crypto.getRandomValues(a);return a[0]/4294967296}return Math.random()}
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-function activePlayers(){
-  return state.useDemo?DEMO_PLAYERS:sheetPlayers;
-}
-function playerKey(p,seq){
-  const m=String(p?.mobile||"").replace(/\D/g,"");
-  return m||`seq_${seq}`;
-}
-function fmtMoney(n){
-  const num=Number(n)||0;
-  const c=String(state.currency||"Pts").trim();
-  const f=num.toLocaleString("en-IN");
-  return c==="₹"?`₹${f}`:c?`${f} ${c}`:f;
-}
-function thumbUrl(url,w){
-  const u=String(url||"");
-  return u.includes("/upload/")?u.replace("/upload/",`/upload/c_limit,w_${w},f_auto,q_auto/`):u;
-}
-function loadLocalState(){
+function loadLocal(){
   try{
     const s=JSON.parse(localStorage.getItem(STATE_KEY)||"null");
     if(s&&typeof s==="object"&&Array.isArray(s.teams)&&s.teams.length>=2){
-      return Object.assign(defaultState(),s);
+      return Object.assign(defaultState(),s,{roleLimits:Object.assign({Batting:0,Bowling:0,"All-Rounder":0,Wicketkeeper:0},s.roleLimits||{})});
     }
   }catch{}
   return defaultState();
 }
-function saveLocalState(){
+
+function saveState(syncCloud=true){
+  state.updatedAt=Date.now();
   try{localStorage.setItem(STATE_KEY,JSON.stringify(state))}catch{}
-  try{localStorage.setItem(TEAMS_KEY,JSON.stringify(state.teams))}catch{}
-}
-function broadcast(){
-  saveLocalState();
-  if(bus)bus.postMessage({type:"STATE",state});
-  pushCloudState();
-}
-function ensurePoolInitialized(){
-  const n=activePlayers().length;
-  if(n<=0)return;
-  if(!Array.isArray(state.remainingPool))state.remainingPool=[];
-  if(!Array.isArray(state.drawn))state.drawn=[];
-  const validDrawn=new Set(state.drawn.filter(x=>x>=1&&x<=n));
-  const validRem=state.remainingPool.filter(x=>x>=1&&x<=n&&!validDrawn.has(x));
-  const inRem=new Set(validRem);
-  const missing=[];
-  for(let i=1;i<=n;i++){
-    if(!validDrawn.has(i)&&!inRem.has(i))missing.push(i);
-  }
-  if(!validDrawn.size&&!validRem.length){
-    state.remainingPool=shuffle(missing);
-  }else if(missing.length){
-    state.remainingPool=validRem.concat(shuffle(missing));
-  }else{
-    state.remainingPool=validRem;
-  }
-  state.drawn=Array.from(validDrawn);
-}
-function cryptoRand(){
-  const a=new Uint32Array(1);
-  if(window.crypto&&crypto.getRandomValues){crypto.getRandomValues(a);return a[0]/4294967296}
-  return Math.random();
-}
-function shuffle(arr){
-  const a=arr.slice();
-  for(let i=a.length-1;i>0;i--){
-    const j=Math.floor(cryptoRand()*(i+1));
-    [a[i],a[j]]=[a[j],a[i]];
-  }
-  return a;
+  if(syncCloud)pushCloudState();
 }
 
-/* ---------- Auction Math Helpers ---------- */
-function teamBudget(t){
-  return (t.budget!=null&&Number(t.budget)>0)?Number(t.budget):Number(state.globalBudget)||0;
+function pushCloudState(){
+  if(!CONFIG.API||CONFIG.API.includes("PASTE_"))return;
+  clearTimeout(pushTimer);
+  pushTimer=setTimeout(async()=>{
+    try{
+      const payload={...state,bidHistory:(state.bidHistory||[]).slice(-10)};
+      await fetch(CONFIG.API,{method:"POST",body:JSON.stringify({action:"saveAuctionState",state:payload})});
+    }catch{}
+  },350);
 }
-function getTeamStats(team){
+
+/* ---------- Sound & Confetti ---------- */
+function beep(freq,dur,type="triangle",vol=0.08,delay=0){
+  if(!soundOn)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+delay;
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.02);
+  }catch{}
+}
+const fxBid=()=>{beep(520,0.08,"triangle",0.08,0);beep(780,0.12,"triangle",0.08,0.06)};
+const fxSold=()=>{beep(523,0.13,"triangle",0.11,0);beep(659,0.13,"triangle",0.11,0.09);beep(784,0.15,"triangle",0.11,0.18);beep(1046,0.38,"triangle",0.13,0.28)};
+const fxUnsold=()=>{beep(250,0.2,"sawtooth",0.06,0);beep(185,0.28,"sawtooth",0.06,0.14)};
+
+function confetti(color){
+  const cv=$("#confetti"),ctx=cv.getContext("2d");
+  cv.width=innerWidth;cv.height=innerHeight;
+  const cols=[color||"#f3e0a2","#d9b45b","#f7f8f3","#4ade80","#f59e0b"];
+  const ps=Array.from({length:85},()=>({
+    x:cv.width*(0.15+Math.random()*0.7),y:cv.height*0.28,
+    vx:(Math.random()-0.5)*14,vy:-Math.random()*12-4,
+    sz:5+Math.random()*5,c:cols[Math.floor(Math.random()*cols.length)],
+    r:Math.random()*6.28,vr:(Math.random()-0.5)*0.3,life:1
+  }));
+  (function step(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    let alive=false;
+    for(const p of ps){
+      p.x+=p.vx;p.y+=p.vy;p.vy+=0.34;p.vx*=0.985;p.r+=p.vr;p.life-=0.013;
+      if(p.life>0){alive=true;ctx.save();ctx.globalAlpha=p.life;ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.sz/2,-p.sz/2,p.sz,p.sz*0.6);ctx.restore()}
+    }
+    if(alive)requestAnimationFrame(step);else ctx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+
+/* ---------- Pool & Math ---------- */
+function syncPool(){
+  const n=activePlayers().length;
+  if(n<=0)return;
+  const drawn=new Set((state.drawn||[]).filter(x=>x>=1&&x<=n));
+  const rem=(state.remainingPool||[]).filter(x=>x>=1&&x<=n&&!drawn.has(x));
+  const inRem=new Set(rem);
+  const miss=[];
+  for(let i=1;i<=n;i++)if(!drawn.has(i)&&!inRem.has(i))miss.push(i);
+  state.remainingPool=(!drawn.size&&!rem.length)?shuffle(miss):(miss.length?rem.concat(shuffle(miss)):rem);
+  state.drawn=Array.from(drawn);
+}
+
+function teamStats(team){
   const list=activePlayers();
   let spent=0,bought=0;
+  const roster=[];
   const roles={Batting:0,Bowling:0,"All-Rounder":0,Wicketkeeper:0};
   for(let i=0;i<list.length;i++){
-    const k=playerKey(list[i],i+1);
-    const rec=state.sold[k];
+    const k=pKey(list[i],i+1),rec=state.sold[k];
     if(rec&&String(rec.teamId)===String(team.id)){
-      spent+=Number(rec.price)||0;
-      bought++;
+      const price=Number(rec.price)||0;
+      spent+=price;bought++;
+      roster.push({seq:i+1,key:k,player:list[i],price});
       String(list[i].style||"").split(",").map(s=>s.trim()).forEach(r=>{if(r in roles)roles[r]++});
     }
   }
-  const budget=teamBudget(team);
+  const budget=(team.budget!=null&&Number(team.budget)>0)?Number(team.budget):Number(state.globalBudget)||0;
   const remaining=Math.max(0,budget-spent);
   const maxSquad=Number(state.maxSquad)||11;
   const empty=Math.max(0,maxSquad-bought);
   const reserve=state.enforceReserve?(Number(state.reservePrice)||0):0;
   const maxBid=empty<=0?0:Math.max(0,remaining-(empty-1)*reserve);
-  return{budget,spent,remaining,bought,maxSquad,empty,maxBid,roles};
-}
-function getActiveRound(){
-  const idx=Math.max(0,Math.min((state.rounds||[]).length-1,Number(state.activeRoundIdx)||0));
-  return state.rounds[idx]||{name:"Round 1",base:500,step:100};
-}
-function getWheelTeams(){
-  const ids=Array.isArray(state.wheel?.teamIds)&&state.wheel.teamIds.length>=2?state.wheel.teamIds:null;
-  let list=ids?state.teams.filter(t=>ids.includes(t.id)):state.teams.filter(t=>t.active);
-  if(list.length<2)list=state.teams.slice(0,Math.min(2,state.teams.length));
-  return list;
+  return{budget,spent,remaining,bought,maxSquad,empty,reserve,maxBid,roles,roster};
 }
 
-/* ---------- Web Audio Sound FX ---------- */
-function beep(freq,dur,type="sine",vol=0.08,delay=0){
-  if(!soundOn)return;
-  try{
-    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.type=type;o.frequency.value=freq;
-    const t=audioCtx.currentTime+delay;
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(vol,t+0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g);g.connect(audioCtx.destination);
-    o.start(t);o.stop(t+dur+0.02);
-  }catch{}
-}
-function playBidFx(){beep(520,0.09,"triangle",0.09,0);beep(780,0.14,"triangle",0.09,0.07)}
-function playSoldFx(){beep(523,0.14,"triangle",0.12,0);beep(659,0.14,"triangle",0.12,0.1);beep(784,0.16,"triangle",0.12,0.2);beep(1046,0.42,"triangle",0.14,0.31)}
-function playUnsoldFx(){beep(260,0.22,"sawtooth",0.07,0);beep(190,0.32,"sawtooth",0.07,0.16)}
-
-/* ---------- Confetti ---------- */
-function launchConfetti(color){
-  const cv=$("#confettiCanvas");
-  const ctx=cv.getContext("2d");
-  cv.width=window.innerWidth;cv.height=window.innerHeight;
-  const cols=[color||"#f3e0a2","#d9b45b","#f7f8f3","#4ade80","#f59e0b"];
-  const parts=Array.from({length:95},()=>({
-    x:cv.width*(0.2+Math.random()*0.6),
-    y:cv.height*0.32,
-    vx:(Math.random()-0.5)*14,
-    vy:-Math.random()*13-4,
-    sz:5+Math.random()*6,
-    c:cols[Math.floor(Math.random()*cols.length)],
-    rot:Math.random()*6.28,
-    vr:(Math.random()-0.5)*0.3,
-    life:1
-  }));
-  let frame=0;
-  (function tick(){
-    ctx.clearRect(0,0,cv.width,cv.height);
-    let alive=false;
-    for(const p of parts){
-      p.x+=p.vx;p.y+=p.vy;p.vy+=0.34;p.vx*=0.985;p.rot+=p.vr;p.life-=0.012;
-      if(p.life>0){
-        alive=true;
-        ctx.save();ctx.globalAlpha=p.life;ctx.translate(p.x,p.y);ctx.rotate(p.rot);
-        ctx.fillStyle=p.c;ctx.fillRect(-p.sz/2,-p.sz/2,p.sz,p.sz*0.6);ctx.restore();
-      }
-    }
-    if(alive&&++frame<150)requestAnimationFrame(tick);
-    else ctx.clearRect(0,0,cv.width,cv.height);
-  })();
-}
-
-/* ---------- Cloud Sync ---------- */
-let pushTimer=null;
-function pushCloudState(){
-  if(!serverSupported||!CONFIG.API||CONFIG.API.includes("PASTE_"))return;
-  clearTimeout(pushTimer);
-  pushTimer=setTimeout(async()=>{
-    try{
-      const payload=compactStateForCloud();
-      const res=await fetch(CONFIG.API,{method:"POST",body:JSON.stringify({action:"saveAuctionState",state:payload})});
-      const data=await res.json();
-      if(!data.ok&&/Unknown action/i.test(data.error||""))serverSupported=false;
-    }catch{}
-  },350);
-}
-function compactStateForCloud(){
-  return{
-    version:state.version,
-    updatedAt:state.updatedAt,
-    started:state.started,
-    useDemo:state.useDemo,
-    currency:state.currency,
-    globalBudget:state.globalBudget,
-    maxSquad:state.maxSquad,
-    reservePrice:state.reservePrice,
-    enforceReserve:state.enforceReserve,
-    activeRoundIdx:state.activeRoundIdx,
-    rounds:state.rounds,
-    teams:state.teams,
-    currentSeq:state.currentSeq,
-    currentBid:state.currentBid,
-    leadingTeamId:state.leadingTeamId,
-    bidHistory:(state.bidHistory||[]).slice(-10),
-    sold:state.sold,
-    unsold:state.unsold,
-    remainingPool:state.remainingPool,
-    drawn:state.drawn,
-    wheel:state.wheel,
-    randomRoll:state.randomRoll,
-    lastAction:state.lastAction
-  };
-}
-async function pollCloudState(){
-  if(!serverSupported||!CONFIG.API||CONFIG.API.includes("PASTE_"))return;
-  try{
-    const sep=CONFIG.API.includes("?")?"&":"?";
-    const res=await fetch(`${CONFIG.API}${sep}mode=auctionState`);
-    const data=await res.json();
-    if(data.ok&&data.state&&Number(data.state.updatedAt)>Number(state.updatedAt||0)){
-      applyIncomingState(data.state);
-    }
-  }catch{}
-}
-
-/* ---------- Render Functions ---------- */
-function renderFormations(){
+function curPlayer(){
   const list=activePlayers();
-  const soldCount=Object.keys(state.sold||{}).length;
-  $("#soldProgress").textContent=`${soldCount} / ${list.length} Sold`;
-
-  $("#formationsList").innerHTML=state.teams.map(t=>{
-    const st=getTeamStats(t);
-    const pct=st.budget>0?Math.min(100,Math.round((st.remaining/st.budget)*100)):0;
-    const isLead=String(state.leadingTeamId)===String(t.id)&&state.currentSeq>0;
-    return `<div class="tf-card ${isLead?"lead":""} ${st.empty<=0?"full":""}" style="--tc:${esc(t.color)}">
-      <div class="tf-top">
-        <span class="tf-name">${esc(t.name)}</span>
-        ${isLead?'<span class="tf-badge">Leading</span>':(st.empty<=0?'<span class="tf-badge">Full</span>':'')}
-      </div>
-      <div class="tf-stats">
-        <span class="tf-purse">${esc(fmtMoney(st.remaining))}</span>
-        <span><b>${st.bought}</b>/${st.maxSquad} players</span>
-      </div>
-      <div class="tf-bar"><i style="width:${pct}%"></i></div>
-      <div class="tf-meta">
-        <span>Max Bid: <b>${esc(fmtMoney(st.maxBid))}</b></span>
-        <span class="role-pills"><b>B:${st.roles.Batting}</b><b>Bo:${st.roles.Bowling}</b><b>AR:${st.roles["All-Rounder"]}</b><b>WK:${st.roles.Wicketkeeper}</b></span>
-      </div>
-    </div>`;
-  }).join("");
-
-  $("#miniTeamsStrip").innerHTML=state.teams.map(t=>{
-    const st=getTeamStats(t);
-    const isLead=String(state.leadingTeamId)===String(t.id)&&state.currentSeq>0;
-    return `<div class="mt-chip ${isLead?"lead":""}" style="--tc:${esc(t.color)}">
-      <span class="mt-n">${esc(t.name)}</span>
-      <span class="mt-m">${esc(fmtMoney(st.remaining))} · ${st.bought}/${st.maxSquad}</span>
-    </div>`;
-  }).join("");
-}
-
-function renderStage(){
-  const list=activePlayers();
-  const total=list.length;
-  const round=getActiveRound();
-  $("#roundBadge").textContent=`${round.name} · Base ${fmtMoney(round.base)} · +${fmtMoney(round.step)}`;
-  $("#seqInput").max=total;
-  $("#seqTotal").textContent=`/ ${total}`;
-  if(document.activeElement!==$("#seqInput"))$("#seqInput").value=state.currentSeq;
-  $("#prevSeq").disabled=state.currentSeq<=0;
-  $("#nextSeq").disabled=state.currentSeq>=total;
-
-  ensurePoolInitialized();
-  const rem=state.remainingPool.length;
-  $("#randLeft").textContent=`${rem} left`;
-  $("#randBtn").disabled=rem<=0||rollingNow;
-
-  if(state.currentSeq<=0||!list[state.currentSeq-1]){
-    const errNote=(!list.length&&loadError)?`<p class="s0-err">${esc(loadError)}</p>`:"";
-    $("#mainStage").innerHTML=`<div class="slide0">
-      <img src="logo.jpg" alt="Mali Premium League Season 2 Delhi">
-      <div class="s0-meta">
-        <span>${total} ${state.useDemo?"Demo ":""}Players</span>
-        <span>${state.teams.length} Teams</span>
-        <span>${rem} Undrawn</span>
-      </div>
-      ${errNote}
-    </div>`;
-    return;
-  }
-
+  if(state.currentSeq<=0||!list[state.currentSeq-1])return null;
   const p=list[state.currentSeq-1];
-  const key=playerKey(p,state.currentSeq);
-  const soldInfo=state.sold[key];
-  const isUnsold=Boolean(state.unsold[key]);
-  const leadTeam=state.teams.find(t=>String(t.id)===String(state.leadingTeamId));
-  const tags=String(p.style||"").split(",").map(s=>s.trim()).filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join("");
-  const ini=esc(String(p.name||"?").trim().charAt(0).toUpperCase());
-  const photo=p.photo?thumbUrl(p.photo,1200):"";
-  const leadColor=leadTeam?leadTeam.color:"#d9b45b";
-
-  let stampHtml="";
-  if(soldInfo){
-    const wt=state.teams.find(t=>String(t.id)===String(soldInfo.teamId));
-    stampHtml=`<div class="stamp-layer"><div class="stamp sold"><div class="stamp-main">SOLD!</div><div class="stamp-sub">${esc(wt?wt.name:"Team")} · ${esc(fmtMoney(soldInfo.price))}</div></div></div>`;
-  }else if(isUnsold){
-    stampHtml=`<div class="stamp-layer"><div class="stamp unsold"><div class="stamp-main">UNSOLD</div><div class="stamp-sub">Ready for Next Round</div></div></div>`;
-  }
-
-  const bidKey=`${state.currentSeq}_${state.currentBid}_${state.leadingTeamId}`;
-  const isNewBid=!soldInfo&&!isUnsold&&state.currentBid>0&&bidKey!==lastRenderedBidKey;
-  lastRenderedBidKey=bidKey;
-
-  const trail=(state.bidHistory||[]).slice(-4).map(b=>{
-    const bt=state.teams.find(t=>String(t.id)===String(b.teamId));
-    return `<span>${esc(bt?bt.name:"Team")}: ${esc(fmtMoney(b.amount))}</span>`;
-  }).join("");
-
-  const toastHtml=(isNewBid&&state.lastAction?.type==="bid")
-    ?`<div class="bid-toast" style="--lead-color:${esc(state.lastAction.color||leadColor)}">${esc(state.lastAction.text)}</div>`
-    :"";
-
-  $("#mainStage").innerHTML=`<div class="card-wrap">
-    <article class="card ${isNewBid?"bid-flash":""}" style="--lead-color:${esc(leadColor)}">
-      <div class="face">
-        <div class="ph">
-          <span class="serial-badge">#${state.currentSeq}</span>
-          <span class="ini" aria-hidden="true">${ini}</span>
-          ${photo?`<img src="${esc(photo)}" alt="${esc(p.name)}" fetchpriority="high" onerror="this.remove()">`:""}
-          <span class="num">${esc(p.jerseyNum)}</span>
-        </div>
-        <div class="main">
-          <div class="ct">
-            <img class="card-logo" src="logo.jpg" alt="Mali Premium League Season 2">
-          </div>
-          <div class="body">
-            <h3 class="name">${esc(p.name)}</h3>
-            <div class="tags">${tags}</div>
-            <dl class="facts">
-              <div><dt>Age</dt><dd>${esc(p.age)}</dd></div>
-              <div><dt>Base</dt><dd>${esc(fmtMoney(round.base))}</dd></div>
-            </dl>
-          </div>
-        </div>
-        <div class="jn">${esc(p.jerseyName)}</div>
-      </div>
-      ${stampHtml}
-      ${toastHtml}
-    </article>
-
-    <div class="bid-arena ${leadTeam?"active-bid":""}" style="--lead-color:${esc(leadColor)}">
-      <div class="bid-left">
-        <div>
-          <div class="bid-lbl">${soldInfo?"Sold Price":state.currentBid>0?"Current Bid":"Opening Bid"}</div>
-          <div class="bid-amt ${isNewBid?"pop":""}">${esc(fmtMoney(soldInfo?soldInfo.price:(state.currentBid>0?state.currentBid:round.base)))}</div>
-        </div>
-        ${soldInfo
-          ?`<span class="bid-team-chip" style="--lead-color:${esc((state.teams.find(t=>String(t.id)===String(soldInfo.teamId))||{}).color||"#146644")}">SOLD: ${esc((state.teams.find(t=>String(t.id)===String(soldInfo.teamId))||{}).name||"Team")}</span>`
-          :isUnsold
-          ?`<span class="bid-team-chip idle">UNSOLD</span>`
-          :leadTeam
-          ?`<span class="bid-team-chip" style="--lead-color:${esc(leadTeam.color)}">${esc(leadTeam.name)}</span>`
-          :`<span class="bid-team-chip idle">Waiting for opening bid…</span>`}
-      </div>
-      <div class="bid-trail">${trail}</div>
-    </div>
-  </div>`;
+  return{seq:state.currentSeq,p,key:pKey(p,state.currentSeq)};
 }
 
-function renderAll(){
-  const list=activePlayers();
-  const statusEl=$("#landingStatus");
-  const retryBtn=$("#retryLoadBtn");
-
-  if(list.length){
-    statusEl.classList.remove("err");
-    statusEl.innerHTML=`<span class="dot-live"></span> ${list.length} ${state.useDemo?"Demo ":""}Players Ready · ${state.teams.length} Teams`;
-    retryBtn.hidden=true;
-  }else if(loadError){
-    statusEl.classList.add("err");
-    statusEl.innerHTML=`<span class="dot-live err"></span> ${esc(loadError)}`;
-    retryBtn.hidden=false;
-  }else if(isLoadingPlayers){
-    statusEl.classList.remove("err");
-    statusEl.innerHTML=`<span class="dot-live wait"></span> Loading players from sheet…`;
-    retryBtn.hidden=true;
-  }else{
-    statusEl.classList.add("err");
-    statusEl.innerHTML=`<span class="dot-live err"></span> 0 players loaded.`;
-    retryBtn.hidden=false;
-  }
-
-  if(state.started){
-    $("#landing").hidden=true;
-    $("#auctionShell").hidden=false;
-  }
-
-  const wheelOpen=Boolean(state.wheel?.open);
-  $("#wheelPanel").hidden=!wheelOpen;
-  $("#formationsPanel").hidden=wheelOpen;
-  $("#miniTeamsStrip").hidden=!wheelOpen;
-  $("#workspace").classList.toggle("wheel-mode",wheelOpen);
-  $("#wheelToggleBtn").classList.toggle("active",wheelOpen);
-  $("#wheelToggleBtn").textContent=wheelOpen?"Show Teams":"Spin Wheel";
-
-  renderStage();
-  renderFormations();
-  if(wheelOpen)drawWheel();
-  updateWheelWinnerBanner();
+function tiedTeams(){
+  const set=new Set((state.tiedTeamIds||[]).map(String));
+  return state.teams.filter(t=>set.has(String(t.id)));
 }
 
-/* ---------- Curved Concentric Multiline Wheel ---------- */
-function measureTracked(ctx,text,tracking){
-  const chars=Array.from(text);let w=0;
-  for(let i=0;i<chars.length;i++)w+=ctx.measureText(chars[i]).width;
-  return w+tracking*Math.max(0,chars.length-1);
-}
-function drawCurvedLine(ctx,text,cx,cy,radius,centerAngle,maxArc,tracking){
-  const chars=Array.from(text);if(!chars.length)return;
-  const widths=chars.map(ch=>ctx.measureText(ch).width);
-  const totalW=widths.reduce((a,b)=>a+b,0)+tracking*Math.max(0,chars.length-1);
-  const rawArc=totalW/radius;
-  const scale=rawArc>maxArc?maxArc/rawArc:1;
-  let cur=centerAngle-(rawArc*scale)/2;
-  for(let i=0;i<chars.length;i++){
-    const charArc=(widths[i]/radius)*scale;
-    const angle=cur+charArc/2;
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(angle+Math.PI/2);ctx.fillText(chars[i],0,-radius);ctx.restore();
-    cur+=((widths[i]+tracking)/radius)*scale;
+/* ---------- Bidding Logic (No Rounds: Bid -> Match -> Raise -> Auto Tie Spinner) ---------- */
+function gotoSeq(n){
+  if(isSpinning||isResolving||rolling)return;
+  const total=activePlayers().length;
+  const c=Math.max(0,Math.min(total,n));
+  state.currentSeq=c;
+  state.currentBid=0;
+  state.tiedTeamIds=[];
+  state.bidHistory=[];
+  wheelWinner=null;
+  lastToast=null;
+  sideTab="teams";
+  if(c>0){
+    syncPool();
+    const ri=state.remainingPool.indexOf(c);
+    if(ri!==-1)state.remainingPool.splice(ri,1);
+    if(!state.drawn.includes(c))state.drawn.push(c);
   }
+  saveState();
+  renderAll();
 }
-function layoutCurvedText(ctx,label,sliceArc,r){
-  const words=label.split(/\s+/).filter(Boolean);
-  const maxArc=Math.min(sliceArc*0.78,1.38);
-  const midR=r*0.70;
-  const baseFont=sliceArc>2.0?46:sliceArc>1.3?40:sliceArc>0.9?33:sliceArc>0.65?27:23;
 
-  for(let fs=baseFont;fs>=16;fs-=2){
-    const tracking=Math.max(0.8,fs*0.045);
-    ctx.font=`700 ${fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
-    const step=fs*1.16;
-    if(measureTracked(ctx,label,tracking)<=maxArc*midR){
-      return{fs,tracking,lines:[{text:label,radius:midR}]};
+function pickRandom(){
+  if(isSpinning||isResolving||rolling)return;
+  syncPool();
+  if(!state.remainingPool.length)return;
+  const pool=state.remainingPool.slice();
+  const seq=state.remainingPool.splice(Math.floor(rand()*state.remainingPool.length),1)[0];
+  if(!state.drawn.includes(seq))state.drawn.push(seq);
+
+  rolling=true;
+  $("#randBtn").disabled=true;
+  $("#roulette").hidden=false;
+  let step=0;
+  const iv=setInterval(()=>{
+    step++;
+    if(step<14){
+      $("#rouletteNum").textContent=`#${pool[Math.floor(rand()*pool.length)]}`;
+      beep(380+step*20,0.03,"triangle",0.04);
+    }else{
+      clearInterval(iv);
+      $("#rouletteNum").textContent=`#${seq}`;
+      fxBid();
+      setTimeout(()=>{
+        $("#roulette").hidden=true;
+        rolling=false;
+        state.currentSeq=seq;
+        state.currentBid=0;
+        state.tiedTeamIds=[];
+        state.bidHistory=[];
+        wheelWinner=null;
+        lastToast=null;
+        sideTab="teams";
+        saveState();
+        renderAll();
+      },520);
     }
+  },60);
+}
+
+function bidByTeam(teamId){
+  if(isSpinning||isResolving||rolling)return;
+  const cp=curPlayer();
+  if(!cp||state.sold[cp.key]||state.unsold[cp.key])return;
+  const team=state.teams.find(t=>t.id===teamId);
+  if(!team)return;
+
+  const st=teamStats(team);
+  if(st.empty<=0)return;
+
+  const cur=Number(state.currentBid)||0;
+  const tied=state.tiedTeamIds||[];
+  const alreadyIn=tied.includes(teamId);
+  const base=Number(state.basePrice)||0;
+  const step=Number(state.bidStep)||100;
+
+  let target,actionLabel;
+  if(cur===0){
+    target=base;
+    actionLabel=`${team.name} · ${fmt(target)}`;
+  }else if(!alreadyIn){
+    // Match current bid at the SAME amount -> triggers tie-breaker automatically when 2+ match
+    target=cur;
+    actionLabel=`${team.name} MATCHED · ${fmt(target)}`;
+  }else{
+    // Same team clicked again -> Increment!
+    target=cur+step;
+    actionLabel=`${team.name} · ${fmt(target)} (+${fmt(step)})`;
+  }
+
+  if(target>st.maxBid)return;
+
+  state.bidHistory.push({bid:cur,tiedTeamIds:tied.slice()});
+  state.currentBid=target;
+  if(cur>0&&!alreadyIn){
+    state.tiedTeamIds=tied.concat(teamId);
+  }else{
+    state.tiedTeamIds=[teamId];
+  }
+  wheelWinner=null;
+  lastToast={text:actionLabel,color:team.color};
+  sideTab=state.tiedTeamIds.length>=2?"wheel":"teams";
+
+  fxBid();
+  saveState();
+  renderAll();
+}
+
+function undoBid(){
+  if(isSpinning||isResolving||!state.bidHistory.length)return;
+  const prev=state.bidHistory.pop();
+  state.currentBid=prev.bid;
+  state.tiedTeamIds=prev.tiedTeamIds;
+  wheelWinner=null;
+  lastToast=null;
+  sideTab=state.tiedTeamIds.length>=2?"wheel":"teams";
+  saveState();
+  renderAll();
+}
+
+function setExactBid(){
+  if(isSpinning||isResolving)return;
+  const cp=curPlayer();
+  if(!cp||state.sold[cp.key]||state.unsold[cp.key])return;
+  if(state.tiedTeamIds.length!==1)return;
+  const val=parseInt($("#exactBidIn").value,10);
+  if(isNaN(val)||val<=0)return;
+  const team=state.teams.find(t=>t.id===state.tiedTeamIds[0]);
+  if(!team)return;
+  const st=teamStats(team);
+  if(val>st.maxBid){alert(`${team.name} max bid is ${fmt(st.maxBid)}.`);return}
+  state.bidHistory.push({bid:state.currentBid,tiedTeamIds:state.tiedTeamIds.slice()});
+  state.currentBid=val;
+  lastToast={text:`${team.name} · ${fmt(val)}`,color:team.color};
+  $("#exactBidIn").value="";
+  fxBid();
+  saveState();
+  renderAll();
+}
+
+function resetBid(){
+  if(isSpinning||isResolving)return;
+  state.currentBid=0;
+  state.tiedTeamIds=[];
+  state.bidHistory=[];
+  wheelWinner=null;
+  lastToast=null;
+  sideTab="teams";
+  saveState();
+  renderAll();
+}
+
+function markSold(teamId,keepWheel=false){
+  const cp=curPlayer();
+  if(!cp||state.sold[cp.key]||state.unsold[cp.key])return;
+  const winId=teamId!=null?teamId:(state.tiedTeamIds.length===1?state.tiedTeamIds[0]:null);
+  if(!winId||state.currentBid<=0)return;
+  const team=state.teams.find(t=>String(t.id)===String(winId));
+  if(!team)return;
+  const st=teamStats(team);
+  if(st.empty<=0||state.currentBid>st.maxBid){alert(`${team.name} exceeds budget or squad limit.`);return}
+
+  delete state.unsold[cp.key];
+  state.sold[cp.key]={teamId:team.id,price:state.currentBid};
+  state.lastSaleKey=cp.key;
+  state.tiedTeamIds=[];
+  state.bidHistory=[];
+  lastToast=null;
+  if(!keepWheel)sideTab="teams";
+
+  fxSold();
+  confetti(team.color);
+  saveState();
+  renderAll();
+}
+
+function markUnsold(){
+  if(isSpinning||isResolving)return;
+  const cp=curPlayer();
+  if(!cp||state.sold[cp.key]||state.unsold[cp.key])return;
+  state.unsold[cp.key]=true;
+  state.currentBid=0;
+  state.tiedTeamIds=[];
+  state.bidHistory=[];
+  wheelWinner=null;
+  lastToast=null;
+  sideTab="teams";
+  fxUnsold();
+  saveState();
+  renderAll();
+}
+
+function undoSale(key){
+  if(isSpinning||isResolving)return;
+  const k=key||state.lastSaleKey;
+  if(!k||!state.sold[k])return;
+  delete state.sold[k];
+  const cp=curPlayer();
+  if(cp&&cp.key===k){
+    state.currentBid=0;state.tiedTeamIds=[];state.bidHistory=[];wheelWinner=null;
+  }
+  saveState();
+  renderAll();
+}
+
+function undoUnsold(){
+  const cp=curPlayer();
+  if(!cp||!state.unsold[cp.key])return;
+  delete state.unsold[cp.key];
+  saveState();
+  renderAll();
+}
+
+function repoolUnsold(){
+  const list=activePlayers();
+  const seqs=[];
+  list.forEach((p,i)=>{
+    const k=pKey(p,i+1);
+    if(state.unsold[k]&&!state.sold[k]){delete state.unsold[k];seqs.push(i+1)}
+  });
+  if(!seqs.length){alert("No unsold players.");return}
+  state.remainingPool=shuffle(seqs);
+  state.drawn=list.map((_,i)=>i+1).filter(s=>!seqs.includes(s));
+  state.currentSeq=0;state.currentBid=0;state.tiedTeamIds=[];state.bidHistory=[];wheelWinner=null;sideTab="teams";
+  saveState();
+  renderAll();
+}
+
+/* ---------- Curved Concentric Multiline Wheel + Auto Mark Sold ---------- */
+function measureTracked(ctx,text,tr){
+  const cs=Array.from(text);let w=0;
+  for(const ch of cs)w+=ctx.measureText(ch).width;
+  return w+tr*Math.max(0,cs.length-1);
+}
+function drawCurvedLine(ctx,text,cx,cy,radius,mid,maxArc,tr){
+  const cs=Array.from(text);if(!cs.length)return;
+  const ws=cs.map(c=>ctx.measureText(c).width);
+  const tw=ws.reduce((a,b)=>a+b,0)+tr*Math.max(0,cs.length-1);
+  const rawArc=tw/radius,sc=rawArc>maxArc?maxArc/rawArc:1;
+  let cur=mid-(rawArc*sc)/2;
+  for(let i=0;i<cs.length;i++){
+    const ca=(ws[i]/radius)*sc;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(cur+ca/2+Math.PI/2);ctx.fillText(cs[i],0,-radius);ctx.restore();
+    cur+=((ws[i]+tr)/radius)*sc;
+  }
+}
+function layoutText(ctx,label,sliceArc,r){
+  const words=label.split(/\s+/).filter(Boolean);
+  const maxArc=Math.min(sliceArc*0.78,1.38),midR=r*0.7;
+  const baseFs=sliceArc>2?46:sliceArc>1.3?40:sliceArc>0.9?33:sliceArc>0.65?27:23;
+  for(let fs=baseFs;fs>=16;fs-=2){
+    const tr=Math.max(0.8,fs*0.045),step=fs*1.16;
+    ctx.font=`700 ${fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
+    if(measureTracked(ctx,label,tr)<=maxArc*midR)return{fs,tr,lines:[{text:label,radius:midR}]};
     if(words.length>=2){
-      const r1=midR+step*0.52,r2=midR-step*0.52;
-      let best=null;
+      const r1=midR+step*0.52,r2=midR-step*0.52;let best=null;
       for(let s=1;s<words.length;s++){
         const l1=words.slice(0,s).join(" "),l2=words.slice(s).join(" ");
-        const w1=measureTracked(ctx,l1,tracking),w2=measureTracked(ctx,l2,tracking);
+        const w1=measureTracked(ctx,l1,tr),w2=measureTracked(ctx,l2,tr);
         if(w1<=maxArc*r1&&w2<=maxArc*r2){
           const sc=Math.max(w1/r1,w2/r2);
           if(!best||sc<best.sc)best={sc,l1,l2};
         }
       }
-      if(best)return{fs,tracking,lines:[{text:best.l1,radius:r1},{text:best.l2,radius:r2}]};
+      if(best)return{fs,tr,lines:[{text:best.l1,radius:r1},{text:best.l2,radius:r2}]};
     }
     if(words.length>=3){
-      const radii=[midR+step,midR,midR-step];
-      if(radii[2]>=r*0.42){
+      const rs=[midR+step,midR,midR-step];
+      if(rs[2]>=r*0.42){
         const built=["","",""];let li=0,ok=true;
         for(const w of words){
           while(li<3){
             const c=built[li]?built[li]+" "+w:w;
-            if(!built[li]||measureTracked(ctx,c,tracking)<=maxArc*radii[li]){built[li]=c;break}
+            if(!built[li]||measureTracked(ctx,c,tr)<=maxArc*rs[li]){built[li]=c;break}
             li++;
           }
           if(li>=3){ok=false;break}
         }
         const used=built.filter(Boolean);
-        if(ok&&used.every((t,i)=>measureTracked(ctx,t,tracking)<=maxArc*radii[i])){
-          return{fs,tracking,lines:used.map((t,i)=>({text:t,radius:radii[i]}))};
+        if(ok&&used.every((t,i)=>measureTracked(ctx,t,tr)<=maxArc*rs[i])){
+          return{fs,tr,lines:used.map((t,i)=>({text:t,radius:rs[i]}))};
         }
       }
     }
   }
-  const fs=18,tracking=0.9,step=fs*1.16;
-  ctx.font=`700 ${fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
-  if(words.length===1&&label.length>=9){
-    const h=Math.ceil(label.length/2);
-    return{fs,tracking,lines:[{text:label.slice(0,h),radius:midR+step*0.52},{text:label.slice(h),radius:midR-step*0.52}]};
-  }
-  return{fs,tracking,lines:[{text:label,radius:midR}]};
+  return{fs:18,tr:0.9,lines:[{text:label,radius:midR}]};
 }
+
+let wheelTeamSnapshot=[];
+function getWheelList(){
+  if(isSpinning||isResolving)return wheelTeamSnapshot;
+  const tied=tiedTeams();
+  if(tied.length>=2)return tied;
+  return [];
+}
+
 function drawWheel(){
-  const canvas=$("#wheelCanvas");
-  const ctx=canvas.getContext("2d");
-  const size=canvas.width,cx=size/2,cy=size/2,r=size/2-18;
-  const list=getWheelTeams();
-  const n=list.length,arc=(Math.PI*2)/n,maxArc=Math.min(arc*0.80,1.42);
+  const cv=$("#wheelCanvas"),ctx=cv.getContext("2d");
+  const size=cv.width,cx=size/2,cy=size/2,r=size/2-18;
   ctx.clearRect(0,0,size,size);
+  const list=getWheelList();
 
-  const rimGrad=ctx.createLinearGradient(0,0,size,size);
-  rimGrad.addColorStop(0,"#f7e8b2");rimGrad.addColorStop(0.5,"#c89d42");rimGrad.addColorStop(1,"#7a5a1c");
-  ctx.beginPath();ctx.arc(cx,cy,r+14,0,Math.PI*2);ctx.fillStyle=rimGrad;ctx.fill();
+  // Outer gold ring
+  const rg=ctx.createLinearGradient(0,0,size,size);
+  rg.addColorStop(0,"#f7e8b2");rg.addColorStop(0.5,"#c89d42");rg.addColorStop(1,"#7a5a1c");
+  ctx.beginPath();ctx.arc(cx,cy,r+14,0,Math.PI*2);ctx.fillStyle=rg;ctx.fill();
 
+  if(list.length<2){
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle="#0a2e20";ctx.fill();
+    ctx.font="700 30px 'Barlow Condensed',sans-serif";ctx.fillStyle="#f3e0a288";
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("NO TIE",cx,cy-120);
+    return;
+  }
+
+  const n=list.length,arc=(Math.PI*2)/n,maxArc=Math.min(arc*0.8,1.42);
   list.forEach((team,i)=>{
     const start=-Math.PI/2+i*arc,end=start+arc,mid=start+arc/2;
     ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,end);ctx.closePath();
-    const grad=ctx.createRadialGradient(cx,cy,r*0.1,cx,cy,r);
-    grad.addColorStop(0,"#0d261c");grad.addColorStop(0.28,team.color||SLICE_COLORS[i%SLICE_COLORS.length]);grad.addColorStop(1,team.color||SLICE_COLORS[i%SLICE_COLORS.length]);
-    ctx.fillStyle=grad;ctx.fill();
+    const g=ctx.createRadialGradient(cx,cy,r*0.12,cx,cy,r);
+    g.addColorStop(0,"#0d261c");g.addColorStop(0.28,team.color);g.addColorStop(1,team.color);
+    ctx.fillStyle=g;ctx.fill();
     ctx.lineWidth=4;ctx.strokeStyle="#e5c573";ctx.stroke();
 
-    const label=(String(team.name||"").trim()||`Team ${team.id}`).toUpperCase();
-    const layout=layoutCurvedText(ctx,label,arc,r);
+    const label=(team.name||`Team ${team.id}`).toUpperCase();
+    const lay=layoutText(ctx,label,arc,r);
     ctx.save();
-    ctx.font=`700 ${layout.fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
+    ctx.font=`700 ${lay.fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
     ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#f7f8f3";
     ctx.shadowColor="rgba(0,0,0,0.72)";ctx.shadowBlur=7;
-    layout.lines.forEach(line=>drawCurvedLine(ctx,line.text,cx,cy,line.radius,mid,maxArc,layout.tracking));
+    lay.lines.forEach(line=>drawCurvedLine(ctx,line.text,cx,cy,line.radius,mid,maxArc,lay.tr));
     ctx.restore();
   });
 
   ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.lineWidth=5;ctx.strokeStyle="#f3e0a2";ctx.stroke();
   for(let i=0;i<n*2;i++){
     const a=-Math.PI/2+(i*Math.PI*2)/(n*2);
-    ctx.beginPath();ctx.arc(cx+Math.cos(a)*(r+7),cy+Math.sin(a)*(r+7),3.4,0,Math.PI*2);ctx.fillStyle="#241804";ctx.fill();
+    ctx.beginPath();ctx.arc(cx+Math.cos(a)*(r+7),cy+Math.sin(a)*(r+7),3.2,0,Math.PI*2);ctx.fillStyle="#241804";ctx.fill();
   }
 }
-function updateWheelWinnerBanner(){
-  const b=$("#winnerBanner");
-  const wTeamId=state.wheel?.winnerTeamId;
-  if(wTeamId&&!isSpinning&&state.wheel?.winnerPlayerSeq===state.currentSeq){
-    const wt=state.teams.find(t=>String(t.id)===String(wTeamId));
-    b.classList.add("won");
-    b.innerHTML=`<span class="win-label">Tie-Breaker Winner</span><span class="win-team">${esc(wt?wt.name:"Team")}</span>`;
-  }else if(!isSpinning){
-    b.classList.remove("won");
-    b.innerHTML=`<span class="win-label">Tap SPIN for Tie-Breaker</span>`;
-  }
-}
-function executeWheelSpinAnimation(spinCmd){
-  if(!spinCmd||isSpinning)return;
-  const list=getWheelTeams();
-  if(list.length<2)return;
-  isSpinning=true;
-  $("#wheelHub").disabled=true;
-  const b=$("#winnerBanner");
-  b.classList.remove("won");
-  b.innerHTML='<span class="win-label">Spinning…</span>';
 
-  const n=list.length;
-  const winIdx=Math.min(n-1,Math.max(0,Number(spinCmd.winIdx)||0));
+function spinTieWheel(){
+  if(isSpinning||isResolving)return;
+  const tied=tiedTeams();
+  if(tied.length<2)return;
+
+  wheelTeamSnapshot=tied.slice();
+  sideTab="wheel";
+  isSpinning=true;
+  renderAll();
+
+  const n=wheelTeamSnapshot.length;
+  const winIdx=Math.floor(rand()*n);
   const sliceDeg=360/n;
-  const frac=typeof spinCmd.frac==="number"?spinCmd.frac:0.5;
-  const offsetInside=(0.16+frac*0.68)*sliceDeg;
-  const targetLocal=winIdx*sliceDeg+offsetInside;
+  const offset=(0.18+rand()*0.64)*sliceDeg;
+  const targetLocal=winIdx*sliceDeg+offset;
   const desiredMod=(360-(targetLocal%360)+360)%360;
   const currentMod=((wheelRotation%360)+360)%360;
   const delta=(desiredMod-currentMod+360)%360;
-  const extraSpins=(Number(spinCmd.extraSpins)||7)*360;
+  const spins=(6+Math.floor(rand()*3))*360;
+  wheelRotation+=spins+delta;
 
-  wheelRotation+=extraSpins+delta;
-  const rotor=$("#wheelRotor");
-  rotor.style.transition="transform 4.4s cubic-bezier(0.12, 0.86, 0.16, 1)";
-  rotor.style.transform=`rotate(${wheelRotation}deg)`;
-
-  for(let k=0;k<18;k++)beep(320+k*10,0.03,"square",0.03,k*0.18);
+  requestAnimationFrame(()=>{
+    const rotor=$("#wheelRotor");
+    rotor.style.transition="transform 3.9s cubic-bezier(0.12, 0.86, 0.16, 1)";
+    rotor.style.transform=`rotate(${wheelRotation}deg)`;
+    for(let k=0;k<16;k++)beep(330+k*11,0.03,"square",0.025,k*0.17);
+  });
 
   setTimeout(()=>{
+    const winner=wheelTeamSnapshot[winIdx];
     isSpinning=false;
-    $("#wheelHub").disabled=false;
-    const winner=list[winIdx];
-    const ptr=$("#wheelPointer");
-    ptr.classList.add("pop");
-    setTimeout(()=>ptr.classList.remove("pop"),320);
-    b.classList.add("won");
-    b.innerHTML=`<span class="win-label">Tie-Breaker Winner</span><span class="win-team">${esc(winner?winner.name:"Team")}</span>`;
-    playSoldFx();
-  },4450);
-}
-function triggerLocalSpin(){
-  if(isSpinning)return;
-  const list=getWheelTeams();
-  if(list.length<2)return;
-  const winIdx=Math.floor(cryptoRand()*list.length);
-  const frac=cryptoRand();
-  const extraSpins=6+Math.floor(cryptoRand()*4);
-  const spinId=Date.now();
-  state.wheel={
-    ...state.wheel,
-    open:true,
-    spinId,
-    winIdx,
-    frac,
-    extraSpins,
-    teamIds:list.map(t=>t.id),
-    winnerTeamId:list[winIdx].id,
-    winnerPlayerSeq:state.currentSeq
-  };
-  state.updatedAt=Date.now();
-  lastSpinId=spinId;
-  renderAll();
-  executeWheelSpinAnimation(state.wheel);
-  broadcast();
+    isResolving=true;
+    wheelWinner={teamId:winner.id,playerSeq:state.currentSeq};
+    $("#wheelPtr").classList.add("pop");
+    setTimeout(()=>$("#wheelPtr").classList.remove("pop"),300);
+    renderWheelPanel();
+    fxBid();
+
+    // Auto-trigger MARK SOLD after brief pause so everyone sees the winning slice
+    setTimeout(()=>{
+      isResolving=false;
+      markSold(winner.id,true);
+    },950);
+  },3950);
 }
 
-/* ---------- Random Draw Roulette Animation ---------- */
-function runRoulette(targetSeq,poolSnapshot,onDone){
-  rollingNow=true;
-  $("#randBtn").disabled=true;
-  $("#rouletteOverlay").hidden=false;
-  const pool=(poolSnapshot&&poolSnapshot.length)?poolSnapshot:[targetSeq];
-  let step=0;const totalSteps=16;
-  const iv=setInterval(()=>{
-    step++;
-    if(step<totalSteps){
-      const rnd=pool[Math.floor(cryptoRand()*pool.length)];
-      $("#rouletteNum").textContent=`#${rnd}`;
-      beep(380+step*18,0.03,"triangle",0.04);
-    }else{
-      clearInterval(iv);
-      $("#rouletteNum").textContent=`#${targetSeq}`;
-      $("#rouletteSub").textContent=`Player #${targetSeq} Selected!`;
-      playBidFx();
-      setTimeout(()=>{
-        $("#rouletteOverlay").hidden=true;
-        $("#rouletteSub").textContent="Selecting randomly…";
-        rollingNow=false;
-        if(onDone)onDone();
-      },720);
-    }
-  },65);
-}
-function pickRandomPlayer(){
-  if(rollingNow||isSpinning)return;
-  ensurePoolInitialized();
-  if(!state.remainingPool.length)return;
-  const poolSnap=state.remainingPool.slice();
-  const idx=Math.floor(cryptoRand()*state.remainingPool.length);
-  const seq=state.remainingPool.splice(idx,1)[0];
-  if(!state.drawn.includes(seq))state.drawn.push(seq);
-  const rollId=Date.now();
-  lastRollId=rollId;
-  state.randomRoll={id:rollId,targetSeq:seq,pool:poolSnap.slice(0,25)};
-  state.currentSeq=seq;
-  state.currentBid=0;
-  state.leadingTeamId=null;
-  state.bidHistory=[];
-  state.wheel={...state.wheel,open:false,winnerTeamId:null};
-  state.updatedAt=Date.now();
-  broadcast();
-  runRoulette(seq,poolSnap,()=>renderAll());
-}
+/* ---------- Rendering ---------- */
+function renderWheelPanel(){
+  const list=getWheelList();
+  const status=$("#wheelStatus");
+  const hub=$("#wheelHub");
 
-/* ---------- Wheel Team Selector Modal ---------- */
-function renderWheelTeamModal(hint,isErr){
-  const list=getWheelTeams();
-  const selSet=new Set(list.map(t=>t.id));
-  $("#teamList").innerHTML=state.teams.map(t=>`<div class="team-row ${selSet.has(t.id)?"active":""}">
-    <input type="checkbox" data-id="${t.id}" ${selSet.has(t.id)?"checked":""}>
-    <span class="team-dot" style="background:${esc(t.color)}"></span>
-    <input class="team-name-in" type="text" data-id="${t.id}" value="${esc(t.name)}" maxlength="30">
-  </div>`).join("");
-  const h=$("#teamHint");
-  h.textContent=hint||`${selSet.size} of ${state.teams.length} teams selected (min 2)`;
-  h.className="team-hint"+(isErr?" err":"");
-}
-$("#teamList").addEventListener("change",e=>{
-  if(e.target.type!=="checkbox")return;
-  const id=Number(e.target.dataset.id);
-  const cur=new Set(getWheelTeams().map(t=>t.id));
-  if(!e.target.checked&&cur.size<=2){
-    e.target.checked=true;
-    renderWheelTeamModal("At least 2 teams must stay selected.",true);
-    return;
+  if(isSpinning){
+    hub.disabled=true;
+    status.className="wheel-status";
+    status.textContent="Spinning…";
+  }else if(wheelWinner&&wheelWinner.playerSeq===state.currentSeq){
+    hub.disabled=true;
+    const wt=state.teams.find(t=>t.id===wheelWinner.teamId);
+    status.className="wheel-status won";
+    status.innerHTML=`Winner${isResolving?" (Assigning…)":" — Marked Sold"}<span class="wname">${esc(wt?wt.name:"Team")}</span>`;
+  }else if(list.length>=2){
+    hub.disabled=false;
+    status.className="wheel-status";
+    status.textContent=`${list.length} teams tied at ${fmt(state.currentBid)} — tap SPIN`;
+  }else{
+    hub.disabled=true;
+    status.className="wheel-status";
+    status.textContent="Match 2+ teams at the same bid to spin.";
   }
-  if(e.target.checked)cur.add(id);else cur.delete(id);
-  state.wheel={...state.wheel,teamIds:Array.from(cur)};
-  state.teams=state.teams.map(t=>({...t,active:cur.has(t.id)}));
-  state.updatedAt=Date.now();
-  renderWheelTeamModal();
   drawWheel();
-  broadcast();
-});
-$("#teamList").addEventListener("input",e=>{
-  if(!e.target.classList.contains("team-name-in"))return;
-  const id=Number(e.target.dataset.id);
-  const t=state.teams.find(x=>x.id===id);
-  if(t){t.name=e.target.value;state.updatedAt=Date.now();drawWheel();renderFormations();broadcast()}
-});
-
-/* ---------- Incoming Sync Handler ---------- */
-function applyIncomingState(next){
-  if(!next||typeof next!=="object")return;
-  state=Object.assign(defaultState(),next);
-  saveLocalState();
-
-  const act=state.lastAction;
-  if(act&&act.ts>lastActionTs){
-    lastActionTs=act.ts;
-    if(act.type==="bid")playBidFx();
-    if(act.type==="sold"){playSoldFx();launchConfetti(act.color)}
-    if(act.type==="unsold")playUnsoldFx();
-  }
-
-  if(state.wheel?.spinId&&state.wheel.spinId>lastSpinId){
-    lastSpinId=state.wheel.spinId;
-    renderAll();
-    executeWheelSpinAnimation(state.wheel);
-    return;
-  }
-
-  if(state.randomRoll?.id&&state.randomRoll.id>lastRollId){
-    lastRollId=state.randomRoll.id;
-    runRoulette(state.randomRoll.targetSeq,state.randomRoll.pool,()=>renderAll());
-    return;
-  }
-
-  renderAll();
 }
 
-if(bus){
-  bus.onmessage=e=>{
-    if(e.data?.type==="STATE")applyIncomingState(e.data.state);
-    if(e.data?.type==="PLAYERS"&&Array.isArray(e.data.players)&&e.data.players.length){
-      sheetPlayers=e.data.players;
-      loadError="";
-      ensurePoolInitialized();
-      renderAll();
+function renderLive(){
+  const list=activePlayers(),total=list.length;
+  syncPool();
+  const cp=curPlayer();
+  const soldInfo=cp?state.sold[cp.key]:null;
+  const isUnsold=cp?Boolean(state.unsold[cp.key]):false;
+  const locked=Boolean(!cp||soldInfo||isUnsold||isSpinning||isResolving);
+  const tied=tiedTeams();
+
+  // Top action bar
+  $("#seqTot").textContent=`/ ${total}`;
+  if(document.activeElement!==$("#seqIn"))$("#seqIn").value=state.currentSeq;
+  $("#seqIn").max=total;
+  $("#prevBtn").disabled=state.currentSeq<=0||isSpinning||isResolving;
+  $("#nextBtn").disabled=state.currentSeq>=total||isSpinning||isResolving;
+  $("#randCnt").textContent=state.remainingPool.length;
+  $("#randBtn").disabled=!state.remainingPool.length||isSpinning||isResolving||rolling;
+  $("#undoBidBtn").hidden=!(cp&&!soldInfo&&!isUnsold&&state.bidHistory.length>0);
+  $("#undoBidBtn").disabled=isSpinning||isResolving;
+
+  const unsoldBtn=$("#unsoldBtn");
+  const cta=$("#primaryCta");
+  cta.className="btn sold-cta";
+  if(soldInfo){
+    unsoldBtn.disabled=true;
+    cta.classList.add("ghost");
+    cta.disabled=isSpinning||isResolving;
+    cta.textContent="↩ Undo Sale";
+    cta.dataset.mode="undoSale";
+  }else if(isUnsold){
+    unsoldBtn.disabled=true;
+    cta.classList.add("ghost");
+    cta.disabled=false;
+    cta.textContent="↩ Restore";
+    cta.dataset.mode="undoUnsold";
+  }else if(!cp){
+    unsoldBtn.disabled=true;
+    cta.classList.add("green");
+    cta.disabled=true;
+    cta.textContent="Mark Sold";
+    cta.dataset.mode="";
+  }else if(tied.length>=2){
+    unsoldBtn.disabled=isSpinning||isResolving;
+    cta.classList.add("gold","pulse");
+    cta.disabled=isSpinning||isResolving;
+    cta.textContent=`Spin Tie (${tied.length})`;
+    cta.dataset.mode="spin";
+  }else if(tied.length===1){
+    unsoldBtn.disabled=isSpinning||isResolving;
+    cta.classList.add("green");
+    cta.disabled=isSpinning||isResolving;
+    cta.textContent=`Sold · ${tied[0].name}`;
+    cta.dataset.mode="sell";
+  }else{
+    unsoldBtn.disabled=isSpinning||isResolving;
+    cta.classList.add("green");
+    cta.disabled=true;
+    cta.textContent="Mark Sold";
+    cta.dataset.mode="";
+  }
+
+  // Player Card / Slide 0
+  if(!cp){
+    $("#cardSlot").innerHTML=`<div class="slide0">
+      <img src="logo.jpg" alt="Mali Premium League Season 2">
+      <div class="s0-chips">
+        <span>${total} ${state.useDemo?"Demo ":""}Players</span>
+        <span>${state.teams.length} Teams</span>
+        <span>${state.remainingPool.length} Undrawn</span>
+        <span>Base ${esc(fmt(state.basePrice))} · +${esc(fmt(state.bidStep))}</span>
+      </div>
+      ${(!total&&loadError)?`<p class="status-pill err">${esc(loadError)}</p>`:""}
+    </div>`;
+  }else{
+    const {p,seq}=cp;
+    const ini=esc(String(p.name||"?").trim().charAt(0).toUpperCase());
+    const photo=p.photo?thumb(p.photo,1000):"";
+    const tags=String(p.style||"").split(",").map(s=>s.trim()).filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join("");
+    const leadTeam=tied.length?tied[tied.length-1]:null;
+    const flashKey=`${seq}_${state.currentBid}_${state.tiedTeamIds.join(",")}`;
+    const shouldFlash=!soldInfo&&!isUnsold&&state.currentBid>0&&flashKey!==lastFlashKey;
+    lastFlashKey=flashKey;
+
+    let stamp="";
+    if(soldInfo){
+      const wt=state.teams.find(t=>String(t.id)===String(soldInfo.teamId));
+      stamp=`<div class="stamp-layer"><div class="stamp sold"><div class="stamp-main">SOLD!</div><div class="stamp-sub">${esc(wt?wt.name:"Team")} · ${esc(fmt(soldInfo.price))}</div></div></div>`;
+    }else if(isUnsold){
+      stamp=`<div class="stamp-layer"><div class="stamp unsold"><div class="stamp-main">UNSOLD</div></div></div>`;
     }
-  };
-}
-window.addEventListener("storage",e=>{
-  if(e.key===STATE_KEY&&e.newValue){
-    try{
-      const next=JSON.parse(e.newValue);
-      if(Number(next.updatedAt)>Number(state.updatedAt||0))applyIncomingState(next);
-    }catch{}
-  }
-  if(e.key===PLAYERS_CACHE_KEY&&e.newValue){
-    try{
-      const cp=JSON.parse(e.newValue);
-      if(Array.isArray(cp)&&cp.length){
-        sheetPlayers=cp;
-        loadError="";
-        ensurePoolInitialized();
-        renderAll();
-      }
-    }catch{}
-  }
-});
+    const toast=(shouldFlash&&lastToast)?`<div class="toast" style="--lead-color:${esc(lastToast.color)}">${esc(lastToast.text)}</div>`:"";
 
-/* ---------- UI Controls ---------- */
-function setSeq(n){
-  if(isSpinning||rollingNow)return;
-  const total=activePlayers().length;
-  const c=Math.max(0,Math.min(total,n));
-  state.currentSeq=c;
-  state.currentBid=0;
-  state.leadingTeamId=null;
-  state.bidHistory=[];
-  state.wheel={...state.wheel,open:false,winnerTeamId:null};
-  state.updatedAt=Date.now();
-  renderAll();
-  broadcast();
+    $("#cardSlot").innerHTML=`<article class="card ${shouldFlash?"flash":""}" style="--lead-color:${esc(leadTeam?leadTeam.color:"#d9b45b")}">
+      <div class="face">
+        <div class="ph">
+          <span class="ser-tag">#${seq}</span>
+          <span class="ini" aria-hidden="true">${ini}</span>
+          ${photo?`<img src="${esc(photo)}" alt="${esc(p.name)}" fetchpriority="high" onerror="this.remove()">`:""}
+          <span class="num">${esc(p.jerseyNum)}</span>
+        </div>
+        <div class="main">
+          <div class="ct"><img class="card-logo" src="logo.jpg" alt="MPL"></div>
+          <div class="body">
+            <h3 class="name">${esc(p.name)}</h3>
+            <div class="tags">${tags}</div>
+            <dl class="facts">
+              <div><dt>Age</dt><dd>${esc(p.age)}</dd></div>
+              <div><dt>Base</dt><dd>${esc(fmt(state.basePrice))}</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="jn">${esc(p.jerseyName)}</div>
+      </div>
+      ${stamp}${toast}
+    </article>`;
+  }
+
+  // Bid Strip
+  const displayAmt=soldInfo?soldInfo.price:(state.currentBid>0?state.currentBid:state.basePrice);
+  $("#bidLbl").textContent=soldInfo?"Sold Price":state.currentBid>0?(tied.length>=2?`Tied Bid (${tied.length})`:"Current Bid"):"Base Price";
+  $("#bidAmt").textContent=fmt(displayAmt);
+  $("#bidStrip").style.setProperty("--lead-color",tied.length===1?tied[0].color:(tied.length>=2?"#f3e0a2":"#d9b45b44"));
+
+  const lc=$("#leadChips");
+  if(soldInfo){
+    const wt=state.teams.find(t=>String(t.id)===String(soldInfo.teamId));
+    lc.innerHTML=`<span class="lchip" style="--tc:${esc(wt?wt.color:"#16803d")}">${esc(wt?wt.name:"Team")}</span>`;
+  }else if(isUnsold){
+    lc.innerHTML=`<span class="lchip idle">Unsold</span>`;
+  }else if(tied.length){
+    lc.innerHTML=tied.map(t=>`<span class="lchip" style="--tc:${esc(t.color)}">${esc(t.name)}</span>`).join("");
+  }else{
+    lc.innerHTML=`<span class="lchip idle">No bids yet</span>`;
+  }
+
+  $("#exactBidBtn").disabled=locked||tied.length!==1;
+  $("#resetBidBtn").disabled=locked||state.currentBid===0;
+
+  // Team Bidding Grid
+  const cur=Number(state.currentBid)||0;
+  const base=Number(state.basePrice)||0;
+  const step=Number(state.bidStep)||100;
+  $("#teamBidGrid").innerHTML=state.teams.map(t=>{
+    const st=teamStats(t);
+    const inTie=state.tiedTeamIds.includes(t.id);
+    const target=cur===0?base:(inTie?cur+step:cur);
+    let actLabel,disabled=locked;
+    if(st.empty<=0){actLabel="FULL";disabled=true}
+    else if(locked){actLabel="—"}
+    else if(target>st.maxBid){actLabel=`MAX ${fmt(st.maxBid)}`;disabled=true}
+    else if(cur===0){actLabel=`BID ${fmt(base)}`}
+    else if(inTie){actLabel=`RAISE ${fmt(target)}`}
+    else{actLabel=`MATCH ${fmt(cur)}`}
+
+    return `<button class="tb ${inTie?"active":""}" type="button" data-bid="${t.id}" style="--tc:${esc(t.color)}" ${disabled?"disabled":""}>
+      <div class="tb-top">
+        <span class="tb-name">${esc(t.name)}</span>
+        <span class="tb-act">${esc(actLabel)}</span>
+      </div>
+      <div class="tb-meta">${esc(fmt(st.remaining))} · ${st.bought}/${st.maxSquad} · Max ${esc(fmt(st.maxBid))}</div>
+    </button>`;
+  }).join("");
+
+  // Right Sidebar tabs & content
+  $("#sideTeamsBtn").classList.toggle("on",sideTab==="teams");
+  const wBtn=$("#sideWheelBtn");
+  wBtn.classList.toggle("on",sideTab==="wheel");
+  wBtn.classList.toggle("alert",tied.length>=2&&sideTab!=="wheel");
+  wBtn.textContent=tied.length>=2?`Spinner (${tied.length})`:"Spinner";
+  $("#sideTeams").hidden=sideTab!=="teams";
+  $("#sideWheel").hidden=sideTab!=="wheel";
+
+  // Live team-wise player list
+  $("#sideTeams").innerHTML=state.teams.map(t=>{
+    const st=teamStats(t);
+    const pct=st.budget>0?Math.min(100,Math.round((st.remaining/st.budget)*100)):0;
+    const isAct=state.tiedTeamIds.includes(t.id);
+    return `<div class="st-card ${isAct?"active":""}" style="--tc:${esc(t.color)}">
+      <div class="st-hd">
+        <span class="st-name">${esc(t.name)}</span>
+        <span class="st-purse">${esc(fmt(st.remaining))}</span>
+      </div>
+      <div class="st-bar"><i style="width:${pct}%"></i></div>
+      <div class="st-sub"><span>${st.bought}/${st.maxSquad} players</span><span>Max: ${esc(fmt(st.maxBid))}</span></div>
+      ${st.roster.length
+        ?`<div class="st-players">${st.roster.map(r=>`<span class="st-p">#${r.seq} ${esc(r.player.name)} <b>${esc(fmt(r.price))}</b></span>`).join("")}</div>`
+        :`<div class="st-empty">No players yet</div>`}
+    </div>`;
+  }).join("");
+
+  if(sideTab==="wheel")renderWheelPanel();
 }
-$("#startAuctionBtn").onclick=()=>{
-  state.started=true;
-  state.updatedAt=Date.now();
-  ensurePoolInitialized();
+
+function renderTeamsTab(){
+  const totalSold=Object.keys(state.sold||{}).length;
+  $("#teamsHdr").textContent=`${state.teams.length} Teams · ${totalSold}/${activePlayers().length} Sold`;
+  const rl=state.roleLimits||{};
+  $("#teamsFullGrid").innerHTML=state.teams.map(t=>{
+    const st=teamStats(t);
+    const role=(lbl,k)=>{
+      const have=st.roles[k]||0,min=Number(rl[k])||0;
+      return `<span class="rpill ${min>0&&have<min?"warn":""}">${lbl} ${have}${min>0?`/${min}`:""}</span>`;
+    };
+    return `<div class="tf" style="--tc:${esc(t.color)}">
+      <div class="tf-hd">
+        <h3>${esc(t.name)}</h3>
+        <span class="tag ${st.empty<=0?"sold":"avail"}">${st.empty<=0?"Full":`${st.empty} left`}</span>
+      </div>
+      <div class="tf-stats">
+        <div><div class="stat-l">Remaining</div><div class="stat-v">${esc(fmt(st.remaining))}</div></div>
+        <div><div class="stat-l">Max Bid</div><div class="stat-v">${esc(fmt(st.maxBid))}</div></div>
+        <div><div class="stat-l">Squad</div><div class="stat-v">${st.bought}/${st.maxSquad}</div></div>
+      </div>
+      <div class="tf-roles">${role("BAT","Batting")}${role("BOWL","Bowling")}${role("AR","All-Rounder")}${role("WK","Wicketkeeper")}</div>
+      <div class="tf-list">
+        ${st.roster.length?`<table>${st.roster.map(r=>`<tr>
+          <td><b>#${r.seq}</b> ${esc(r.player.name)}</td>
+          <td style="text-align:right;font-weight:700;white-space:nowrap">${esc(fmt(r.price))}</td>
+          <td style="text-align:right;width:44px"><button class="link-del" type="button" data-refund="${esc(r.key)}">Undo</button></td>
+        </tr>`).join("")}</table>`:`<p style="opacity:.55;font-size:.82rem">No players bought yet.</p>`}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderPlayersTab(){
+  const list=activePlayers(),q=$("#pSearch").value.trim().toLowerCase(),f=$("#pFilter").value;
+  syncPool();
+  const remSet=new Set(state.remainingPool);
+  const rows=list.map((p,i)=>({seq:i+1,p,k:pKey(p,i+1)})).filter(({seq,p,k})=>{
+    if(f==="REM"&&!remSet.has(seq))return false;
+    if(f==="SOLD"&&!state.sold[k])return false;
+    if(f==="UNSOLD"&&!state.unsold[k])return false;
+    if(q&&![p.name,p.mobile,p.style,p.jerseyNum,p.jerseyName].some(v=>String(v||"").toLowerCase().includes(q)))return false;
+    return true;
+  });
+  $("#playersTblWrap").innerHTML=rows.length?`<table class="tbl">
+    <thead><tr><th>#</th><th>Photo</th><th>Name</th><th>Style</th><th>Jersey</th><th>Status</th><th></th></tr></thead>
+    <tbody>${rows.map(({seq,p,k})=>{
+      const s=state.sold[k],u=state.unsold[k];
+      const wt=s?state.teams.find(t=>String(t.id)===String(s.teamId)):null;
+      const st=s?`<span class="tag sold">${esc(wt?wt.name:"Team")} · ${esc(fmt(s.price))}</span>`:u?`<span class="tag unsold">Unsold</span>`:`<span class="tag avail">${remSet.has(seq)?"Pending":"Drawn"}</span>`;
+      return `<tr>
+        <td><b>${seq}</b></td>
+        <td>${p.photo?`<img class="thumb" src="${esc(thumb(p.photo,80))}" loading="lazy">`:""}</td>
+        <td><b>${esc(p.name)}</b></td>
+        <td>${esc(p.style)}</td>
+        <td>#${esc(p.jerseyNum)} ${esc(p.jerseyName)}</td>
+        <td>${st}</td>
+        <td><button class="btn dark" style="padding:4px 10px;font-size:.76rem" data-jump="${seq}" type="button">Show</button></td>
+      </tr>`;
+    }).join("")}</tbody></table>`:`<p style="padding:18px;text-align:center;opacity:.6">No players found.</p>`;
+}
+
+function renderSetupTab(){
+  $("#teList").innerHTML=state.teams.map((t,i)=>`<div class="te-row">
+    <input type="color" data-c="${i}" value="${esc(t.color)}">
+    <input type="text" data-n="${i}" value="${esc(t.name)}" maxlength="30" placeholder="Team ${i+1}">
+    <input type="number" data-b="${i}" value="${t.budget!=null?t.budget:""}" placeholder="Default (${state.globalBudget})" min="0" step="100">
+    <button class="btn light" type="button" data-del="${i}" style="padding:6px 10px" ${state.teams.length<=2?"disabled":""}>✕</button>
+  </div>`).join("");
+  $("#inCur").value=state.currency;
+  $("#inBudget").value=state.globalBudget;
+  $("#inBase").value=state.basePrice;
+  $("#inStep").value=state.bidStep;
+  $("#inMaxSquad").value=state.maxSquad;
+  $("#inReserve").value=state.reservePrice;
+  $("#inEnforce").checked=Boolean(state.enforceReserve);
+  const rl=state.roleLimits||{};
+  $("#minBat").value=rl.Batting||0;$("#minBowl").value=rl.Bowling||0;$("#minAR").value=rl["All-Rounder"]||0;$("#minWK").value=rl.Wicketkeeper||0;
+  $("#demoBtn").textContent=state.useDemo?"Use Sheet Players":"Try 12 Demo Players";
+  $("#cloudNote").textContent=(!CONFIG.API||CONFIG.API.includes("PASTE_"))?"Local browser mode (paste auction_code.gs URL in CONFIG.API to load sheet & sync).":"Connected to Apps Script backend.";
+}
+
+function renderAll(){
+  const list=activePlayers(),chip=$("#loadChip"),rb=$("#landingRetryBtn");
+  if(list.length){
+    chip.className="status-pill";
+    chip.innerHTML=`<span class="dot"></span> ${list.length} ${state.useDemo?"Demo ":""}Players · ${state.teams.length} Teams`;
+    rb.hidden=true;
+  }else if(loadError){
+    chip.className="status-pill err";
+    chip.innerHTML=`<span class="dot err"></span> ${esc(loadError)}`;
+    rb.hidden=false;
+  }else if(loadingPlayers){
+    chip.className="status-pill";
+    chip.innerHTML=`<span class="dot wait"></span> Loading players…`;
+    rb.hidden=true;
+  }
+
+  if(!$("#tab-live").hidden)renderLive();
+  if(!$("#tab-teams").hidden)renderTeamsTab();
+  if(!$("#tab-players").hidden)renderPlayersTab();
+  if(!$("#tab-setup").hidden)renderSetupTab();
+}
+
+/* ---------- Events ---------- */
+$("#startBtn").onclick=()=>{
+  state.started=true;saveState();
+  $("#landing").hidden=true;$("#shell").hidden=false;
   renderAll();
-  broadcast();
   if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
 };
-$("#exitAuctionBtn").onclick=()=>{
-  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
-  $("#auctionShell").hidden=true;
-  $("#landing").hidden=false;
+$("#landingRetryBtn").onclick=()=>loadRemote(true);
+$("#reloadBtn").onclick=()=>loadRemote(true);
+
+$("#navTabs").onclick=e=>{
+  const b=e.target.closest("[data-tab]");if(!b)return;
+  const tab=b.dataset.tab;
+  document.querySelectorAll("#navTabs button").forEach(x=>x.classList.toggle("on",x===b));
+  ["live","teams","players","setup"].forEach(t=>$("#tab-"+t).hidden=t!==tab);
+  renderAll();
 };
-$("#retryLoadBtn").onclick=()=>loadPlayersAndTeams(true);
-$("#reloadPlayersBtn").onclick=()=>loadPlayersAndTeams(true);
+
 $("#soundBtn").onclick=()=>{
   soundOn=!soundOn;
   $("#soundBtn").classList.toggle("on",soundOn);
-  $("#soundBtn").textContent=soundOn?"🔊 Sound On":"🔇 Sound Off";
-  if(soundOn)beep(660,0.08,"triangle",0.08);
+  $("#soundBtn").textContent=soundOn?"🔊 On":"🔇 Off";
+  if(soundOn)beep(660,0.07,"triangle",0.07);
 };
-$("#prevSeq").onclick=()=>setSeq(state.currentSeq-1);
-$("#nextSeq").onclick=()=>setSeq(state.currentSeq+1);
-$("#randBtn").onclick=pickRandomPlayer;
-$("#wheelToggleBtn").onclick=()=>{
-  state.wheel={...state.wheel,open:!state.wheel?.open};
-  state.updatedAt=Date.now();
-  renderAll();
-  broadcast();
+$("#fsBtn").onclick=()=>{
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
 };
-$("#closeWheelBtn").onclick=()=>{
-  state.wheel={...state.wheel,open:false};
-  state.updatedAt=Date.now();
-  renderAll();
-  broadcast();
-};
-$("#wheelHub").onclick=triggerLocalSpin;
-$("#editWheelBtn").onclick=()=>{renderWheelTeamModal();$("#teamModal").hidden=false};
-$("#teamModalClose").onclick=()=>$("#teamModal").hidden=true;
-$("#teamModalDone").onclick=()=>$("#teamModal").hidden=true;
 
-const seqInput=$("#seqInput");
-seqInput.addEventListener("focus",()=>seqInput.select());
-seqInput.addEventListener("mouseup",e=>e.preventDefault());
-seqInput.onchange=e=>{const v=parseInt(e.target.value,10);setSeq(isNaN(v)?0:v)};
-seqInput.onkeydown=e=>{if(e.key==="Enter")seqInput.blur()};
+$("#prevBtn").onclick=()=>gotoSeq(state.currentSeq-1);
+$("#nextBtn").onclick=()=>gotoSeq(state.currentSeq+1);
+$("#slide0Btn").onclick=()=>gotoSeq(0);
+$("#randBtn").onclick=pickRandom;
+$("#seqIn").addEventListener("focus",e=>e.target.select());
+$("#seqIn").addEventListener("mouseup",e=>e.preventDefault());
+$("#seqIn").onchange=e=>{const v=parseInt(e.target.value,10);gotoSeq(isNaN(v)?0:v)};
 
+$("#undoBidBtn").onclick=undoBid;
+$("#unsoldBtn").onclick=markUnsold;
+$("#primaryCta").onclick=()=>{
+  const m=$("#primaryCta").dataset.mode;
+  if(m==="sell")markSold();
+  else if(m==="spin")spinTieWheel();
+  else if(m==="undoSale")undoSale(curPlayer()?.key);
+  else if(m==="undoUnsold")undoUnsold();
+};
+$("#exactBidBtn").onclick=setExactBid;
+$("#exactBidIn").onkeydown=e=>{if(e.key==="Enter")setExactBid()};
+$("#resetBidBtn").onclick=resetBid;
+
+$("#teamBidGrid").onclick=e=>{const b=e.target.closest("[data-bid]");if(b)bidByTeam(Number(b.dataset.bid))};
+$("#sideTeamsBtn").onclick=()=>{sideTab="teams";renderLive()};
+$("#sideWheelBtn").onclick=()=>{sideTab="wheel";renderLive()};
+$("#wheelHub").onclick=spinTieWheel;
+
+$("#teamsFullGrid").onclick=e=>{
+  const b=e.target.closest("[data-refund]");if(!b)return;
+  if(confirm("Remove player and refund bid?"))undoSale(b.dataset.refund);
+};
+$("#csvBtn").onclick=()=>{
+  const rows=[["Team","Player","Serial #","Jersey #","Style","Price","Remaining Purse"]];
+  state.teams.forEach(t=>{
+    const st=teamStats(t);
+    if(!st.roster.length)rows.push([t.name,"","","","","",st.remaining]);
+    st.roster.forEach(r=>rows.push([t.name,r.player.name,r.seq,r.player.jerseyNum,r.player.style,r.price,st.remaining]));
+  });
+  const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="mpl-auction-results.csv";a.click();
+};
+
+$("#pSearch").oninput=renderPlayersTab;
+$("#pFilter").onchange=renderPlayersTab;
+$("#repoolBtn").onclick=repoolUnsold;
+$("#playersTblWrap").onclick=e=>{
+  const b=e.target.closest("[data-jump]");if(!b)return;
+  gotoSeq(Number(b.dataset.jump));
+  document.querySelector('#navTabs [data-tab="live"]').click();
+};
+
+/* Setup Events */
+$("#addTeamBtn").onclick=()=>{
+  if(state.teams.length>=12)return;
+  const nextId=Math.max(0,...state.teams.map(t=>t.id))+1;
+  state.teams.push({id:nextId,name:`Team ${state.teams.length+1}`,active:true,color:COLORS[state.teams.length%COLORS.length],budget:null});
+  renderSetupTab();
+};
+$("#teList").oninput=e=>{
+  const d=e.target.dataset;
+  if(d.c!=null)state.teams[Number(d.c)].color=e.target.value;
+  if(d.n!=null)state.teams[Number(d.n)].name=e.target.value;
+  if(d.b!=null){const v=parseInt(e.target.value,10);state.teams[Number(d.b)].budget=(!isNaN(v)&&v>0)?v:null}
+};
+$("#teList").onclick=e=>{
+  const b=e.target.closest("[data-del]");if(!b)return;
+  const idx=Number(b.dataset.del),t=state.teams[idx];
+  if(state.teams.length<=2)return;
+  if(teamStats(t).bought>0){alert(`${t.name} owns players. Refund them first.`);return}
+  state.teams.splice(idx,1);
+  renderSetupTab();
+};
+$("#saveTeamsBtn").onclick=async()=>{
+  state.teams.forEach((t,i)=>{t.name=String(t.name||"").trim().slice(0,30)||`Team ${i+1}`;t.active=true});
+  saveState();
+  $("#saveTeamsMsg").textContent="Saved ✓";
+  if(CONFIG.API&&!CONFIG.API.includes("PASTE_")){
+    try{
+      const res=await fetch(CONFIG.API,{method:"POST",body:JSON.stringify({action:"saveTeams",teams:state.teams})});
+      const data=await res.json();
+      $("#saveTeamsMsg").textContent=data.ok?"Saved & synced ✓":"Saved locally";
+    }catch{$("#saveTeamsMsg").textContent="Saved locally"}
+  }
+  setTimeout(()=>$("#saveTeamsMsg").textContent="",2400);
+};
+$("#saveRulesBtn").onclick=()=>{
+  state.currency=$("#inCur").value.trim();
+  state.globalBudget=Math.max(100,parseInt($("#inBudget").value,10)||10000);
+  state.basePrice=Math.max(0,parseInt($("#inBase").value,10)||500);
+  state.bidStep=Math.max(10,parseInt($("#inStep").value,10)||100);
+  state.maxSquad=Math.max(1,parseInt($("#inMaxSquad").value,10)||11);
+  state.reservePrice=Math.max(0,parseInt($("#inReserve").value,10)||0);
+  state.enforceReserve=$("#inEnforce").checked;
+  state.roleLimits={
+    Batting:Math.max(0,parseInt($("#minBat").value,10)||0),
+    Bowling:Math.max(0,parseInt($("#minBowl").value,10)||0),
+    "All-Rounder":Math.max(0,parseInt($("#minAR").value,10)||0),
+    Wicketkeeper:Math.max(0,parseInt($("#minWK").value,10)||0)
+  };
+  saveState();
+  $("#saveRulesMsg").textContent="Saved ✓";
+  setTimeout(()=>$("#saveRulesMsg").textContent="",2000);
+};
+$("#autoSquadBtn").onclick=()=>{
+  const n=activePlayers().length,t=state.teams.length;
+  if(n>0&&t>0)$("#inMaxSquad").value=Math.max(1,Math.floor(n/t));
+};
+$("#demoBtn").onclick=()=>{
+  if(!confirm(state.useDemo?"Switch to Google Sheet players? Current trial bids reset.":"Load 12 demo players? Current trial bids reset."))return;
+  state.useDemo=!state.useDemo;
+  state.sold={};state.unsold={};state.drawn=[];state.remainingPool=[];
+  state.currentSeq=0;state.currentBid=0;state.tiedTeamIds=[];state.bidHistory=[];wheelWinner=null;loadError="";
+  syncPool();saveState();renderAll();
+};
+$("#resetBtn").onclick=()=>{
+  if(!confirm("Reset all bids, sales, unsold marks, and draw history?"))return;
+  state.sold={};state.unsold={};state.drawn=[];state.remainingPool=[];
+  state.currentSeq=0;state.currentBid=0;state.tiedTeamIds=[];state.bidHistory=[];state.lastSaleKey=null;wheelWinner=null;sideTab="teams";
+  syncPool();saveState();renderAll();
+};
+
+/* Keyboard Shortcuts (Auction tab) */
 document.addEventListener("keydown",e=>{
-  if($("#auctionShell").hidden)return;
-  if(["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;
-  if(e.key==="ArrowLeft")setSeq(state.currentSeq-1);
-  if(e.key==="ArrowRight")setSeq(state.currentSeq+1);
+  if($("#shell").hidden||$("#tab-live").hidden)return;
+  if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))return;
+  if(e.key==="ArrowLeft")gotoSeq(state.currentSeq-1);
+  if(e.key==="ArrowRight")gotoSeq(state.currentSeq+1);
+  if(e.key==="r"||e.key==="R")pickRandom();
 });
 
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(state.wheel?.open)drawWheel()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(sideTab==="wheel")drawWheel()});
 
-/* ---------- Load Players & Teams ---------- */
+/* Load Players & Teams */
 try{
   const cp=JSON.parse(localStorage.getItem(PLAYERS_CACHE_KEY)||"null");
   if(Array.isArray(cp)&&cp.length)sheetPlayers=cp;
 }catch{}
 
-async function loadPlayersAndTeams(fresh){
-  isLoadingPlayers=true;
-  loadError="";
-  renderAll();
-
+async function loadRemote(fresh){
+  loadingPlayers=true;loadError="";renderAll();
   if(!CONFIG.API||CONFIG.API.includes("PASTE_")){
-    isLoadingPlayers=false;
-    loadError="Paste your Apps Script Web App URL into CONFIG.API in auction.html.";
-    renderAll();
-    return;
+    loadingPlayers=false;
+    loadError="Paste auction_code.gs URL in CONFIG.API (or try Demo in Setup).";
+    renderAll();return;
   }
-
   try{
     const sep=CONFIG.API.includes("?")?"&":"?";
-    const url=`${CONFIG.API}${sep}mode=admin${fresh?"&fresh=1":""}`;
-    const res=await fetch(url);
+    const res=await fetch(`${CONFIG.API}${sep}mode=admin${fresh?"&fresh=1":""}`);
     if(!res.ok)throw new Error(`HTTP ${res.status} from Apps Script.`);
     const text=await res.text();
     let data;
-    try{data=JSON.parse(text)}catch{
-      throw new Error("Apps Script returned non-JSON. Ensure Web App access is 'Anyone' and URL ends in /exec.");
-    }
+    try{data=JSON.parse(text)}catch{throw new Error("Apps Script returned non-JSON. Set access to 'Anyone' & use /exec URL.")}
     if(!data.ok)throw new Error(data.error||"Failed to load players.");
-
     sheetPlayers=Array.isArray(data.players)?data.players:[];
     if(sheetPlayers.length){
       try{localStorage.setItem(PLAYERS_CACHE_KEY,JSON.stringify(sheetPlayers))}catch{}
-      loadError="";
     }else{
-      loadError=data.warning||"Connected, but 0 player rows were found in the 'Players' tab.";
+      loadError=data.warning||"0 players found in Players tab.";
     }
-
     if(Array.isArray(data.teams)&&data.teams.length>=2&&!state.updatedAt){
       state.teams=data.teams.map((t,i)=>({
         id:t.id||i+1,
         name:String(t.name||`Team ${i+1}`).slice(0,30),
-        active:Boolean(t.active!==false),
-        color:t.color||SLICE_COLORS[i%SLICE_COLORS.length],
+        active:true,
+        color:t.color||COLORS[i%COLORS.length],
         budget:t.budget??null
       }));
     }
-    ensurePoolInitialized();
+    syncPool();
   }catch(err){
-    loadError=err.message||"Network error loading players.";
+    loadError=err.message||"Could not reach Apps Script.";
   }finally{
-    isLoadingPlayers=false;
-    renderAll();
+    loadingPlayers=false;renderAll();
   }
 }
 
 renderAll();
-loadPlayersAndTeams(false);
-setInterval(pollCloudState,2200);
+loadRemote(false);
 </script>
 </body>
 </html>
