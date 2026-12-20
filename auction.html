@@ -17,14 +17,18 @@ body{font:15px/1.4 Barlow,system-ui,sans-serif;color:var(--white);min-height:100
 h1,h2,h3,.d,.num,.name,.jn,.facts dd,.bid-amt,.stamp-main,.wheel-hub,.winner-banner,.roulette-num{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700}
 
 /* Landing Screen (Before Start Auction) */
-.landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;text-align:center;gap:20px}
-.landing-logo{width:min(86vw,440px);max-height:58vh;object-fit:contain;border-radius:26px;border:3px solid var(--gold);box-shadow:0 24px 60px #04160ee6}
+.landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;text-align:center;gap:18px}
+.landing-logo{width:min(86vw,440px);max-height:56vh;object-fit:contain;border-radius:26px;border:3px solid var(--gold);box-shadow:0 24px 60px #04160ee6}
 .landing-sub{font:700 clamp(1.2rem,3vw,1.7rem)/1.1 'Barlow Condensed',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-hi)}
 .start-btn{font:700 clamp(1.55rem,3.5vw,2.1rem) 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(135deg,#c92c23,#8f1812);color:#fff;border:2px solid var(--gold-hi);padding:14px 48px;border-radius:99px;cursor:pointer;box-shadow:0 12px 34px #04160ecc;transition:transform .16s,filter .16s}
 .start-btn:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.08)}
-.status-chip{font-size:.86rem;font-weight:600;color:var(--gold-hi);background:#0a2e20cc;border:1px solid #d9b45b66;padding:5px 16px;border-radius:99px;display:inline-flex;align-items:center;gap:8px}
-.dot-live{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+.status-chip{font-size:.86rem;font-weight:600;color:var(--gold-hi);background:#0a2e20cc;border:1px solid #d9b45b66;padding:6px 16px;border-radius:99px;display:inline-flex;align-items:center;gap:8px;max-width:min(92vw,600px)}
+.status-chip.err{background:#5c1916ee;border-color:#f87171;color:#fee2e2}
+.dot-live{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;flex:none}
 .dot-live.wait{background:#fbbf24;box-shadow:0 0 8px #fbbf24}
+.dot-live.err{background:#f87171;box-shadow:0 0 8px #f87171}
+.retry-btn{font:600 .86rem Barlow,sans-serif;background:#0a2e20;color:var(--gold-hi);border:1px solid #d9b45b88;padding:7px 18px;border-radius:99px;cursor:pointer}
+.retry-btn:hover{background:#18704e;color:#fff}
 
 /* Main Fullscreen Auction Shell */
 .auction-shell{position:fixed;inset:0;display:flex;flex-direction:column;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px)}
@@ -49,6 +53,7 @@ h1,h2,h3,.d,.num,.name,.jn,.facts dd,.bid-amt,.stamp-main,.wheel-hub,.winner-ban
 .slide0 img{height:min(54vh,430px);width:auto;max-width:85vw;object-fit:contain;border-radius:24px;border:3px solid var(--gold);box-shadow:0 22px 58px #04160ee6}
 .slide0 .s0-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .slide0 .s0-meta span{background:#06241acc;border:1px solid #d9b45b66;color:var(--gold-hi);padding:6px 18px;border-radius:99px;font:700 1.05rem 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.s0-err{background:#5c1916ee;border:1px solid #f87171;color:#fee2e2;padding:8px 16px;border-radius:10px;font-size:.86rem;font-weight:600;max-width:520px}
 
 /* Player Card — Strict Non-Overlapping Grid */
 .card-wrap{width:100%;max-width:960px;position:relative;display:flex;flex-direction:column;gap:10px}
@@ -131,7 +136,7 @@ h1,h2,h3,.d,.num,.name,.jn,.facts dd,.bid-amt,.stamp-main,.wheel-hub,.winner-ban
 .role-pills{display:flex;gap:4px;flex-wrap:wrap}
 .role-pills b{font-weight:700;font-size:.66rem;background:#06241a;border:1px solid #d9b45b33;padding:1px 6px;border-radius:6px;color:var(--gold-hi)}
 
-/* Wheel Panel (replaces right sidebar smoothly when opened) */
+/* Wheel Panel */
 .wheel-panel{min-height:0;background:radial-gradient(120% 90% at 50% 0%,#16523a 0%,#092b1e 65%,#051b13 100%);border:2px solid var(--gold);border-radius:20px;padding:14px 16px 16px;box-shadow:0 22px 54px #04160ee6;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;overflow:auto}
 .wheel-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .wheel-title{font:700 1.25rem 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-hi)}
@@ -243,6 +248,7 @@ h1,h2,h3,.d,.num,.name,.jn,.facts dd,.bid-amt,.stamp-main,.wheel-hub,.winner-ban
   <p class="landing-sub">Live Player Auction</p>
   <button class="start-btn" id="startAuctionBtn" type="button">Start Auction</button>
   <p class="status-chip" id="landingStatus"><span class="dot-live wait"></span> Loading players…</p>
+  <button class="retry-btn" id="retryLoadBtn" type="button" hidden>↻ Retry Loading Players</button>
 </section>
 
 <!-- Fullscreen Auction Stage -->
@@ -254,6 +260,7 @@ h1,h2,h3,.d,.num,.name,.jn,.facts dd,.bid-amt,.stamp-main,.wheel-hub,.winner-ban
       <span class="round-badge" id="roundBadge">Round 1</span>
     </div>
     <div class="top-actions">
+      <button class="pill-btn" id="reloadPlayersBtn" type="button" title="Reload players from sheet">↻ Players</button>
       <button class="pill-btn" id="soundBtn" type="button" title="Toggle Sound">🔇 Sound Off</button>
       <button class="pill-btn" id="exitAuctionBtn" type="button">✕ Exit</button>
     </div>
@@ -275,7 +282,7 @@ h1,h2,h3,.d,.num,.name,.jn,.facts dd,.bid-amt,.stamp-main,.wheel-hub,.winner-ban
       <div class="formations-list" id="formationsList"></div>
     </aside>
 
-    <!-- Right Panel: Tie-Breaker Wheel (slides in when needed) -->
+    <!-- Right Panel: Tie-Breaker Wheel -->
     <aside class="wheel-panel" id="wheelPanel" hidden>
       <div class="wheel-head">
         <span class="wheel-title">Tie-Breaker Wheel</span>
@@ -384,13 +391,13 @@ const defaultState=()=>({
   currentBid:0,
   leadingTeamId:null,
   bidHistory:[],
-  sold:{},       // key -> { teamId, price, round }
-  unsold:{},     // key -> true
+  sold:{},
+  unsold:{},
   remainingPool:[],
   drawn:[],
   wheel:{open:false,spinId:0,winIdx:0,frac:0.5,extraSpins:7,teamIds:[],winnerTeamId:null,winnerPlayerSeq:0},
   randomRoll:null,
-  lastAction:null // { type:'bid'|'sold'|'unsold', ts, text, color, seq }
+  lastAction:null
 });
 
 const DEMO_PLAYERS=[
@@ -420,6 +427,8 @@ let soundOn=false;
 let audioCtx=null;
 let rollingNow=false;
 let serverSupported=true;
+let isLoadingPlayers=false;
+let loadError="";
 
 const bus=("BroadcastChannel" in window)?new BroadcastChannel(CHANNEL_NAME):null;
 
@@ -582,7 +591,7 @@ function launchConfetti(color){
   })();
 }
 
-/* ---------- Cloud Sync (Gracefully optional if Code.gs not updated yet) ---------- */
+/* ---------- Cloud Sync ---------- */
 let pushTimer=null;
 function pushCloudState(){
   if(!serverSupported||!CONFIG.API||CONFIG.API.includes("PASTE_"))return;
@@ -626,7 +635,8 @@ function compactStateForCloud(){
 async function pollCloudState(){
   if(!serverSupported||!CONFIG.API||CONFIG.API.includes("PASTE_"))return;
   try{
-    const res=await fetch(`${CONFIG.API}?mode=auctionState`);
+    const sep=CONFIG.API.includes("?")?"&":"?";
+    const res=await fetch(`${CONFIG.API}${sep}mode=auctionState`);
     const data=await res.json();
     if(data.ok&&data.state&&Number(data.state.updatedAt)>Number(state.updatedAt||0)){
       applyIncomingState(data.state);
@@ -688,13 +698,15 @@ function renderStage(){
   $("#randBtn").disabled=rem<=0||rollingNow;
 
   if(state.currentSeq<=0||!list[state.currentSeq-1]){
+    const errNote=(!list.length&&loadError)?`<p class="s0-err">${esc(loadError)}</p>`:"";
     $("#mainStage").innerHTML=`<div class="slide0">
       <img src="logo.jpg" alt="Mali Premium League Season 2 Delhi">
       <div class="s0-meta">
-        <span>${total} Players</span>
+        <span>${total} ${state.useDemo?"Demo ":""}Players</span>
         <span>${state.teams.length} Teams</span>
         <span>${rem} Undrawn</span>
       </div>
+      ${errNote}
     </div>`;
     return;
   }
@@ -779,10 +791,25 @@ function renderStage(){
 
 function renderAll(){
   const list=activePlayers();
+  const statusEl=$("#landingStatus");
+  const retryBtn=$("#retryLoadBtn");
+
   if(list.length){
-    $("#landingStatus").innerHTML=`<span class="dot-live"></span> ${list.length} Players Ready · ${state.teams.length} Teams`;
+    statusEl.classList.remove("err");
+    statusEl.innerHTML=`<span class="dot-live"></span> ${list.length} ${state.useDemo?"Demo ":""}Players Ready · ${state.teams.length} Teams`;
+    retryBtn.hidden=true;
+  }else if(loadError){
+    statusEl.classList.add("err");
+    statusEl.innerHTML=`<span class="dot-live err"></span> ${esc(loadError)}`;
+    retryBtn.hidden=false;
+  }else if(isLoadingPlayers){
+    statusEl.classList.remove("err");
+    statusEl.innerHTML=`<span class="dot-live wait"></span> Loading players from sheet…`;
+    retryBtn.hidden=true;
   }else{
-    $("#landingStatus").innerHTML=`<span class="dot-live wait"></span> Loading players from sheet…`;
+    statusEl.classList.add("err");
+    statusEl.innerHTML=`<span class="dot-live err"></span> 0 players loaded.`;
+    retryBtn.hidden=false;
   }
 
   if(state.started){
@@ -1043,7 +1070,7 @@ function pickRandomPlayer(){
 function renderWheelTeamModal(hint,isErr){
   const list=getWheelTeams();
   const selSet=new Set(list.map(t=>t.id));
-  $("#teamList").innerHTML=state.teams.map((t,i)=>`<div class="team-row ${selSet.has(t.id)?"active":""}">
+  $("#teamList").innerHTML=state.teams.map(t=>`<div class="team-row ${selSet.has(t.id)?"active":""}">
     <input type="checkbox" data-id="${t.id}" ${selSet.has(t.id)?"checked":""}>
     <span class="team-dot" style="background:${esc(t.color)}"></span>
     <input class="team-name-in" type="text" data-id="${t.id}" value="${esc(t.name)}" maxlength="30">
@@ -1082,7 +1109,6 @@ function applyIncomingState(next){
   state=Object.assign(defaultState(),next);
   saveLocalState();
 
-  // Trigger FX when a new event arrives
   const act=state.lastAction;
   if(act&&act.ts>lastActionTs){
     lastActionTs=act.ts;
@@ -1091,7 +1117,6 @@ function applyIncomingState(next){
     if(act.type==="unsold")playUnsoldFx();
   }
 
-  // Trigger wheel spin animation synced to operator
   if(state.wheel?.spinId&&state.wheel.spinId>lastSpinId){
     lastSpinId=state.wheel.spinId;
     renderAll();
@@ -1099,7 +1124,6 @@ function applyIncomingState(next){
     return;
   }
 
-  // Trigger random draw roulette animation synced to operator
   if(state.randomRoll?.id&&state.randomRoll.id>lastRollId){
     lastRollId=state.randomRoll.id;
     runRoulette(state.randomRoll.targetSeq,state.randomRoll.pool,()=>renderAll());
@@ -1110,13 +1134,32 @@ function applyIncomingState(next){
 }
 
 if(bus){
-  bus.onmessage=e=>{if(e.data?.type==="STATE")applyIncomingState(e.data.state)};
+  bus.onmessage=e=>{
+    if(e.data?.type==="STATE")applyIncomingState(e.data.state);
+    if(e.data?.type==="PLAYERS"&&Array.isArray(e.data.players)&&e.data.players.length){
+      sheetPlayers=e.data.players;
+      loadError="";
+      ensurePoolInitialized();
+      renderAll();
+    }
+  };
 }
 window.addEventListener("storage",e=>{
   if(e.key===STATE_KEY&&e.newValue){
     try{
       const next=JSON.parse(e.newValue);
       if(Number(next.updatedAt)>Number(state.updatedAt||0))applyIncomingState(next);
+    }catch{}
+  }
+  if(e.key===PLAYERS_CACHE_KEY&&e.newValue){
+    try{
+      const cp=JSON.parse(e.newValue);
+      if(Array.isArray(cp)&&cp.length){
+        sheetPlayers=cp;
+        loadError="";
+        ensurePoolInitialized();
+        renderAll();
+      }
     }catch{}
   }
 });
@@ -1148,6 +1191,8 @@ $("#exitAuctionBtn").onclick=()=>{
   $("#auctionShell").hidden=true;
   $("#landing").hidden=false;
 };
+$("#retryLoadBtn").onclick=()=>loadPlayersAndTeams(true);
+$("#reloadPlayersBtn").onclick=()=>loadPlayersAndTeams(true);
 $("#soundBtn").onclick=()=>{
   soundOn=!soundOn;
   $("#soundBtn").classList.toggle("on",soundOn);
@@ -1189,39 +1234,64 @@ document.addEventListener("keydown",e=>{
 
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(state.wheel?.open)drawWheel()});
 
-/* ---------- Load Players & Poll ---------- */
+/* ---------- Load Players & Teams ---------- */
 try{
   const cp=JSON.parse(localStorage.getItem(PLAYERS_CACHE_KEY)||"null");
   if(Array.isArray(cp)&&cp.length)sheetPlayers=cp;
 }catch{}
 
-async function loadPlayersAndTeams(){
-  if(!CONFIG.API||CONFIG.API.includes("PASTE_")){renderAll();return}
+async function loadPlayersAndTeams(fresh){
+  isLoadingPlayers=true;
+  loadError="";
+  renderAll();
+
+  if(!CONFIG.API||CONFIG.API.includes("PASTE_")){
+    isLoadingPlayers=false;
+    loadError="Paste your Apps Script Web App URL into CONFIG.API in auction.html.";
+    renderAll();
+    return;
+  }
+
   try{
-    const res=await fetch(`${CONFIG.API}?mode=admin`);
-    const data=await res.json();
-    if(data.ok){
-      sheetPlayers=data.players||[];
-      try{localStorage.setItem(PLAYERS_CACHE_KEY,JSON.stringify(sheetPlayers))}catch{}
-      if(Array.isArray(data.teams)&&data.teams.length>=2&&!state.updatedAt){
-        state.teams=data.teams.map((t,i)=>({
-          id:t.id||i+1,
-          name:String(t.name||`Team ${i+1}`).slice(0,30),
-          active:Boolean(t.active!==false),
-          color:t.color||SLICE_COLORS[i%SLICE_COLORS.length],
-          budget:t.budget??null
-        }));
-      }
-      ensurePoolInitialized();
-      renderAll();
+    const sep=CONFIG.API.includes("?")?"&":"?";
+    const url=`${CONFIG.API}${sep}mode=admin${fresh?"&fresh=1":""}`;
+    const res=await fetch(url);
+    if(!res.ok)throw new Error(`HTTP ${res.status} from Apps Script.`);
+    const text=await res.text();
+    let data;
+    try{data=JSON.parse(text)}catch{
+      throw new Error("Apps Script returned non-JSON. Ensure Web App access is 'Anyone' and URL ends in /exec.");
     }
-  }catch{
+    if(!data.ok)throw new Error(data.error||"Failed to load players.");
+
+    sheetPlayers=Array.isArray(data.players)?data.players:[];
+    if(sheetPlayers.length){
+      try{localStorage.setItem(PLAYERS_CACHE_KEY,JSON.stringify(sheetPlayers))}catch{}
+      loadError="";
+    }else{
+      loadError=data.warning||"Connected, but 0 player rows were found in the 'Players' tab.";
+    }
+
+    if(Array.isArray(data.teams)&&data.teams.length>=2&&!state.updatedAt){
+      state.teams=data.teams.map((t,i)=>({
+        id:t.id||i+1,
+        name:String(t.name||`Team ${i+1}`).slice(0,30),
+        active:Boolean(t.active!==false),
+        color:t.color||SLICE_COLORS[i%SLICE_COLORS.length],
+        budget:t.budget??null
+      }));
+    }
+    ensurePoolInitialized();
+  }catch(err){
+    loadError=err.message||"Network error loading players.";
+  }finally{
+    isLoadingPlayers=false;
     renderAll();
   }
 }
 
 renderAll();
-loadPlayersAndTeams();
+loadPlayersAndTeams(false);
 setInterval(pollCloudState,2200);
 </script>
 </body>
