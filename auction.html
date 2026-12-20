@@ -23,7 +23,7 @@ body{
   color:var(--white);
   background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px) fixed;
 }
-.cond,h1,h2,h3,.num,.name,.jn,.facts dd,.bid-amt,.stamp-main,.wheel-hub,.roulette-num,.stat-v{
+h1,h2,h3,.num,.name,.jn,.facts dd,.bid-amt,.stamp-main,.wheel-hub,.roulette-num,.stat-v,.tb-name{
   font-family:'Barlow Condensed','Arial Narrow',sans-serif;
   font-weight:700;
 }
@@ -59,29 +59,34 @@ button,input,select{font:inherit}
 /* App Shell */
 .shell{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden}
 .topbar{
-  flex:none;height:52px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  flex:none;height:48px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;
   background:#051e15f2;border-bottom:1px solid var(--line);z-index:40;
 }
-.brand{display:flex;align-items:center;gap:9px;min-width:0}
-.brand img{height:34px;border-radius:6px;border:1px solid var(--gold)}
-.brand span{font:700 1.2rem 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-hi);white-space:nowrap}
-.nav-tabs{display:flex;gap:4px;background:#04160e;padding:3px;border-radius:10px;border:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand img{height:32px;border-radius:6px;border:1px solid var(--gold)}
+.brand span{font:700 1.15rem 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-hi);white-space:nowrap}
+.nav-tabs{display:flex;gap:3px;background:#04160e;padding:3px;border-radius:10px;border:1px solid var(--line)}
 .nav-tabs button{
-  border:0;background:none;color:var(--white);padding:6px 14px;border-radius:7px;
-  font-weight:600;font-size:.86rem;cursor:pointer;white-space:nowrap;
+  border:0;background:none;color:var(--white);padding:5px 13px;border-radius:7px;
+  font-weight:600;font-size:.84rem;cursor:pointer;white-space:nowrap;
 }
 .nav-tabs button.on{background:var(--gold-hi);color:var(--ink)}
 .top-right{display:flex;align-items:center;gap:6px;flex:none}
+.sync-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;
+  border:1px solid var(--line);background:#04160e;color:var(--gold-hi);
+  font-size:.75rem;font-weight:600;white-space:nowrap;cursor:pointer;
+}
 .icon-btn{
   border:1px solid var(--line);background:#0a2e20;color:var(--gold-hi);
-  padding:5px 11px;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap;
+  padding:4px 10px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap;
 }
 .icon-btn:hover{background:#18704e;color:#fff}
 .icon-btn.on{background:var(--gold-hi);color:var(--ink)}
 
 /* Generic Buttons */
 .btn{
-  border:0;border-radius:8px;padding:7px 13px;font-weight:700;font-size:.84rem;
+  border:0;border-radius:8px;padding:6px 12px;font-weight:700;font-size:.82rem;
   cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;
   white-space:nowrap;transition:filter .12s,transform .1s;
 }
@@ -95,64 +100,67 @@ button,input,select{font:inherit}
 .btn.ghost{background:#0a2e20;color:var(--gold-hi);border:1px solid var(--line)}
 .btn.light{background:#fff;color:var(--ink);border:1px solid #0e1f1726}
 
-/* Live Tab Sticky Action Bar — MARK SOLD always at top */
+/* Pinned Top Action Bar — MARK SOLD always at top */
 .action-bar{
-  flex:none;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  flex:none;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
   background:#07271ce8;border-bottom:1px solid var(--line);z-index:35;flex-wrap:wrap;
 }
 .ab-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .step-btn{
-  width:34px;height:34px;border-radius:8px;border:1px solid var(--line);
+  width:32px;height:32px;border-radius:8px;border:1px solid var(--line);
   background:#0f4a33;color:var(--gold-hi);font-weight:700;cursor:pointer;
 }
 .step-btn:disabled{opacity:.35;cursor:not-allowed}
 .seq-box{display:flex;align-items:center;gap:4px;font-weight:600;color:var(--gold-hi)}
 .seq-in{
-  width:52px;height:34px;text-align:center;font:700 1.15rem 'Barlow Condensed',sans-serif;
+  width:50px;height:32px;text-align:center;font:700 1.1rem 'Barlow Condensed',sans-serif;
   border:1.5px solid var(--gold);border-radius:8px;background:#04160e;color:#fff;
   -moz-appearance:textfield;appearance:textfield;
 }
 .seq-in::-webkit-outer-spin-button,.seq-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.seq-tot{font-size:.82rem;opacity:.8}
-.rand-cnt{background:#0004;border-radius:99px;padding:1px 7px;font-size:.74rem}
+.seq-tot{font-size:.8rem;opacity:.8}
+.rand-cnt{background:#0004;border-radius:99px;padding:1px 6px;font-size:.72rem}
 .sold-cta{
-  min-width:154px;padding:8px 18px;font:700 1.05rem 'Barlow Condensed',sans-serif;
+  min-width:146px;padding:7px 16px;font:700 1rem 'Barlow Condensed',sans-serif;
   letter-spacing:.06em;text-transform:uppercase;border-radius:8px;
 }
 .sold-cta.pulse{animation:ctaPulse 1.1s ease-in-out infinite}
 @keyframes ctaPulse{0%,100%{box-shadow:0 0 0 0 #f3e0a2aa}50%{box-shadow:0 0 0 6px #f3e0a200}}
 
-/* Tab Panels */
+/* View Panes */
 .view-pane{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .scroll-pane{flex:1;min-height:0;overflow-y:auto;padding:16px}
 
-/* LIVE AUCTION WORKSPACE (fits 100vh on desktop with zero scroll) */
+/* LIVE AUCTION WORKSPACE: Row 1 (Card + Spinner), Row 2 (Bid Strip), Row 3 (Full-Width 9-Box Team Row) */
 .live-layout{
-  flex:1;min-height:0;display:grid;
-  grid-template-columns:minmax(0,1fr) 365px;
-  gap:14px;padding:12px 14px;overflow:hidden;
+  flex:1;min-height:0;display:flex;flex-direction:column;
+  gap:8px;padding:10px 12px;overflow:hidden;
 }
-.stage-col{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.stage-row{
+  flex:1;min-height:0;display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(260px,28vw,360px);
+  gap:12px;overflow:hidden;
+}
 
 /* Slide 0 */
+.card-slot{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .slide0{
-  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-  background:#06241a88;border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center;
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:#06241a88;border:1px solid var(--line);border-radius:20px;padding:16px;text-align:center;
 }
-.slide0 img{height:min(46vh,340px);max-width:85%;object-fit:contain;border-radius:20px;border:3px solid var(--gold);box-shadow:0 18px 46px #0009}
-.s0-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.s0-chips span{padding:5px 14px;border-radius:99px;background:#04160e;border:1px solid var(--line);color:var(--gold-hi);font:700 .95rem 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.slide0 img{max-height:74%;max-width:85%;object-fit:contain;border-radius:18px;border:3px solid var(--gold);box-shadow:0 16px 42px #0009}
+.s0-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.s0-chips span{padding:4px 12px;border-radius:99px;background:#04160e;border:1px solid var(--line);color:var(--gold-hi);font:700 .92rem 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}
 
 /* Player Card */
-.card-slot{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 .card{
-  position:relative;display:flex;width:100%;height:100%;max-height:420px;max-width:880px;
+  position:relative;display:flex;width:100%;height:100%;max-height:520px;max-width:1040px;
   padding:3px;border-radius:22px;
   background:linear-gradient(145deg,var(--gold-hi),var(--gold-lo) 35%,var(--gold) 55%,var(--gold-lo));
-  box-shadow:0 16px 38px #04160ecc;
+  box-shadow:0 14px 34px #04160ecc;
 }
 .card.flash{animation:cardFlash .45s ease}
-@keyframes cardFlash{0%{transform:scale(1)}35%{transform:scale(1.015);box-shadow:0 0 0 5px var(--lead-color,var(--gold-hi)),0 18px 42px #000c}100%{transform:scale(1)}}
+@keyframes cardFlash{0%{transform:scale(1)}35%{transform:scale(1.014);box-shadow:0 0 0 5px var(--lead-color,var(--gold-hi)),0 18px 42px #000c}100%{transform:scale(1)}}
 .face{
   position:relative;flex:1;min-height:0;display:grid;
   grid-template-columns:38% 62%;grid-template-rows:1fr auto;
@@ -168,16 +176,16 @@ button,input,select{font:inherit}
 .ser-tag{position:absolute;top:10px;left:10px;z-index:3;padding:2px 10px;border-radius:99px;background:#06241ae6;border:1.5px solid var(--gold);color:var(--gold-hi);font:700 1.05rem 'Barlow Condensed',sans-serif}
 .num{position:absolute;right:14px;bottom:8px;z-index:2;font-size:clamp(3.2rem,6vw,5.4rem);line-height:.84;background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px #000a)}
 .main{grid-area:main;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;position:relative;z-index:1}
-.ct{display:flex;align-items:center;justify-content:space-between;padding:16px 24px 0}
-.card-logo{height:clamp(56px,9vh,88px);width:auto;border-radius:10px;border:1.5px solid var(--gold)}
-.body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px 24px 12px;min-height:0}
-.name{font-size:clamp(1.9rem,3.9vw,3.6rem);line-height:.95;text-transform:uppercase;overflow-wrap:anywhere}
+.ct{display:flex;align-items:center;justify-content:space-between;padding:14px 24px 0}
+.card-logo{height:clamp(54px,9vh,92px);width:auto;border-radius:10px;border:1.5px solid var(--gold)}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px 24px 10px;min-height:0}
+.name{font-size:clamp(2rem,4vw,3.8rem);line-height:.95;text-transform:uppercase;overflow-wrap:anywhere}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.tags span{font-weight:700;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-hi);border:1px solid #d9b45b88;background:#d9b45b18;padding:3px 12px;border-radius:99px}
-.facts{display:flex;gap:22px;margin-top:14px;padding-top:10px;border-top:1px solid #d9b45b44}
+.tags span{font-weight:700;font-size:clamp(.76rem,1.05vw,.95rem);letter-spacing:.08em;text-transform:uppercase;color:var(--gold-hi);border:1px solid #d9b45b88;background:#d9b45b18;padding:3px 12px;border-radius:99px}
+.facts{display:flex;gap:22px;margin-top:12px;padding-top:9px;border-top:1px solid #d9b45b44}
 .facts div{display:flex;align-items:baseline;gap:8px}
 .facts dt{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
-.facts dd{font-size:1.75rem;line-height:1}
+.facts dd{font-size:1.85rem;line-height:1}
 .jn{grid-area:jn;text-align:center;padding:8px 12px 7px;font-size:1.35rem;letter-spacing:.26em;text-transform:uppercase;color:#1e1503;background:linear-gradient(90deg,#b8923f,var(--gold-hi) 50%,#b8923f);z-index:1}
 
 /* Stamps & Toast */
@@ -191,92 +199,87 @@ button,input,select{font:inherit}
 .toast{
   position:absolute;top:12px;right:12px;z-index:12;background:var(--lead-color,var(--ball));color:#fff;
   border:1.5px solid #fffc;padding:5px 14px;border-radius:99px;pointer-events:none;
-  font:700 1.1rem 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  font:700 1.08rem 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;
   animation:toastUp 1.3s ease forwards;
 }
 @keyframes toastUp{0%{opacity:0;transform:translateY(10px) scale(.9)}20%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
 
-/* Bid Strip */
-.bid-strip{
-  flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  padding:8px 14px;border-radius:12px;background:#052017f0;border:1.5px solid var(--lead-color,var(--line));
+/* Right Panel: Spinner ONLY */
+.wheel-side{
+  min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;
+  background:radial-gradient(120% 90% at 50% 0%,#144d36 0%,#072318 68%,#04160e 100%);
+  border:1.5px solid var(--line);border-radius:18px;padding:10px 12px;gap:8px;overflow:hidden;
+  box-shadow:0 14px 34px #04160ecc;
 }
-.bid-main{display:flex;align-items:center;gap:12px;min-width:0}
-.bid-lbl{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi);opacity:.85}
-.bid-amt{font-size:2.1rem;line-height:.95;color:#fff}
-.bid-amt.pop{animation:numPop .26s ease}
-@keyframes numPop{0%{transform:scale(1)}45%{transform:scale(1.18);color:var(--gold-hi)}100%{transform:scale(1)}}
-.lead-chips{display:flex;flex-wrap:wrap;gap:5px}
-.lchip{padding:3px 10px;border-radius:99px;font:700 .95rem 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--tc);border:1px solid #fff8}
-.lchip.idle{background:#0a2e20;color:var(--gold-hi);border-color:var(--line)}
-.bid-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.exact-in{width:84px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:#04160e;color:#fff;font-weight:600}
-
-/* Team Bidding Grid */
-.team-bid-grid{
-  flex:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;
+.wheel-side.tie-active{border-color:var(--gold-hi);box-shadow:0 0 22px #d9b45b44,0 14px 34px #04160ecc}
+.wheel-hdr{
+  flex:none;width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;
+  font:700 1.05rem 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-hi);
 }
-.tb{
-  border:2px solid #ffffff33;background:var(--tc);color:#fff;border-radius:11px;
-  padding:8px 10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;
-  transition:transform .1s,filter .12s,box-shadow .15s;
-}
-.tb:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.09)}
-.tb:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.4)}
-.tb.active{border-color:var(--gold-hi);box-shadow:0 0 0 2px var(--gold-hi)}
-.tb-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.tb-name{font:700 1.18rem/1 'Barlow Condensed',sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb-act{font-size:.66rem;font-weight:700;background:#0007;padding:2px 6px;border-radius:5px;white-space:nowrap;letter-spacing:.04em}
-.tb-meta{font-size:.73rem;opacity:.92;font-weight:600}
-
-/* Right Sidebar: Teams List / Spinner */
-.side{
-  min-height:0;display:flex;flex-direction:column;overflow:hidden;
-  background:#062118f0;border:1.5px solid var(--line);border-radius:16px;
-}
-.side-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px;background:#04160e;border-bottom:1px solid var(--line)}
-.side-tabs button{
-  border:0;border-radius:8px;padding:6px 8px;background:none;color:var(--white);
-  font-weight:700;font-size:.82rem;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;
-}
-.side-tabs button.on{background:var(--gold-hi);color:var(--ink)}
-.side-tabs button.alert{background:var(--ball);color:#fff}
-
-.side-teams{flex:1;min-height:0;overflow-y:auto;padding:8px;display:grid;gap:8px;align-content:start}
-.st-card{background:#0a2e20cc;border:1px solid #d9b45b30;border-left:5px solid var(--tc);border-radius:10px;padding:8px 10px}
-.st-card.active{border-color:var(--tc);background:#104632}
-.st-hd{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-.st-name{font:700 1.15rem/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
-.st-purse{font:700 1.15rem 'Barlow Condensed',sans-serif;color:var(--gold-hi)}
-.st-bar{height:4px;border-radius:99px;background:#04160e;margin:5px 0;overflow:hidden}
-.st-bar i{display:block;height:100%;background:var(--tc)}
-.st-sub{display:flex;justify-content:space-between;font-size:.72rem;opacity:.85;margin-bottom:4px}
-.st-players{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.st-p{font-size:.72rem;background:#04160e;border:1px solid #d9b45b33;padding:2px 7px;border-radius:6px;white-space:nowrap}
-.st-p b{color:var(--gold-hi)}
-.st-empty{font-size:.72rem;opacity:.55}
-
-/* Spinner inside Right Sidebar */
-.side-wheel{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;overflow-y:auto}
-.wheel-wrap{position:relative;width:min(310px,38vh,74vw);height:min(310px,38vh,74vw);display:grid;place-items:center}
-.wheel-ptr{position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:5;width:30px;height:34px;filter:drop-shadow(0 4px 6px #000b);transition:transform .12s}
+.wheel-badge{font:700 .7rem Barlow,sans-serif;padding:2px 8px;border-radius:99px;background:#0a2e20;border:1px solid var(--line);color:var(--gold-hi);letter-spacing:.04em}
+.wheel-badge.hot{background:var(--ball);border-color:#ff9b94;color:#fff}
+.wheel-area{flex:1;min-height:0;width:100%;display:grid;place-items:center;overflow:hidden}
+.wheel-wrap{position:relative;width:240px;height:240px;display:grid;place-items:center;flex:none}
+.wheel-ptr{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:5;width:26px;height:30px;filter:drop-shadow(0 4px 6px #000b);transition:transform .12s}
 .wheel-ptr.pop{transform:translateX(-50%) scale(1.2)}
-.wheel-rotor{width:100%;height:100%;border-radius:50%;filter:drop-shadow(0 10px 22px #0009)}
+.wheel-rotor{width:100%;height:100%;border-radius:50%;filter:drop-shadow(0 8px 18px #0009)}
 .wheel-rotor canvas{width:100%;height:100%;display:block;border-radius:50%}
 .wheel-hub{
-  position:absolute;z-index:4;width:66px;height:66px;border-radius:50%;
-  border:3px solid var(--gold-hi);background:radial-gradient(circle at 35% 30%,#dc382f,#8a1812);
-  color:#fff;font-size:1.1rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
-  box-shadow:0 6px 18px #000b;transition:transform .14s;
+  position:absolute;z-index:4;width:58px;height:58px;border-radius:50%;
+  border:2.5px solid var(--gold-hi);background:radial-gradient(circle at 35% 30%,#dc382f,#8a1812);
+  color:#fff;font-size:1rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;
+  box-shadow:0 5px 16px #000b;transition:transform .14s;
 }
 .wheel-hub:hover:not(:disabled){transform:scale(1.07)}
-.wheel-hub:disabled{opacity:.65;cursor:wait}
+.wheel-hub:disabled{opacity:.6;cursor:wait}
 .wheel-status{
-  width:100%;text-align:center;padding:8px 12px;border-radius:10px;
-  border:1px solid var(--line);background:#04160e;color:var(--gold-hi);font-weight:600;font-size:.86rem;
+  flex:none;width:100%;text-align:center;padding:6px 10px;border-radius:9px;
+  border:1px solid var(--line);background:#04160e;color:var(--gold-hi);font-weight:600;font-size:.78rem;line-height:1.25;
 }
 .wheel-status.won{background:linear-gradient(135deg,#b8923f,var(--gold-hi));color:#1c1404;border-color:#fff6}
-.wheel-status .wname{display:block;font:700 1.65rem/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.wheel-status .wname{display:block;font:700 1.4rem/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase}
+
+/* Compact Bid Strip */
+.bid-strip{
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:6px 12px;border-radius:11px;background:#052017f2;border:1.5px solid var(--lead-color,var(--line));
+}
+.bid-main{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.bid-lbl{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi);opacity:.85;line-height:1.1}
+.bid-amt{font-size:1.85rem;line-height:.95;color:#fff}
+.lead-chips{display:flex;flex-wrap:wrap;gap:5px}
+.lchip{padding:2px 9px;border-radius:99px;font:700 .9rem 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--tc);border:1px solid #fff8}
+.lchip.idle{background:#0a2e20;color:var(--gold-hi);border-color:var(--line)}
+.bid-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.exact-in{width:78px;padding:4px 7px;border-radius:7px;border:1px solid var(--line);background:#04160e;color:#fff;font-weight:600;font-size:.82rem}
+
+/* Full-Width 9-Box Bottom Team Row (compact, multiline, no BID tag) */
+.team-bid-grid{
+  flex:none;width:100%;display:grid;
+  grid-template-columns:repeat(var(--team-cols,9),minmax(0,1fr));
+  gap:6px;
+}
+.tb{
+  min-width:0;border:2px solid #ffffff30;background:var(--tc);color:#fff;border-radius:10px;
+  padding:6px 7px;text-align:center;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  transition:transform .1s,filter .12s,box-shadow .15s;
+}
+.tb:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.1)}
+.tb:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.38)}
+.tb.active{border-color:var(--gold-hi);box-shadow:0 0 0 2px var(--gold-hi),0 5px 14px #0008;transform:translateY(-2px)}
+.tb-name{
+  width:100%;font-size:clamp(.9rem,1.08vw,1.1rem);line-height:1.08;
+  letter-spacing:.02em;text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  padding-bottom:2px;margin-bottom:2px;border-bottom:1px solid #ffffff33;
+}
+.tb-line{
+  width:100%;font-size:clamp(.68rem,.78vw,.77rem);line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95;font-weight:500;
+}
+.tb-line b{font-weight:700;color:#fff}
+.tb-line.pts b{color:#fff6d6}
 
 /* TEAMS FULL TAB */
 .pane-hdr{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
@@ -332,20 +335,22 @@ button,input,select{font:inherit}
 /* Responsive (Tablet / Phone) */
 @media(max-width:960px){
   .shell{position:relative;min-height:100vh;overflow:visible}
-  .topbar{position:sticky;top:0;height:auto;flex-wrap:wrap;padding:8px 10px;gap:8px}
-  .action-bar{position:sticky;top:52px;padding:8px 10px}
+  .topbar{position:sticky;top:0;height:auto;flex-wrap:wrap;padding:8px 10px;gap:6px}
+  .action-bar{position:sticky;top:48px;padding:6px 10px}
   .view-pane{overflow:visible}
-  .live-layout{grid-template-columns:1fr;overflow:visible;padding:10px}
+  .live-layout{overflow:visible;padding:10px}
+  .stage-row{grid-template-columns:1fr;overflow:visible}
   .card{height:auto;min-height:220px;max-height:none}
   .ph{min-height:210px}
-  .side{max-height:none}
+  .wheel-side{min-height:280px}
+  .wheel-area{min-height:210px}
+  .team-bid-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .setup-grid{grid-template-columns:1fr}
 }
 @media(max-width:560px){
-  .brand span{display:none}
-  .nav-tabs button{padding:5px 10px;font-size:.8rem}
-  .action-bar{top:48px}
-  .sold-cta{min-width:128px;font-size:.95rem;padding:7px 12px}
+  .brand span,.sync-pill .s-txt{display:none}
+  .nav-tabs button{padding:5px 9px;font-size:.78rem}
+  .sold-cta{min-width:120px;font-size:.92rem;padding:6px 11px}
   .face{grid-template-columns:40% 60%}
   .ph{min-height:175px}
   .num{font-size:2.6rem;right:8px;bottom:6px}
@@ -357,8 +362,10 @@ button,input,select{font:inherit}
   .facts{margin-top:8px;padding-top:6px;gap:14px}
   .facts dd{font-size:1.25rem}
   .jn{font-size:.92rem;letter-spacing:.14em;padding:5px 8px}
-  .team-bid-grid{grid-template-columns:1fr 1fr}
   .form-2{grid-template-columns:1fr}
+}
+@media(max-width:390px){
+  .team-bid-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -388,6 +395,7 @@ button,input,select{font:inherit}
       <button data-tab="setup" type="button">Setup</button>
     </nav>
     <div class="top-right">
+      <button class="sync-pill" id="syncPill" type="button" title="Click to sync latest changes"><span class="dot wait" id="syncDot"></span><span class="s-txt" id="syncTxt">Syncing…</span></button>
       <button class="icon-btn" id="soundBtn" type="button" title="Sound">🔇 Off</button>
       <button class="icon-btn" id="fsBtn" type="button" title="Fullscreen">⛶</button>
     </div>
@@ -395,7 +403,7 @@ button,input,select{font:inherit}
 
   <!-- TAB 1: LIVE AUCTION -->
   <section class="view-pane" id="tab-live">
-    <!-- Sticky Top Controls: MARK SOLD always accessible -->
+    <!-- Pinned Top Controls: MARK SOLD always accessible -->
     <div class="action-bar">
       <div class="ab-group">
         <button class="step-btn" id="prevBtn" type="button" title="Previous (←)">◀</button>
@@ -415,58 +423,56 @@ button,input,select{font:inherit}
     </div>
 
     <div class="live-layout">
-      <!-- Left: Card + Bid Strip + Team Buttons -->
-      <div class="stage-col">
+      <!-- Row 1: Player Card (left) + Spinner ONLY (right) -->
+      <div class="stage-row">
         <div class="card-slot" id="cardSlot"></div>
 
-        <div class="bid-strip" id="bidStrip">
-          <div class="bid-main">
-            <div>
-              <div class="bid-lbl" id="bidLbl">Base Price</div>
-              <div class="bid-amt" id="bidAmt">0</div>
-            </div>
-            <div class="lead-chips" id="leadChips"></div>
+        <aside class="wheel-side" id="wheelSide">
+          <div class="wheel-hdr">
+            <span>Tie-Breaker Spinner</span>
+            <span class="wheel-badge" id="wheelBadge">Idle</span>
           </div>
-          <div class="bid-tools">
-            <input class="exact-in" id="exactBidIn" type="number" min="1" placeholder="Exact">
-            <button class="btn ghost" id="exactBidBtn" type="button" disabled>Set</button>
-            <button class="btn ghost" id="resetBidBtn" type="button" disabled>Reset</button>
-          </div>
-        </div>
-
-        <div class="team-bid-grid" id="teamBidGrid"></div>
-      </div>
-
-      <!-- Right: Live Team-Wise List & Tie-Breaker Spinner -->
-      <aside class="side">
-        <div class="side-tabs">
-          <button class="on" id="sideTeamsBtn" type="button">Teams</button>
-          <button id="sideWheelBtn" type="button">Spinner</button>
-        </div>
-
-        <div class="side-teams" id="sideTeams"></div>
-
-        <div class="side-wheel" id="sideWheel" hidden>
-          <div class="wheel-wrap">
-            <svg class="wheel-ptr" id="wheelPtr" viewBox="0 0 36 40" aria-hidden="true">
-              <defs>
-                <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#fff4c8"/>
-                  <stop offset="55%" stop-color="#d9b45b"/>
-                  <stop offset="100%" stop-color="#8d6a26"/>
-                </linearGradient>
-              </defs>
-              <path d="M18 38 L3 7 Q18 0 33 7 Z" fill="url(#pg)" stroke="#1a1204" stroke-width="2.2" stroke-linejoin="round"/>
-              <circle cx="18" cy="11" r="3.5" fill="#1a1204"/>
-            </svg>
-            <div class="wheel-rotor" id="wheelRotor">
-              <canvas id="wheelCanvas" width="760" height="760"></canvas>
+          <div class="wheel-area" id="wheelArea">
+            <div class="wheel-wrap" id="wheelWrap">
+              <svg class="wheel-ptr" id="wheelPtr" viewBox="0 0 36 40" aria-hidden="true">
+                <defs>
+                  <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fff4c8"/>
+                    <stop offset="55%" stop-color="#d9b45b"/>
+                    <stop offset="100%" stop-color="#8d6a26"/>
+                  </linearGradient>
+                </defs>
+                <path d="M18 38 L3 7 Q18 0 33 7 Z" fill="url(#pg)" stroke="#1a1204" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="18" cy="11" r="3.5" fill="#1a1204"/>
+              </svg>
+              <div class="wheel-rotor" id="wheelRotor">
+                <canvas id="wheelCanvas" width="760" height="760"></canvas>
+              </div>
+              <button class="wheel-hub" id="wheelHub" type="button">Spin</button>
             </div>
-            <button class="wheel-hub" id="wheelHub" type="button">Spin</button>
           </div>
           <div class="wheel-status" id="wheelStatus">Match 2+ teams at the same bid to spin.</div>
+        </aside>
+      </div>
+
+      <!-- Row 2: Compact Bid Strip -->
+      <div class="bid-strip" id="bidStrip">
+        <div class="bid-main">
+          <div>
+            <div class="bid-lbl" id="bidLbl">Base Price</div>
+            <div class="bid-amt" id="bidAmt">0</div>
+          </div>
+          <div class="lead-chips" id="leadChips"></div>
         </div>
-      </aside>
+        <div class="bid-tools">
+          <input class="exact-in" id="exactBidIn" type="number" min="1" placeholder="Exact">
+          <button class="btn ghost" id="exactBidBtn" type="button" disabled>Set</button>
+          <button class="btn ghost" id="resetBidBtn" type="button" disabled>Reset</button>
+        </div>
+      </div>
+
+      <!-- Row 3: Full-Width 9-Box Team Bidding Row -->
+      <div class="team-bid-grid" id="teamBidGrid"></div>
     </div>
   </section>
 
@@ -578,6 +584,7 @@ const CONFIG={
 
 const STATE_KEY="mpl_single_auction_v2";
 const PLAYERS_CACHE_KEY="mpl_auction_players_cache_v1";
+const CHANNEL_NAME="mpl_single_auction_bus_v2";
 const COLORS=["#a82024","#16426e","#146644","#b36a14","#5e2761","#165f6e","#7d2b46","#3d6b24","#473c8b","#994c19","#1c5e54","#6e491f"];
 
 const DEMO_PLAYERS=[
@@ -597,6 +604,7 @@ const DEMO_PLAYERS=[
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const hasApi=()=>Boolean(CONFIG.API&&!CONFIG.API.includes("PASTE_"));
 
 const defaultState=()=>({
   updatedAt:0,
@@ -619,24 +627,60 @@ const defaultState=()=>({
   unsold:{},
   remainingPool:[],
   drawn:[],
-  lastSaleKey:null
+  lastSaleKey:null,
+  lastAction:null,
+  lastRoll:null,
+  wheelSpin:null
 });
+
+const normalizeState=s=>{
+  const base=defaultState();
+  if(!s||typeof s!=="object")return base;
+  const merged=Object.assign(base,s);
+  merged.roleLimits=Object.assign({Batting:0,Bowling:0,"All-Rounder":0,Wicketkeeper:0},s.roleLimits||{});
+  if(!Array.isArray(merged.teams)||merged.teams.length<2)merged.teams=base.teams;
+  merged.teams=merged.teams.map((t,i)=>({
+    id:(t&&t.id!=null)?Number(t.id):i+1,
+    name:String(t&&t.name?t.name:`Team ${i+1}`).slice(0,30),
+    active:true,
+    color:(t&&/^#[0-9a-fA-F]{6}$/.test(t.color))?t.color:COLORS[i%COLORS.length],
+    budget:(t&&t.budget!=null&&Number(t.budget)>0)?Number(t.budget):null
+  }));
+  merged.sold=(merged.sold&&typeof merged.sold==="object")?merged.sold:{};
+  merged.unsold=(merged.unsold&&typeof merged.unsold==="object")?merged.unsold:{};
+  merged.tiedTeamIds=Array.isArray(merged.tiedTeamIds)?merged.tiedTeamIds:[];
+  merged.bidHistory=Array.isArray(merged.bidHistory)?merged.bidHistory:[];
+  merged.remainingPool=Array.isArray(merged.remainingPool)?merged.remainingPool:[];
+  merged.drawn=Array.isArray(merged.drawn)?merged.drawn:[];
+  return merged;
+};
 
 let sheetPlayers=[];
 let state=loadLocal();
-let sideTab="teams"; // "teams" | "wheel"
 let isSpinning=false;
 let isResolving=false;
 let rolling=false;
 let wheelRotation=0;
-let wheelWinner=null; // { teamId, playerSeq }
+let wheelWinner=null;
+let wheelTeamSnapshot=[];
 let lastFlashKey="";
-let lastToast=null; // { text, color }
+let lastToast=null;
+let lastActionTs=state.lastAction?.ts||0;
+let lastRollId=state.lastRoll?.id||0;
+let lastWheelSpinId=state.wheelSpin?.id||0;
+let lastKnownServerTs=0;
+let setupDirty=false;
+let setupDraftTeams=null;
 let soundOn=false;
 let audioCtx=null;
 let loadError="";
 let loadingPlayers=false;
 let pushTimer=null;
+let pushInFlight=false;
+let pendingPush=false;
+let pollInFlight=false;
+
+const bus=("BroadcastChannel" in window)?new BroadcastChannel(CHANNEL_NAME):null;
 
 function activePlayers(){return state.useDemo?DEMO_PLAYERS:sheetPlayers}
 function pKey(p,seq){const m=String(p?.mobile||"").replace(/\D/g,"");return m||`seq_${seq}`}
@@ -648,32 +692,179 @@ function thumb(url,w){const u=String(url||"");return u.includes("/upload/")?u.re
 function rand(){const a=new Uint32Array(1);if(window.crypto&&crypto.getRandomValues){crypto.getRandomValues(a);return a[0]/4294967296}return Math.random()}
 function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
+function setSyncStatus(mode,txt){
+  const dot=$("#syncDot"),label=$("#syncTxt");
+  if(dot)dot.className="dot"+(mode==="ok"?"":mode==="wait"?" wait":" err");
+  if(label)label.textContent=txt;
+}
+
 function loadLocal(){
   try{
     const s=JSON.parse(localStorage.getItem(STATE_KEY)||"null");
     if(s&&typeof s==="object"&&Array.isArray(s.teams)&&s.teams.length>=2){
-      return Object.assign(defaultState(),s,{roleLimits:Object.assign({Batting:0,Bowling:0,"All-Rounder":0,Wicketkeeper:0},s.roleLimits||{})});
+      return normalizeState(s);
     }
   }catch{}
   return defaultState();
 }
 
-function saveState(syncCloud=true){
-  state.updatedAt=Date.now();
+function saveLocal(){
   try{localStorage.setItem(STATE_KEY,JSON.stringify(state))}catch{}
-  if(syncCloud)pushCloudState();
 }
 
-function pushCloudState(){
-  if(!CONFIG.API||CONFIG.API.includes("PASTE_"))return;
-  clearTimeout(pushTimer);
-  pushTimer=setTimeout(async()=>{
-    try{
-      const payload={...state,bidHistory:(state.bidHistory||[]).slice(-10)};
-      await fetch(CONFIG.API,{method:"POST",body:JSON.stringify({action:"saveAuctionState",state:payload})});
-    }catch{}
-  },350);
+function commitState(syncCloud=true,immediate=false){
+  const nextTs=Math.max(Date.now(),lastKnownServerTs+1,(Number(state.updatedAt)||0)+1);
+  state.updatedAt=nextTs;
+  lastKnownServerTs=nextTs;
+  saveLocal();
+  if(bus)bus.postMessage({type:"STATE",state});
+  if(syncCloud&&hasApi()){
+    if(immediate){clearTimeout(pushTimer);pushCloudNow()}
+    else{clearTimeout(pushTimer);pushTimer=setTimeout(pushCloudNow,140)}
+  }
 }
+
+async function pushCloudNow(){
+  if(!hasApi())return;
+  if(pushInFlight){pendingPush=true;return}
+  pushInFlight=true;
+  setSyncStatus("wait","Syncing…");
+  try{
+    const payload={...state,bidHistory:(state.bidHistory||[]).slice(-10)};
+    const res=await fetch(CONFIG.API,{
+      method:"POST",
+      body:JSON.stringify({action:"saveAuctionState",state:payload})
+    });
+    const data=await res.json();
+    if(data&&data.ok){
+      if(data.skipped&&data.state&&Number(data.state.updatedAt)>Number(state.updatedAt)){
+        applyRemoteState(data.state,false);
+      }
+      setSyncStatus("ok","Synced");
+    }else{
+      setSyncStatus("err","Sync err");
+    }
+  }catch{
+    setSyncStatus("err","Offline");
+  }finally{
+    pushInFlight=false;
+    if(pendingPush){pendingPush=false;pushCloudNow()}
+  }
+}
+
+async function pollCloudState(isInitial=false){
+  if(!hasApi()||pollInFlight||pushInFlight)return;
+  if(!isInitial&&document.hidden)return;
+  if(!isInitial&&(isSpinning||isResolving||rolling))return;
+  pollInFlight=true;
+  try{
+    const sep=CONFIG.API.includes("?")?"&":"?";
+    const res=await fetch(`${CONFIG.API}${sep}mode=auctionState&_=${Date.now()}`);
+    if(!res.ok)return;
+    const data=await res.json();
+    if(data&&data.ok&&data.state){
+      const remoteTs=Number(data.state.updatedAt)||0;
+      lastKnownServerTs=Math.max(lastKnownServerTs,remoteTs);
+      if(remoteTs>Number(state.updatedAt||0)){
+        applyRemoteState(data.state,isInitial);
+      }
+      setSyncStatus("ok","Synced");
+    }else if(data&&data.ok){
+      setSyncStatus("ok","Synced");
+    }
+  }catch{
+    setSyncStatus("err","Offline");
+  }finally{
+    pollInFlight=false;
+  }
+}
+
+function applyRemoteState(raw,isInitial){
+  const next=normalizeState(raw);
+  const prevTs=Number(state.updatedAt)||0;
+  if(!isInitial&&Number(next.updatedAt)<=prevTs)return;
+
+  state=next;
+  lastKnownServerTs=Math.max(lastKnownServerTs,Number(state.updatedAt)||0);
+  saveLocal();
+
+  // Mirror ongoing auction immediately on other open screens
+  if(state.started&&$("#shell").hidden){
+    $("#landing").hidden=true;
+    $("#shell").hidden=false;
+  }else if(!state.started&&!$("#shell").hidden&&isInitial){
+    $("#shell").hidden=true;
+    $("#landing").hidden=false;
+  }
+
+  if(isInitial){
+    lastActionTs=state.lastAction?.ts||0;
+    lastRollId=state.lastRoll?.id||0;
+    lastWheelSpinId=state.wheelSpin?.id||0;
+    wheelWinner=null;
+    syncPool();
+    renderAll();
+    sizeWheel();
+    return;
+  }
+
+  // Trigger live effects for new events only
+  const act=state.lastAction;
+  if(act&&Number(act.ts)>lastActionTs){
+    lastActionTs=Number(act.ts);
+    if(act.type==="bid"){lastToast={text:act.text,color:act.color};fxBid()}
+    else if(act.type==="sold"){lastToast=null;fxSold();confetti(act.color)}
+    else if(act.type==="unsold"){lastToast=null;fxUnsold()}
+  }
+
+  // Sync wheel spin animation across screens (non-initiator does NOT call markSold)
+  const sp=state.wheelSpin;
+  if(sp&&Number(sp.id)>lastWheelSpinId){
+    lastWheelSpinId=Number(sp.id);
+    if(sp.playerSeq===state.currentSeq&&Array.isArray(sp.teamIds)&&sp.teamIds.length>=2){
+      runWheelAnimation(sp,false);
+      return;
+    }
+  }
+
+  // Sync random serial draw roulette across screens
+  const rl=state.lastRoll;
+  if(rl&&Number(rl.id)>lastRollId){
+    lastRollId=Number(rl.id);
+    runRoulette(rl.seq,rl.pool,()=>{syncPool();renderAll()});
+    return;
+  }
+
+  syncPool();
+  renderAll();
+}
+
+if(bus){
+  bus.onmessage=e=>{
+    if(e.data?.type==="STATE"&&e.data.state){
+      if(Number(e.data.state.updatedAt)>Number(state.updatedAt||0)){
+        applyRemoteState(e.data.state,false);
+      }
+    }else if(e.data?.type==="PLAYERS"&&Array.isArray(e.data.players)&&e.data.players.length){
+      sheetPlayers=e.data.players;loadError="";syncPool();renderAll();
+    }
+  };
+}
+window.addEventListener("storage",e=>{
+  if(e.key===STATE_KEY&&e.newValue){
+    try{
+      const next=JSON.parse(e.newValue);
+      if(Number(next.updatedAt)>Number(state.updatedAt||0))applyRemoteState(next,false);
+    }catch{}
+  }
+  if(e.key===PLAYERS_CACHE_KEY&&e.newValue){
+    try{
+      const cp=JSON.parse(e.newValue);
+      if(Array.isArray(cp)&&cp.length){sheetPlayers=cp;loadError="";syncPool();renderAll()}
+    }catch{}
+  }
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollCloudState(false)});
 
 /* ---------- Sound & Confetti ---------- */
 function beep(freq,dur,type="triangle",vol=0.08,delay=0){
@@ -759,7 +950,7 @@ function tiedTeams(){
   return state.teams.filter(t=>set.has(String(t.id)));
 }
 
-/* ---------- Bidding Logic (No Rounds: Bid -> Match -> Raise -> Auto Tie Spinner) ---------- */
+/* ---------- Core Actions ---------- */
 function gotoSeq(n){
   if(isSpinning||isResolving||rolling)return;
   const total=activePlayers().length;
@@ -770,28 +961,21 @@ function gotoSeq(n){
   state.bidHistory=[];
   wheelWinner=null;
   lastToast=null;
-  sideTab="teams";
   if(c>0){
     syncPool();
     const ri=state.remainingPool.indexOf(c);
     if(ri!==-1)state.remainingPool.splice(ri,1);
     if(!state.drawn.includes(c))state.drawn.push(c);
   }
-  saveState();
+  commitState(true,true);
   renderAll();
 }
 
-function pickRandom(){
-  if(isSpinning||isResolving||rolling)return;
-  syncPool();
-  if(!state.remainingPool.length)return;
-  const pool=state.remainingPool.slice();
-  const seq=state.remainingPool.splice(Math.floor(rand()*state.remainingPool.length),1)[0];
-  if(!state.drawn.includes(seq))state.drawn.push(seq);
-
+function runRoulette(seq,poolSnapshot,onDone){
   rolling=true;
   $("#randBtn").disabled=true;
   $("#roulette").hidden=false;
+  const pool=(Array.isArray(poolSnapshot)&&poolSnapshot.length)?poolSnapshot:[seq];
   let step=0;
   const iv=setInterval(()=>{
     step++;
@@ -805,18 +989,32 @@ function pickRandom(){
       setTimeout(()=>{
         $("#roulette").hidden=true;
         rolling=false;
-        state.currentSeq=seq;
-        state.currentBid=0;
-        state.tiedTeamIds=[];
-        state.bidHistory=[];
-        wheelWinner=null;
-        lastToast=null;
-        sideTab="teams";
-        saveState();
-        renderAll();
+        if(onDone)onDone();
       },520);
     }
-  },60);
+  },58);
+}
+
+function pickRandom(){
+  if(isSpinning||isResolving||rolling)return;
+  syncPool();
+  if(!state.remainingPool.length)return;
+  const pool=state.remainingPool.slice();
+  const seq=state.remainingPool.splice(Math.floor(rand()*state.remainingPool.length),1)[0];
+  if(!state.drawn.includes(seq))state.drawn.push(seq);
+
+  const rollId=Math.max(Date.now(),lastRollId+1);
+  lastRollId=rollId;
+  state.lastRoll={id:rollId,seq,pool:pool.slice(0,24)};
+  state.currentSeq=seq;
+  state.currentBid=0;
+  state.tiedTeamIds=[];
+  state.bidHistory=[];
+  wheelWinner=null;
+  lastToast=null;
+  commitState(true,true);
+
+  runRoulette(seq,pool,()=>renderAll());
 }
 
 function bidByTeam(teamId){
@@ -840,11 +1038,9 @@ function bidByTeam(teamId){
     target=base;
     actionLabel=`${team.name} · ${fmt(target)}`;
   }else if(!alreadyIn){
-    // Match current bid at the SAME amount -> triggers tie-breaker automatically when 2+ match
     target=cur;
     actionLabel=`${team.name} MATCHED · ${fmt(target)}`;
   }else{
-    // Same team clicked again -> Increment!
     target=cur+step;
     actionLabel=`${team.name} · ${fmt(target)} (+${fmt(step)})`;
   }
@@ -853,17 +1049,16 @@ function bidByTeam(teamId){
 
   state.bidHistory.push({bid:cur,tiedTeamIds:tied.slice()});
   state.currentBid=target;
-  if(cur>0&&!alreadyIn){
-    state.tiedTeamIds=tied.concat(teamId);
-  }else{
-    state.tiedTeamIds=[teamId];
-  }
+  state.tiedTeamIds=(cur>0&&!alreadyIn)?tied.concat(teamId):[teamId];
   wheelWinner=null;
+
+  const ts=Math.max(Date.now(),lastActionTs+1);
+  lastActionTs=ts;
+  state.lastAction={type:"bid",ts,text:actionLabel,color:team.color};
   lastToast={text:actionLabel,color:team.color};
-  sideTab=state.tiedTeamIds.length>=2?"wheel":"teams";
 
   fxBid();
-  saveState();
+  commitState(true,false);
   renderAll();
 }
 
@@ -874,16 +1069,14 @@ function undoBid(){
   state.tiedTeamIds=prev.tiedTeamIds;
   wheelWinner=null;
   lastToast=null;
-  sideTab=state.tiedTeamIds.length>=2?"wheel":"teams";
-  saveState();
+  commitState(true,false);
   renderAll();
 }
 
 function setExactBid(){
   if(isSpinning||isResolving)return;
   const cp=curPlayer();
-  if(!cp||state.sold[cp.key]||state.unsold[cp.key])return;
-  if(state.tiedTeamIds.length!==1)return;
+  if(!cp||state.sold[cp.key]||state.unsold[cp.key]||state.tiedTeamIds.length!==1)return;
   const val=parseInt($("#exactBidIn").value,10);
   if(isNaN(val)||val<=0)return;
   const team=state.teams.find(t=>t.id===state.tiedTeamIds[0]);
@@ -892,10 +1085,13 @@ function setExactBid(){
   if(val>st.maxBid){alert(`${team.name} max bid is ${fmt(st.maxBid)}.`);return}
   state.bidHistory.push({bid:state.currentBid,tiedTeamIds:state.tiedTeamIds.slice()});
   state.currentBid=val;
-  lastToast={text:`${team.name} · ${fmt(val)}`,color:team.color};
+  const ts=Math.max(Date.now(),lastActionTs+1);
+  lastActionTs=ts;
+  state.lastAction={type:"bid",ts,text:`${team.name} · ${fmt(val)}`,color:team.color};
+  lastToast={text:state.lastAction.text,color:team.color};
   $("#exactBidIn").value="";
   fxBid();
-  saveState();
+  commitState(true,true);
   renderAll();
 }
 
@@ -906,12 +1102,11 @@ function resetBid(){
   state.bidHistory=[];
   wheelWinner=null;
   lastToast=null;
-  sideTab="teams";
-  saveState();
+  commitState(true,true);
   renderAll();
 }
 
-function markSold(teamId,keepWheel=false){
+function markSold(teamId){
   const cp=curPlayer();
   if(!cp||state.sold[cp.key]||state.unsold[cp.key])return;
   const winId=teamId!=null?teamId:(state.tiedTeamIds.length===1?state.tiedTeamIds[0]:null);
@@ -927,11 +1122,14 @@ function markSold(teamId,keepWheel=false){
   state.tiedTeamIds=[];
   state.bidHistory=[];
   lastToast=null;
-  if(!keepWheel)sideTab="teams";
+
+  const ts=Math.max(Date.now(),lastActionTs+1);
+  lastActionTs=ts;
+  state.lastAction={type:"sold",ts,text:`SOLD · ${team.name}`,color:team.color};
 
   fxSold();
   confetti(team.color);
-  saveState();
+  commitState(true,true);
   renderAll();
 }
 
@@ -945,9 +1143,13 @@ function markUnsold(){
   state.bidHistory=[];
   wheelWinner=null;
   lastToast=null;
-  sideTab="teams";
+
+  const ts=Math.max(Date.now(),lastActionTs+1);
+  lastActionTs=ts;
+  state.lastAction={type:"unsold",ts,text:"UNSOLD",color:"#b92b22"};
+
   fxUnsold();
-  saveState();
+  commitState(true,true);
   renderAll();
 }
 
@@ -960,7 +1162,7 @@ function undoSale(key){
   if(cp&&cp.key===k){
     state.currentBid=0;state.tiedTeamIds=[];state.bidHistory=[];wheelWinner=null;
   }
-  saveState();
+  commitState(true,true);
   renderAll();
 }
 
@@ -968,7 +1170,7 @@ function undoUnsold(){
   const cp=curPlayer();
   if(!cp||!state.unsold[cp.key])return;
   delete state.unsold[cp.key];
-  saveState();
+  commitState(true,true);
   renderAll();
 }
 
@@ -982,12 +1184,12 @@ function repoolUnsold(){
   if(!seqs.length){alert("No unsold players.");return}
   state.remainingPool=shuffle(seqs);
   state.drawn=list.map((_,i)=>i+1).filter(s=>!seqs.includes(s));
-  state.currentSeq=0;state.currentBid=0;state.tiedTeamIds=[];state.bidHistory=[];wheelWinner=null;sideTab="teams";
-  saveState();
+  state.currentSeq=0;state.currentBid=0;state.tiedTeamIds=[];state.bidHistory=[];wheelWinner=null;
+  commitState(true,true);
   renderAll();
 }
 
-/* ---------- Curved Concentric Multiline Wheel + Auto Mark Sold ---------- */
+/* ---------- Curved Concentric Multiline Wheel + Synced Auto Mark Sold ---------- */
 function measureTracked(ctx,text,tr){
   const cs=Array.from(text);let w=0;
   for(const ch of cs)w+=ctx.measureText(ch).width;
@@ -1047,12 +1249,26 @@ function layoutText(ctx,label,sliceArc,r){
   return{fs:18,tr:0.9,lines:[{text:label,radius:midR}]};
 }
 
-let wheelTeamSnapshot=[];
 function getWheelList(){
-  if(isSpinning||isResolving)return wheelTeamSnapshot;
+  if((isSpinning||isResolving)&&wheelTeamSnapshot.length>=2)return wheelTeamSnapshot;
   const tied=tiedTeams();
-  if(tied.length>=2)return tied;
-  return [];
+  return tied.length>=2?tied:[];
+}
+
+function sizeWheel(){
+  const area=$("#wheelArea"),wrap=$("#wheelWrap");
+  if(!area||!wrap)return;
+  const rect=area.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const side=Math.max(150,Math.floor(Math.min(rect.width-8,rect.height-14,320)));
+  wrap.style.width=side+"px";
+  wrap.style.height=side+"px";
+  const hub=$("#wheelHub");
+  if(hub){
+    const hs=Math.max(46,Math.min(68,Math.round(side*0.23)));
+    hub.style.width=hs+"px";hub.style.height=hs+"px";
+    hub.style.fontSize=Math.round(hs*0.28)+"px";
+  }
 }
 
 function drawWheel(){
@@ -1061,14 +1277,13 @@ function drawWheel(){
   ctx.clearRect(0,0,size,size);
   const list=getWheelList();
 
-  // Outer gold ring
   const rg=ctx.createLinearGradient(0,0,size,size);
   rg.addColorStop(0,"#f7e8b2");rg.addColorStop(0.5,"#c89d42");rg.addColorStop(1,"#7a5a1c");
   ctx.beginPath();ctx.arc(cx,cy,r+14,0,Math.PI*2);ctx.fillStyle=rg;ctx.fill();
 
   if(list.length<2){
     ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle="#0a2e20";ctx.fill();
-    ctx.font="700 30px 'Barlow Condensed',sans-serif";ctx.fillStyle="#f3e0a288";
+    ctx.font="700 32px 'Barlow Condensed',sans-serif";ctx.fillStyle="#f3e0a266";
     ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("NO TIE",cx,cy-120);
     return;
   }
@@ -1099,25 +1314,24 @@ function drawWheel(){
   }
 }
 
-function spinTieWheel(){
-  if(isSpinning||isResolving)return;
-  const tied=tiedTeams();
-  if(tied.length<2)return;
+function runWheelAnimation(spinCmd,autoSell){
+  const list=spinCmd.teamIds.map(id=>state.teams.find(t=>String(t.id)===String(id))).filter(Boolean);
+  if(list.length<2)return;
 
-  wheelTeamSnapshot=tied.slice();
-  sideTab="wheel";
+  wheelTeamSnapshot=list;
   isSpinning=true;
+  wheelWinner=null;
   renderAll();
 
-  const n=wheelTeamSnapshot.length;
-  const winIdx=Math.floor(rand()*n);
+  const n=list.length;
+  const winIdx=Math.min(n-1,Math.max(0,Number(spinCmd.winIdx)||0));
   const sliceDeg=360/n;
-  const offset=(0.18+rand()*0.64)*sliceDeg;
+  const offset=(0.18+Number(spinCmd.offsetFrac||0.5)*0.64)*sliceDeg;
   const targetLocal=winIdx*sliceDeg+offset;
   const desiredMod=(360-(targetLocal%360)+360)%360;
   const currentMod=((wheelRotation%360)+360)%360;
   const delta=(desiredMod-currentMod+360)%360;
-  const spins=(6+Math.floor(rand()*3))*360;
+  const spins=(Number(spinCmd.spins)||7)*360;
   wheelRotation+=spins+delta;
 
   requestAnimationFrame(()=>{
@@ -1128,28 +1342,53 @@ function spinTieWheel(){
   });
 
   setTimeout(()=>{
-    const winner=wheelTeamSnapshot[winIdx];
+    const winner=list[winIdx];
     isSpinning=false;
     isResolving=true;
-    wheelWinner={teamId:winner.id,playerSeq:state.currentSeq};
+    wheelWinner={teamId:winner.id,playerSeq:spinCmd.playerSeq};
     $("#wheelPtr").classList.add("pop");
     setTimeout(()=>$("#wheelPtr").classList.remove("pop"),300);
     renderWheelPanel();
     fxBid();
 
-    // Auto-trigger MARK SOLD after brief pause so everyone sees the winning slice
     setTimeout(()=>{
       isResolving=false;
-      markSold(winner.id,true);
+      if(autoSell)markSold(winner.id);
+      else renderAll();
     },950);
   },3950);
+}
+
+function spinTieWheel(){
+  if(isSpinning||isResolving)return;
+  const tied=tiedTeams();
+  if(tied.length<2)return;
+
+  const winIdx=Math.floor(rand()*tied.length);
+  const spinId=Math.max(Date.now(),lastWheelSpinId+1);
+  lastWheelSpinId=spinId;
+  const spinCmd={
+    id:spinId,
+    winIdx,
+    offsetFrac:rand(),
+    spins:6+Math.floor(rand()*3),
+    teamIds:tied.map(t=>t.id),
+    winnerTeamId:tied[winIdx].id,
+    playerSeq:state.currentSeq
+  };
+  state.wheelSpin=spinCmd;
+  commitState(true,true);
+  runWheelAnimation(spinCmd,true);
 }
 
 /* ---------- Rendering ---------- */
 function renderWheelPanel(){
   const list=getWheelList();
-  const status=$("#wheelStatus");
-  const hub=$("#wheelHub");
+  const status=$("#wheelStatus"),hub=$("#wheelHub"),badge=$("#wheelBadge"),side=$("#wheelSide");
+
+  side.classList.toggle("tie-active",list.length>=2);
+  badge.classList.toggle("hot",list.length>=2);
+  badge.textContent=isSpinning?"Spinning":list.length>=2?`${list.length} Tied`:"Idle";
 
   if(isSpinning){
     hub.disabled=true;
@@ -1157,9 +1396,9 @@ function renderWheelPanel(){
     status.textContent="Spinning…";
   }else if(wheelWinner&&wheelWinner.playerSeq===state.currentSeq){
     hub.disabled=true;
-    const wt=state.teams.find(t=>t.id===wheelWinner.teamId);
+    const wt=state.teams.find(t=>String(t.id)===String(wheelWinner.teamId));
     status.className="wheel-status won";
-    status.innerHTML=`Winner${isResolving?" (Assigning…)":" — Marked Sold"}<span class="wname">${esc(wt?wt.name:"Team")}</span>`;
+    status.innerHTML=`Winner${isResolving?" — Assigning…":" — Marked Sold"}<span class="wname">${esc(wt?wt.name:"Team")}</span>`;
   }else if(list.length>=2){
     hub.disabled=false;
     status.className="wheel-status";
@@ -1192,45 +1431,26 @@ function renderLive(){
   $("#undoBidBtn").hidden=!(cp&&!soldInfo&&!isUnsold&&state.bidHistory.length>0);
   $("#undoBidBtn").disabled=isSpinning||isResolving;
 
-  const unsoldBtn=$("#unsoldBtn");
-  const cta=$("#primaryCta");
+  const unsoldBtn=$("#unsoldBtn"),cta=$("#primaryCta");
   cta.className="btn sold-cta";
   if(soldInfo){
-    unsoldBtn.disabled=true;
-    cta.classList.add("ghost");
-    cta.disabled=isSpinning||isResolving;
-    cta.textContent="↩ Undo Sale";
-    cta.dataset.mode="undoSale";
+    unsoldBtn.disabled=true;cta.classList.add("ghost");cta.disabled=isSpinning||isResolving;
+    cta.textContent="↩ Undo Sale";cta.dataset.mode="undoSale";
   }else if(isUnsold){
-    unsoldBtn.disabled=true;
-    cta.classList.add("ghost");
-    cta.disabled=false;
-    cta.textContent="↩ Restore";
-    cta.dataset.mode="undoUnsold";
+    unsoldBtn.disabled=true;cta.classList.add("ghost");cta.disabled=false;
+    cta.textContent="↩ Restore";cta.dataset.mode="undoUnsold";
   }else if(!cp){
-    unsoldBtn.disabled=true;
-    cta.classList.add("green");
-    cta.disabled=true;
-    cta.textContent="Mark Sold";
-    cta.dataset.mode="";
+    unsoldBtn.disabled=true;cta.classList.add("green");cta.disabled=true;
+    cta.textContent="Mark Sold";cta.dataset.mode="";
   }else if(tied.length>=2){
-    unsoldBtn.disabled=isSpinning||isResolving;
-    cta.classList.add("gold","pulse");
-    cta.disabled=isSpinning||isResolving;
-    cta.textContent=`Spin Tie (${tied.length})`;
-    cta.dataset.mode="spin";
+    unsoldBtn.disabled=isSpinning||isResolving;cta.classList.add("gold","pulse");cta.disabled=isSpinning||isResolving;
+    cta.textContent=`Spin Tie (${tied.length})`;cta.dataset.mode="spin";
   }else if(tied.length===1){
-    unsoldBtn.disabled=isSpinning||isResolving;
-    cta.classList.add("green");
-    cta.disabled=isSpinning||isResolving;
-    cta.textContent=`Sold · ${tied[0].name}`;
-    cta.dataset.mode="sell";
+    unsoldBtn.disabled=isSpinning||isResolving;cta.classList.add("green");cta.disabled=isSpinning||isResolving;
+    cta.textContent=`Sold · ${tied[0].name}`;cta.dataset.mode="sell";
   }else{
-    unsoldBtn.disabled=isSpinning||isResolving;
-    cta.classList.add("green");
-    cta.disabled=true;
-    cta.textContent="Mark Sold";
-    cta.dataset.mode="";
+    unsoldBtn.disabled=isSpinning||isResolving;cta.classList.add("green");cta.disabled=true;
+    cta.textContent="Mark Sold";cta.dataset.mode="";
   }
 
   // Player Card / Slide 0
@@ -1310,59 +1530,30 @@ function renderLive(){
   $("#exactBidBtn").disabled=locked||tied.length!==1;
   $("#resetBidBtn").disabled=locked||state.currentBid===0;
 
-  // Team Bidding Grid
+  // Full-Width 9-Column Compact Multiline Team Boxes (NO BID 500 Pts tag)
+  const grid=$("#teamBidGrid");
+  grid.style.setProperty("--team-cols",Math.min(Math.max(state.teams.length,2),9));
   const cur=Number(state.currentBid)||0;
   const base=Number(state.basePrice)||0;
   const step=Number(state.bidStep)||100;
-  $("#teamBidGrid").innerHTML=state.teams.map(t=>{
+
+  grid.innerHTML=state.teams.map(t=>{
     const st=teamStats(t);
     const inTie=state.tiedTeamIds.includes(t.id);
     const target=cur===0?base:(inTie?cur+step:cur);
-    let actLabel,disabled=locked;
-    if(st.empty<=0){actLabel="FULL";disabled=true}
-    else if(locked){actLabel="—"}
-    else if(target>st.maxBid){actLabel=`MAX ${fmt(st.maxBid)}`;disabled=true}
-    else if(cur===0){actLabel=`BID ${fmt(base)}`}
-    else if(inTie){actLabel=`RAISE ${fmt(target)}`}
-    else{actLabel=`MATCH ${fmt(cur)}`}
+    let disabled=locked,tip="";
+    if(st.empty<=0){disabled=true;tip="Squad full"}
+    else if(!locked&&target>st.maxBid){disabled=true;tip=`Needs ${fmt(target)}, max bid is ${fmt(st.maxBid)}`}
 
-    return `<button class="tb ${inTie?"active":""}" type="button" data-bid="${t.id}" style="--tc:${esc(t.color)}" ${disabled?"disabled":""}>
-      <div class="tb-top">
-        <span class="tb-name">${esc(t.name)}</span>
-        <span class="tb-act">${esc(actLabel)}</span>
-      </div>
-      <div class="tb-meta">${esc(fmt(st.remaining))} · ${st.bought}/${st.maxSquad} · Max ${esc(fmt(st.maxBid))}</div>
+    return `<button class="tb ${inTie?"active":""}" type="button" data-bid="${t.id}" style="--tc:${esc(t.color)}" ${disabled?"disabled":""} ${tip?`title="${esc(tip)}"`:""}>
+      <div class="tb-name">${esc(t.name)}</div>
+      <div class="tb-line pts"><b>${esc(fmt(st.remaining))}</b></div>
+      <div class="tb-line"><b>${st.bought}/${st.maxSquad}</b> ${st.empty<=0?"Full":"Players"}</div>
+      <div class="tb-line">Max: <b>${esc(fmt(st.maxBid))}</b></div>
     </button>`;
   }).join("");
 
-  // Right Sidebar tabs & content
-  $("#sideTeamsBtn").classList.toggle("on",sideTab==="teams");
-  const wBtn=$("#sideWheelBtn");
-  wBtn.classList.toggle("on",sideTab==="wheel");
-  wBtn.classList.toggle("alert",tied.length>=2&&sideTab!=="wheel");
-  wBtn.textContent=tied.length>=2?`Spinner (${tied.length})`:"Spinner";
-  $("#sideTeams").hidden=sideTab!=="teams";
-  $("#sideWheel").hidden=sideTab!=="wheel";
-
-  // Live team-wise player list
-  $("#sideTeams").innerHTML=state.teams.map(t=>{
-    const st=teamStats(t);
-    const pct=st.budget>0?Math.min(100,Math.round((st.remaining/st.budget)*100)):0;
-    const isAct=state.tiedTeamIds.includes(t.id);
-    return `<div class="st-card ${isAct?"active":""}" style="--tc:${esc(t.color)}">
-      <div class="st-hd">
-        <span class="st-name">${esc(t.name)}</span>
-        <span class="st-purse">${esc(fmt(st.remaining))}</span>
-      </div>
-      <div class="st-bar"><i style="width:${pct}%"></i></div>
-      <div class="st-sub"><span>${st.bought}/${st.maxSquad} players</span><span>Max: ${esc(fmt(st.maxBid))}</span></div>
-      ${st.roster.length
-        ?`<div class="st-players">${st.roster.map(r=>`<span class="st-p">#${r.seq} ${esc(r.player.name)} <b>${esc(fmt(r.price))}</b></span>`).join("")}</div>`
-        :`<div class="st-empty">No players yet</div>`}
-    </div>`;
-  }).join("");
-
-  if(sideTab==="wheel")renderWheelPanel();
+  renderWheelPanel();
 }
 
 function renderTeamsTab(){
@@ -1426,12 +1617,14 @@ function renderPlayersTab(){
     }).join("")}</tbody></table>`:`<p style="padding:18px;text-align:center;opacity:.6">No players found.</p>`;
 }
 
-function renderSetupTab(){
-  $("#teList").innerHTML=state.teams.map((t,i)=>`<div class="te-row">
+function renderSetupTab(force){
+  if(setupDirty&&!force)return;
+  setupDraftTeams=state.teams.map(t=>({...t}));
+  $("#teList").innerHTML=setupDraftTeams.map((t,i)=>`<div class="te-row">
     <input type="color" data-c="${i}" value="${esc(t.color)}">
     <input type="text" data-n="${i}" value="${esc(t.name)}" maxlength="30" placeholder="Team ${i+1}">
     <input type="number" data-b="${i}" value="${t.budget!=null?t.budget:""}" placeholder="Default (${state.globalBudget})" min="0" step="100">
-    <button class="btn light" type="button" data-del="${i}" style="padding:6px 10px" ${state.teams.length<=2?"disabled":""}>✕</button>
+    <button class="btn light" type="button" data-del="${i}" style="padding:6px 10px" ${setupDraftTeams.length<=2?"disabled":""}>✕</button>
   </div>`).join("");
   $("#inCur").value=state.currency;
   $("#inBudget").value=state.globalBudget;
@@ -1443,7 +1636,7 @@ function renderSetupTab(){
   const rl=state.roleLimits||{};
   $("#minBat").value=rl.Batting||0;$("#minBowl").value=rl.Bowling||0;$("#minAR").value=rl["All-Rounder"]||0;$("#minWK").value=rl.Wicketkeeper||0;
   $("#demoBtn").textContent=state.useDemo?"Use Sheet Players":"Try 12 Demo Players";
-  $("#cloudNote").textContent=(!CONFIG.API||CONFIG.API.includes("PASTE_"))?"Local browser mode (paste auction_code.gs URL in CONFIG.API to load sheet & sync).":"Connected to Apps Script backend.";
+  $("#cloudNote").textContent=!hasApi()?"Local browser mode (paste auction_code.gs URL in CONFIG.API for multi-device sync).":"Cross-device sync active via auction_code.gs (~2s refresh, instant across tabs on same PC).";
 }
 
 function renderAll(){
@@ -1462,28 +1655,32 @@ function renderAll(){
     rb.hidden=true;
   }
 
-  if(!$("#tab-live").hidden)renderLive();
+  if(!$("#tab-live").hidden){renderLive();sizeWheel()}
   if(!$("#tab-teams").hidden)renderTeamsTab();
   if(!$("#tab-players").hidden)renderPlayersTab();
-  if(!$("#tab-setup").hidden)renderSetupTab();
+  if(!$("#tab-setup").hidden)renderSetupTab(false);
 }
 
 /* ---------- Events ---------- */
 $("#startBtn").onclick=()=>{
-  state.started=true;saveState();
+  state.started=true;
+  commitState(true,true);
   $("#landing").hidden=true;$("#shell").hidden=false;
   renderAll();
+  sizeWheel();
   if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
 };
 $("#landingRetryBtn").onclick=()=>loadRemote(true);
 $("#reloadBtn").onclick=()=>loadRemote(true);
+$("#syncPill").onclick=()=>{pollCloudState(false);loadRemote(true)};
 
 $("#navTabs").onclick=e=>{
   const b=e.target.closest("[data-tab]");if(!b)return;
   const tab=b.dataset.tab;
   document.querySelectorAll("#navTabs button").forEach(x=>x.classList.toggle("on",x===b));
   ["live","teams","players","setup"].forEach(t=>$("#tab-"+t).hidden=t!==tab);
-  renderAll();
+  if(tab==="setup")renderSetupTab(true);
+  else renderAll();
 };
 
 $("#soundBtn").onclick=()=>{
@@ -1519,8 +1716,6 @@ $("#exactBidIn").onkeydown=e=>{if(e.key==="Enter")setExactBid()};
 $("#resetBidBtn").onclick=resetBid;
 
 $("#teamBidGrid").onclick=e=>{const b=e.target.closest("[data-bid]");if(b)bidByTeam(Number(b.dataset.bid))};
-$("#sideTeamsBtn").onclick=()=>{sideTab="teams";renderLive()};
-$("#sideWheelBtn").onclick=()=>{sideTab="wheel";renderLive()};
 $("#wheelHub").onclick=spinTieWheel;
 
 $("#teamsFullGrid").onclick=e=>{
@@ -1547,39 +1742,70 @@ $("#playersTblWrap").onclick=e=>{
   document.querySelector('#navTabs [data-tab="live"]').click();
 };
 
-/* Setup Events */
+/* Setup Events (uses draft list so live polls never wipe edits mid-typing) */
+function renderDraftTeams(){
+  $("#teList").innerHTML=setupDraftTeams.map((t,i)=>`<div class="te-row">
+    <input type="color" data-c="${i}" value="${esc(t.color)}">
+    <input type="text" data-n="${i}" value="${esc(t.name)}" maxlength="30" placeholder="Team ${i+1}">
+    <input type="number" data-b="${i}" value="${t.budget!=null?t.budget:""}" placeholder="Default (${state.globalBudget})" min="0" step="100">
+    <button class="btn light" type="button" data-del="${i}" style="padding:6px 10px" ${setupDraftTeams.length<=2?"disabled":""}>✕</button>
+  </div>`).join("");
+}
 $("#addTeamBtn").onclick=()=>{
-  if(state.teams.length>=12)return;
-  const nextId=Math.max(0,...state.teams.map(t=>t.id))+1;
-  state.teams.push({id:nextId,name:`Team ${state.teams.length+1}`,active:true,color:COLORS[state.teams.length%COLORS.length],budget:null});
-  renderSetupTab();
+  if(!setupDraftTeams)setupDraftTeams=state.teams.map(t=>({...t}));
+  if(setupDraftTeams.length>=12)return;
+  setupDirty=true;
+  const nextId=Math.max(0,...setupDraftTeams.map(t=>t.id))+1;
+  setupDraftTeams.push({id:nextId,name:`Team ${setupDraftTeams.length+1}`,active:true,color:COLORS[setupDraftTeams.length%COLORS.length],budget:null});
+  renderDraftTeams();
 };
 $("#teList").oninput=e=>{
+  if(!setupDraftTeams)return;
   const d=e.target.dataset;
-  if(d.c!=null)state.teams[Number(d.c)].color=e.target.value;
-  if(d.n!=null)state.teams[Number(d.n)].name=e.target.value;
-  if(d.b!=null){const v=parseInt(e.target.value,10);state.teams[Number(d.b)].budget=(!isNaN(v)&&v>0)?v:null}
+  setupDirty=true;
+  if(d.c!=null)setupDraftTeams[Number(d.c)].color=e.target.value;
+  if(d.n!=null)setupDraftTeams[Number(d.n)].name=e.target.value;
+  if(d.b!=null){const v=parseInt(e.target.value,10);setupDraftTeams[Number(d.b)].budget=(!isNaN(v)&&v>0)?v:null}
 };
 $("#teList").onclick=e=>{
-  const b=e.target.closest("[data-del]");if(!b)return;
-  const idx=Number(b.dataset.del),t=state.teams[idx];
-  if(state.teams.length<=2)return;
+  const b=e.target.closest("[data-del]");if(!b||!setupDraftTeams)return;
+  const idx=Number(b.dataset.del),t=setupDraftTeams[idx];
+  if(setupDraftTeams.length<=2)return;
   if(teamStats(t).bought>0){alert(`${t.name} owns players. Refund them first.`);return}
-  state.teams.splice(idx,1);
-  renderSetupTab();
+  setupDirty=true;
+  setupDraftTeams.splice(idx,1);
+  renderDraftTeams();
 };
+["inCur","inBudget","inBase","inStep","inMaxSquad","inReserve","inEnforce","minBat","minBowl","minAR","minWK"].forEach(id=>{
+  $("#"+id).addEventListener("input",()=>{setupDirty=true});
+  $("#"+id).addEventListener("change",()=>{setupDirty=true});
+});
+
 $("#saveTeamsBtn").onclick=async()=>{
-  state.teams.forEach((t,i)=>{t.name=String(t.name||"").trim().slice(0,30)||`Team ${i+1}`;t.active=true});
-  saveState();
-  $("#saveTeamsMsg").textContent="Saved ✓";
-  if(CONFIG.API&&!CONFIG.API.includes("PASTE_")){
+  if(!setupDraftTeams)return;
+  state.teams=setupDraftTeams.map((t,i)=>({
+    id:t.id,
+    name:String(t.name||"").trim().slice(0,30)||`Team ${i+1}`,
+    active:true,
+    color:t.color,
+    budget:t.budget
+  }));
+  const validIds=new Set(state.teams.map(t=>String(t.id)));
+  state.tiedTeamIds=state.tiedTeamIds.filter(id=>validIds.has(String(id)));
+  setupDirty=false;
+  $("#saveTeamsMsg").textContent="Saving…";
+  commitState(true,true);
+  renderAll();
+  if(hasApi()){
     try{
       const res=await fetch(CONFIG.API,{method:"POST",body:JSON.stringify({action:"saveTeams",teams:state.teams})});
       const data=await res.json();
-      $("#saveTeamsMsg").textContent=data.ok?"Saved & synced ✓":"Saved locally";
+      $("#saveTeamsMsg").textContent=data.ok?"Saved & synced everywhere ✓":"Saved (check API)";
     }catch{$("#saveTeamsMsg").textContent="Saved locally"}
+  }else{
+    $("#saveTeamsMsg").textContent="Saved locally ✓";
   }
-  setTimeout(()=>$("#saveTeamsMsg").textContent="",2400);
+  setTimeout(()=>$("#saveTeamsMsg").textContent="",2600);
 };
 $("#saveRulesBtn").onclick=()=>{
   state.currency=$("#inCur").value.trim();
@@ -1595,26 +1821,30 @@ $("#saveRulesBtn").onclick=()=>{
     "All-Rounder":Math.max(0,parseInt($("#minAR").value,10)||0),
     Wicketkeeper:Math.max(0,parseInt($("#minWK").value,10)||0)
   };
-  saveState();
-  $("#saveRulesMsg").textContent="Saved ✓";
-  setTimeout(()=>$("#saveRulesMsg").textContent="",2000);
+  setupDirty=false;
+  commitState(true,true);
+  renderAll();
+  $("#saveRulesMsg").textContent="Saved & synced ✓";
+  setTimeout(()=>$("#saveRulesMsg").textContent="",2200);
 };
 $("#autoSquadBtn").onclick=()=>{
-  const n=activePlayers().length,t=state.teams.length;
-  if(n>0&&t>0)$("#inMaxSquad").value=Math.max(1,Math.floor(n/t));
+  const n=activePlayers().length,t=(setupDraftTeams||state.teams).length;
+  if(n>0&&t>0){$("#inMaxSquad").value=Math.max(1,Math.floor(n/t));setupDirty=true}
 };
 $("#demoBtn").onclick=()=>{
   if(!confirm(state.useDemo?"Switch to Google Sheet players? Current trial bids reset.":"Load 12 demo players? Current trial bids reset."))return;
   state.useDemo=!state.useDemo;
   state.sold={};state.unsold={};state.drawn=[];state.remainingPool=[];
-  state.currentSeq=0;state.currentBid=0;state.tiedTeamIds=[];state.bidHistory=[];wheelWinner=null;loadError="";
-  syncPool();saveState();renderAll();
+  state.currentSeq=0;state.currentBid=0;state.tiedTeamIds=[];state.bidHistory=[];wheelWinner=null;loadError="";setupDirty=false;
+  syncPool();commitState(true,true);renderAll();
 };
 $("#resetBtn").onclick=()=>{
-  if(!confirm("Reset all bids, sales, unsold marks, and draw history?"))return;
+  if(!confirm("Reset all bids, sales, unsold marks, and draw history across all devices?"))return;
   state.sold={};state.unsold={};state.drawn=[];state.remainingPool=[];
-  state.currentSeq=0;state.currentBid=0;state.tiedTeamIds=[];state.bidHistory=[];state.lastSaleKey=null;wheelWinner=null;sideTab="teams";
-  syncPool();saveState();renderAll();
+  state.currentSeq=0;state.currentBid=0;state.tiedTeamIds=[];state.bidHistory=[];
+  state.lastSaleKey=null;state.lastAction=null;state.lastRoll=null;state.wheelSpin=null;
+  wheelWinner=null;setupDirty=false;
+  syncPool();commitState(true,true);renderAll();
 };
 
 /* Keyboard Shortcuts (Auction tab) */
@@ -1626,9 +1856,15 @@ document.addEventListener("keydown",e=>{
   if(e.key==="r"||e.key==="R")pickRandom();
 });
 
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(sideTab==="wheel")drawWheel()});
+/* Dynamic Wheel Resizing */
+if("ResizeObserver" in window){
+  new ResizeObserver(()=>sizeWheel()).observe($("#wheelArea"));
+}else{
+  window.addEventListener("resize",sizeWheel);
+}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawWheel();sizeWheel()});
 
-/* Load Players & Teams */
+/* ---------- Load Players, Teams & Live State ---------- */
 try{
   const cp=JSON.parse(localStorage.getItem(PLAYERS_CACHE_KEY)||"null");
   if(Array.isArray(cp)&&cp.length)sheetPlayers=cp;
@@ -1636,26 +1872,50 @@ try{
 
 async function loadRemote(fresh){
   loadingPlayers=true;loadError="";renderAll();
-  if(!CONFIG.API||CONFIG.API.includes("PASTE_")){
+  if(!hasApi()){
     loadingPlayers=false;
+    setSyncStatus("wait","Local only");
     loadError="Paste auction_code.gs URL in CONFIG.API (or try Demo in Setup).";
     renderAll();return;
   }
+  setSyncStatus("wait","Loading…");
   try{
     const sep=CONFIG.API.includes("?")?"&":"?";
-    const res=await fetch(`${CONFIG.API}${sep}mode=admin${fresh?"&fresh=1":""}`);
-    if(!res.ok)throw new Error(`HTTP ${res.status} from Apps Script.`);
-    const text=await res.text();
+    const [admRes,stRes]=await Promise.all([
+      fetch(`${CONFIG.API}${sep}mode=admin${fresh?"&fresh=1":""}&_=${Date.now()}`),
+      fetch(`${CONFIG.API}${sep}mode=auctionState&_=${Date.now()}`).catch(()=>null)
+    ]);
+    if(!admRes.ok)throw new Error(`HTTP ${admRes.status} from Apps Script.`);
+    const text=await admRes.text();
     let data;
     try{data=JSON.parse(text)}catch{throw new Error("Apps Script returned non-JSON. Set access to 'Anyone' & use /exec URL.")}
     if(!data.ok)throw new Error(data.error||"Failed to load players.");
+
     sheetPlayers=Array.isArray(data.players)?data.players:[];
     if(sheetPlayers.length){
       try{localStorage.setItem(PLAYERS_CACHE_KEY,JSON.stringify(sheetPlayers))}catch{}
+      if(bus)bus.postMessage({type:"PLAYERS",players:sheetPlayers});
     }else{
       loadError=data.warning||"0 players found in Players tab.";
     }
-    if(Array.isArray(data.teams)&&data.teams.length>=2&&!state.updatedAt){
+
+    let appliedCloudState=false;
+    if(stRes&&stRes.ok){
+      try{
+        const stData=await stRes.json();
+        if(stData&&stData.ok&&stData.state){
+          const remoteTs=Number(stData.state.updatedAt)||0;
+          lastKnownServerTs=Math.max(lastKnownServerTs,remoteTs);
+          if(remoteTs>=Number(state.updatedAt||0)){
+            applyRemoteState(stData.state,true);
+            appliedCloudState=true;
+          }
+        }
+      }catch{}
+    }
+
+    // If no cloud auctionState exists yet, still pull teams from mode=admin
+    if(!appliedCloudState&&Array.isArray(data.teams)&&data.teams.length>=2&&!state.updatedAt){
       state.teams=data.teams.map((t,i)=>({
         id:t.id||i+1,
         name:String(t.name||`Team ${i+1}`).slice(0,30),
@@ -1664,16 +1924,25 @@ async function loadRemote(fresh){
         budget:t.budget??null
       }));
     }
+
     syncPool();
+    setSyncStatus("ok","Synced");
   }catch(err){
     loadError=err.message||"Could not reach Apps Script.";
+    setSyncStatus("err","Offline");
   }finally{
-    loadingPlayers=false;renderAll();
+    loadingPlayers=false;
+    renderAll();
   }
 }
 
+if(state.started){
+  $("#landing").hidden=true;
+  $("#shell").hidden=false;
+}
 renderAll();
 loadRemote(false);
+setInterval(()=>pollCloudState(false),2000);
 </script>
 </body>
 </html>
