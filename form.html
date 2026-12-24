@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mali Premium League — Season 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+<style>
+:root{--pitch:#0f4a33;--stripe:#135b3f;--white:#f7f8f3;--ball:#b3261e;--ink:#0e1f17;--gold:#d9b45b;--gold-hi:#f3e0a2;--gold-lo:#8d6a26}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:17px/1.5 Barlow,system-ui,sans-serif;color:var(--white);min-height:100vh;display:flex;flex-direction:column;justify-content:center;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--stripe) 64px 128px) fixed}
+body.open{justify-content:flex-start}
+h1,h2,.go,.cta{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700}
+
+/* Home header with large logo */
+header{padding:2px 20px 32px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.hero-logo{width:min(88vw,430px);height:auto;display:block;border-radius:22px;border:3px solid var(--gold);box-shadow:0 20px 50px #04160ecc;transition:width .25s ease}
+.dates{margin-top:16px;font:700 clamp(1.3rem,4.5vw,1.85rem)/1.1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffff;padding:6px 22px;border-radius:99px}
+body.open .hero-logo{width:min(54vw,210px);border-radius:16px;border-width:2px}
+.cta{margin-top:28px;font-size:1.65rem;letter-spacing:.05em;text-transform:uppercase;background:var(--ball);color:#fff;border:0;padding:13px 42px;border-radius:99px;cursor:pointer;box-shadow:0 8px 22px #04160e99;transition:transform .15s}
+.cta:hover{transform:translateY(-2px)}
+.cta:focus-visible,.again:focus-visible,.close-btn:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+
+main{max-width:640px;width:100%;margin:0 auto;padding:0 16px 60px}
+
+/* Registration form */
+.form-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.form-top h2{font-size:1.8rem;letter-spacing:.03em;text-transform:uppercase;color:var(--gold-hi)}
+.close-btn{font:600 .9rem Barlow,sans-serif;background:#0a2e20;color:var(--white);border:1px solid #d9b45b66;padding:6px 16px;border-radius:99px;cursor:pointer}
+form{background:var(--white);color:var(--ink);border-radius:14px;padding:22px;display:grid;gap:18px;box-shadow:0 18px 40px #04160e99}
+.f{display:grid;gap:6px;font-weight:600;font-size:.95rem}
+.f small{font-weight:400;opacity:.7}
+input,textarea,select{font:inherit;font-weight:400;padding:11px 13px;border:2px solid #0e1f1730;border-radius:8px;background:#fff;color:var(--ink);width:100%}
+input:focus,textarea:focus,select:focus{outline:3px solid #135b3f55;border-color:var(--stripe)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;inset:0;opacity:0;pointer-events:none}
+.chip span{display:block;padding:8px 16px;border:2px solid #0e1f1735;border-radius:99px;font-weight:500;cursor:pointer}
+.chip input:checked+span{background:var(--pitch);border-color:var(--pitch);color:var(--white)}
+.chip input:focus-visible+span{outline:3px solid var(--ball);outline-offset:2px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid #0e1f1730;border-radius:8px;font-weight:500;cursor:pointer;background:#fff}
+.check input{all:revert;flex:none;width:20px;height:20px;margin:0;accent-color:var(--pitch);cursor:pointer}
+.check:has(input:checked){border-color:var(--pitch);background:#0f4a3314}
+.check:has(input:focus-visible){outline:3px solid var(--ball);outline-offset:2px}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.go{font-size:1.6rem;letter-spacing:.03em;background:var(--ball);color:#fff;border:0;padding:12px;border-radius:8px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.msg{font-weight:600;min-height:1.4em}.msg.err{color:var(--ball)}
+.done{background:var(--white);color:var(--ink);border-radius:14px;padding:28px;text-align:center;display:grid;gap:12px;justify-items:center}
+.done h2{font-size:2.4rem;line-height:1}
+.again{font:600 1rem Barlow,sans-serif;background:var(--pitch);color:var(--white);border:0;padding:9px 22px;border-radius:99px;cursor:pointer}
+
+/* Photo preview bar */
+.preview-row{display:flex;align-items:center;gap:12px;margin-top:6px;padding:8px 10px;border:1px solid #0e1f1722;border-radius:8px;background:#0f4a330a}
+.preview-row img{width:48px;height:60px;object-fit:cover;border-radius:6px;background:#0e1f1715}
+.preview-info{flex:1;font-size:.85rem;font-weight:500;color:var(--pitch)}
+.recrop-btn{font:600 .82rem Barlow,sans-serif;background:var(--white);color:var(--ink);border:1px solid #0e1f1735;padding:5px 12px;border-radius:6px;cursor:pointer}
+
+/* Crop modal */
+.modal{position:fixed;inset:0;z-index:100;background:#04160ee6;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:var(--white);color:var(--ink);border-radius:14px;width:100%;max-width:520px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px #000a}
+.modal-head{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #0e1f1718}
+.modal-head h3{font:700 1.3rem 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--pitch);letter-spacing:.03em}
+.crop-area{width:100%;height:min(58vh,420px);background:#0e1f17;overflow:hidden}
+.crop-area img{display:block;max-width:100%}
+.modal-foot{padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;border-top:1px solid #0e1f1718;background:#f7f8f3}
+.m-btn{font:600 .9rem Barlow,sans-serif;padding:9px 16px;border-radius:8px;border:1px solid #0e1f1730;background:#fff;color:var(--ink);cursor:pointer}
+.m-btn.primary{background:var(--pitch);border-color:var(--pitch);color:#fff}
+.m-btn:disabled{opacity:.6;cursor:wait}
+
+@media(max-width:420px){.row,.checks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <img id="heroLogo" class="hero-logo" src="logo.jpg" alt="Mali Premium League Season 2 Delhi">
+  <p class="dates">24, 25, 26 January</p>
+  <button class="cta" id="cta" type="button">Registration Closed</button>
+</header>
+
+<main id="reg" hidden>
+  <div class="form-top">
+    <h2>Player Registration</h2>
+    <button class="close-btn" id="close" type="button">Close</button>
+  </div>
+  <form id="form">
+    <div class="f">
+      <label for="photo">Player photo <small>(high-resolution photo for auction display)</small></label>
+      <input id="photo" type="file" accept="image/*" required>
+      <div class="preview-row" id="previewRow" hidden>
+        <img id="previewImg" alt="Selected photo preview">
+        <span class="preview-info" id="previewStatus">Photo ready</span>
+        <button class="recrop-btn" id="recropBtn" type="button">Crop</button>
+      </div>
+    </div>
+    <label class="f">Player name<input name="name" required maxlength="60" autocomplete="name"></label>
+    <div class="row">
+      <label class="f">Mobile number<input name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required autocomplete="tel-national"></label>
+      <label class="f">Age<input name="age" type="number" min="10" max="70" required></label>
+    </div>
+    <label class="f">Delhi address<textarea name="address" rows="2" required maxlength="200"></textarea></label>
+    <div class="f">Jersey size<div class="chips" id="sizes"></div></div>
+    <div class="row">
+      <label class="f">Name on jersey<input name="jerseyName" required maxlength="20"></label>
+      <label class="f">Jersey number<input name="jerseyNum" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" required></label>
+    </div>
+    <div class="f" role="group" aria-labelledby="stl"><span id="stl">Playing style <small>(select all that apply)</small></span><div class="checks" id="styles"></div></div>
+    <div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button class="go" id="send">Register player</button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+  <div class="done" id="done" hidden>
+    <h2>Registration received</h2>
+    <p id="doneTxt"></p>
+    <button class="again" id="again" type="button">Register another player</button>
+  </div>
+</main>
+
+<!-- Crop modal -->
+<div class="modal" id="cropModal" hidden role="dialog" aria-modal="true" aria-label="Crop player photo">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Crop Photo (Card Fit)</h3>
+      <button class="m-btn" id="cropCancel" type="button" style="padding:4px 10px">✕</button>
+    </div>
+    <div class="crop-area">
+      <img id="cropTarget" alt="Crop target">
+    </div>
+    <div class="modal-foot">
+      <button class="m-btn" id="useOriginal" type="button">Use Original</button>
+      <button class="m-btn primary" id="cropConfirm" type="button">Crop & Use</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+<script>
+const CONFIG={
+  API:"https://script.google.com/macros/s/AKfycby_qdwwdWizrjrncsvjl7BB5ci-r_jCANc3So2luZmILaaalmjYk45NqqjuL3-gAb52bQ/exec",
+  CLOUDINARY_CLOUD:"dzphtjmlu",
+  CLOUDINARY_PRESET:"mali-premier-league",
+  NAME:"Mali Premier League"
+};
+const $=s=>document.querySelector(s);
+const fail=m=>Object.assign(new Error(m),{show:1});
+document.title=CONFIG.NAME;
+
+
+/* ---------- Toggle registration form ---------- */
+function openForm(scroll){
+  $("#reg").hidden=false;
+  $("#cta").hidden=true;
+  document.body.classList.add("open");
+  try{history.replaceState(null,"","#register")}catch{}
+  if(scroll)$("#reg").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
+function closeForm(){
+  $("#reg").hidden=true;
+  $("#cta").hidden=false;
+  document.body.classList.remove("open");
+  try{history.replaceState(null,"",location.pathname+location.search)}catch{}
+}
+$("#cta").onclick=()=>openForm(true);
+$("#close").onclick=closeForm;
+if(location.hash==="#register")openForm(false);
+
+/* ---------- Form options ---------- */
+const chips=(el,name,opts)=>$(el).innerHTML=opts.map(o=>`<label class="chip"><input type="radio" name="${name}" value="${o}" required><span>${o}</span></label>`).join("");
+chips("#sizes","size",["S","M","L","XL","XXL","XXXL"]);
+$("#styles").innerHTML=["Batting","Bowling","All-Rounder","Wicketkeeper"].map(o=>`<label class="check"><input type="checkbox" name="style" value="${o}"><span>${o}</span></label>`).join("");
+
+/* ---------- Cropper & Cloudinary upload ---------- */
+let rawFile=null;
+let rawUrl=null;
+let finalBlob=null;
+let previewUrl=null;
+let uploadTask=null;
+let cropper=null;
+
+async function uploadToCloudinary(fileOrBlob){
+  if(!fileOrBlob)throw fail("Please select a valid image file.");
+  if(fileOrBlob.size>15*1024*1024)throw fail("Photo must be smaller than 15 MB.");
+  const fd=new FormData();
+  fd.append("file",fileOrBlob,"player.jpg");
+  fd.append("upload_preset",CONFIG.CLOUDINARY_PRESET);
+  const res=await fetch(`https://api.cloudinary.com/v1_1/${CONFIG.CLOUDINARY_CLOUD}/image/upload`,{method:"POST",body:fd});
+  const data=await res.json();
+  if(!res.ok||!data.secure_url)throw fail(data.error?.message||"Photo upload failed. Please try again.");
+  return data.secure_url;
+}
+
+function startBackgroundUpload(blob){
+  finalBlob=blob;
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  previewUrl=URL.createObjectURL(blob);
+  $("#previewImg").src=previewUrl;
+  $("#previewRow").hidden=false;
+  $("#previewStatus").textContent="Uploading photo…";
+  uploadTask=uploadToCloudinary(blob).then(url=>{
+    $("#previewStatus").textContent="Photo uploaded ✓";
+    return url;
+  }).catch(err=>{
+    $("#previewStatus").textContent="Upload failed — will retry on submit";
+    throw err;
+  });
+}
+
+function openCropper(file){
+  if(cropper){cropper.destroy();cropper=null}
+  if(rawUrl)URL.revokeObjectURL(rawUrl);
+  rawUrl=URL.createObjectURL(file);
+  const img=$("#cropTarget");
+  img.src=rawUrl;
+  $("#cropModal").hidden=false;
+  cropper=new Cropper(img,{
+    aspectRatio:4/5,
+    viewMode:1,
+    dragMode:"move",
+    autoCropArea:0.9,
+    responsive:true,
+    background:false
+  });
+}
+
+function closeCropper(){
+  if(cropper){cropper.destroy();cropper=null}
+  $("#cropModal").hidden=true;
+}
+
+$("#photo").onchange=e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  if(!file.type.startsWith("image/")){
+    msg("Please select a valid image file.",1);
+    $("#photo").value="";
+    return;
+  }
+  msg("");
+  rawFile=file;
+  if(typeof Cropper==="function"){
+    openCropper(file);
+  }else{
+    startBackgroundUpload(file);
+  }
+};
+
+$("#recropBtn").onclick=()=>{
+  if(rawFile&&typeof Cropper==="function")openCropper(rawFile);
+};
+
+$("#cropCancel").onclick=()=>{
+  closeCropper();
+  if(!finalBlob)$("#photo").value="";
+};
+
+$("#useOriginal").onclick=()=>{
+  closeCropper();
+  if(rawFile)startBackgroundUpload(rawFile);
+};
+
+$("#cropConfirm").onclick=()=>{
+  if(!cropper)return;
+  const btn=$("#cropConfirm");
+  btn.disabled=true;
+  const canvas=cropper.getCroppedCanvas({
+    maxWidth:2400,
+    maxHeight:2400,
+    imageSmoothingEnabled:true,
+    imageSmoothingQuality:"high"
+  });
+  canvas.toBlob(blob=>{
+    btn.disabled=false;
+    closeCropper();
+    if(blob)startBackgroundUpload(blob);
+  },"image/jpeg",0.92);
+};
+
+/* ---------- Form submit ---------- */
+const msg=(t,err)=>{$("#msg").textContent=t;$("#msg").className="msg"+(err?" err":"")};
+$("#form").onsubmit=async e=>{
+  e.preventDefault();
+  const fd=new FormData(e.target),btn=$("#send"),styles=fd.getAll("style");
+  if(!styles.length){msg("Choose at least one playing style.",1);$("#styles input").focus();return}
+  const toUpload=finalBlob||$("#photo").files[0];
+  if(!toUpload){msg("Please select a player photo.",1);return}
+
+  const d=Object.fromEntries(fd);
+  d.style=styles.join(", ");
+  d.action="register";
+  btn.disabled=true;
+  msg("Uploading & registering, please wait…");
+
+  try{
+    if(!uploadTask)uploadTask=uploadToCloudinary(toUpload);
+    d.photo=await uploadTask;
+    const j=await(await fetch(CONFIG.API,{method:"POST",body:JSON.stringify(d)})).json();
+    if(!j.ok)throw fail(j.error);
+    $("#doneTxt").textContent=j.approved?"Your registration is confirmed.":"Your registration has been submitted for organiser approval.";
+    $("#form").hidden=true;$("#done").hidden=false;msg("");
+  }catch(err){
+    uploadTask=null;
+    msg(err.show?err.message:"Could not submit. Check your connection and try again.",1);
+  }
+  btn.disabled=false;
+};
+
+$("#again").onclick=()=>{
+  const f=$("#form");
+  f.reset();
+  rawFile=null;finalBlob=null;uploadTask=null;
+  $("#previewRow").hidden=true;
+  msg("");
+  $("#done").hidden=true;f.hidden=false;f.elements.name.focus();
+};
+</script>
+</body>
+</html>
