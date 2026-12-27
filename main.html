@@ -158,15 +158,25 @@ tr:hover td{background:#0f4a330a}
 .tmodal-box{width:100%;max-width:440px;background:var(--white);color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 26px 64px #000c;border:2px solid var(--gold)}
 .tmodal-head{padding:16px 20px;background:#0a2e20;color:var(--gold-hi);display:flex;justify-content:space-between;align-items:center}
 .tmodal-head h3{font-size:1.5rem;letter-spacing:.06em;text-transform:uppercase}
-.tmodal-sub{font-size:.84rem;opacity:.82;padding:10px 20px 4px;color:#0e1f17cc}
-.team-list{padding:8px 20px 14px;display:grid;gap:8px}
-.team-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;border:2px solid #0e1f171c;background:#fff;transition:border-color .15s,background .15s}
+.tmodal-sub{font-size:.84rem;opacity:.82;padding:10px 20px 6px;color:#0e1f17cc}
+.team-add-row{display:flex;gap:8px;padding:6px 20px 12px;border-bottom:1px solid #0e1f1712}
+.team-add-in{flex:1;min-width:0;font:500 .94rem Barlow,sans-serif;color:var(--ink);padding:8px 12px;border:1.5px solid #0e1f1728;border-radius:8px;background:#fff}
+.team-add-in:focus{outline:none;border-color:var(--pitch);box-shadow:0 0 0 2px #135b3f22}
+.team-add-in:disabled{opacity:.55;background:#f2f4ed}
+.team-add-btn{font:600 .9rem Barlow,sans-serif;padding:8px 14px;border-radius:8px;border:0;background:var(--pitch);color:var(--white);cursor:pointer;white-space:nowrap;flex:none}
+.team-add-btn:hover:not(:disabled){background:#18704e}
+.team-add-btn:disabled{opacity:.45;cursor:not-allowed}
+.team-list{padding:10px 20px 12px;display:grid;gap:8px;max-height:46vh;overflow-y:auto}
+.team-row{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border-radius:10px;border:2px solid #0e1f171c;background:#fff;transition:border-color .15s,background .15s}
 .team-row.active{border-color:var(--pitch);background:#0f4a330c}
 .team-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--pitch);cursor:pointer;flex:none}
 .team-dot{width:14px;height:14px;border-radius:50%;flex:none;border:1.5px solid #0003}
 .team-name-in{flex:1;min-width:0;font:600 .98rem Barlow,sans-serif;color:var(--ink);border:1px solid transparent;background:transparent;padding:4px 8px;border-radius:6px;transition:border-color .15s,background .15s}
 .team-name-in:hover{border-color:#0e1f1728;background:#fff}
 .team-name-in:focus{outline:none;border-color:var(--pitch);background:#fff}
+.team-del-btn{flex:none;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:#0e1f1766;font-size:1.1rem;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s}
+.team-del-btn:hover:not(:disabled){background:#b3261e18;color:var(--ball)}
+.team-del-btn:disabled{opacity:.22;cursor:not-allowed}
 .team-hint{padding:0 20px 10px;font-size:.82rem;font-weight:600;color:var(--pitch);min-height:1.4em}
 .team-hint.err{color:var(--ball)}
 .tmodal-foot{padding:12px 20px 16px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #0e1f1714;background:#f2f4ed}
@@ -346,14 +356,18 @@ tr:hover td{background:#0f4a330a}
   </div>
 </div>
 
-<!-- Team Multi-Select & Rename Modal -->
+<!-- Team Multi-Select, Add, Remove & Rename Modal -->
 <div class="tmodal" id="teamModal" hidden role="dialog" aria-modal="true" aria-label="Edit wheel teams">
   <div class="tmodal-box">
     <div class="tmodal-head">
       <h3>Edit Wheel Teams</h3>
       <button class="w-pill w-close" id="teamModalClose" type="button" aria-label="Close">✕</button>
     </div>
-    <p class="tmodal-sub">Select 2 to 6 bidding teams. Click any team name to rename — saved across all devices.</p>
+    <p class="tmodal-sub">Select 2 or more bidding teams. Add new teams, remove extra ones, or click any name to rename — saved across all devices.</p>
+    <div class="team-add-row">
+      <input class="team-add-in" id="newTeamInput" type="text" maxlength="30" placeholder="New team name (e.g. Royal XI)" aria-label="New team name">
+      <button class="team-add-btn" id="addTeamBtn" type="button">+ Add Team</button>
+    </div>
     <div class="team-list" id="teamList"></div>
     <p class="team-hint" id="teamHint"></p>
     <div class="tmodal-foot">
@@ -371,13 +385,17 @@ const LOGIN_CODE="2626";
 const UNLOCK_KEY="mpl_admin_unlocked";
 const CACHE_KEY="mpl_admin_players_v2";
 const TEAMS_KEY="mpl_auction_teams_v1";
+const MAX_TEAMS=20;
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 
 const TRASH_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM6 9h12l-1 11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 9z"/></svg>';
 
-const SLICE_COLORS=["#a82024","#16426e","#146644","#b36a14","#5e2761","#165f6e"];
+const SLICE_COLORS=[
+  "#a82024","#16426e","#146644","#b36a14","#5e2761","#165f6e",
+  "#8c3b2b","#3d4f8a","#4f6b1e","#8a2455","#2a5c5c","#6e4b1c"
+];
 const DEFAULT_TEAMS=()=>[1,2,3,4,5,6].map((n,i)=>({
   id:n,
   name:`Team ${n}`,
@@ -396,13 +414,20 @@ let teams=loadLocalTeams();
 
 const cardParam=new URLSearchParams(location.search).get("card");
 
+function reindexTeams(){
+  teams.forEach((t,i)=>{
+    t.id=i+1;
+    t.color=SLICE_COLORS[i%SLICE_COLORS.length];
+  });
+}
+
 function normalizeTeams(arr){
-  if(!Array.isArray(arr)||arr.length!==6)return null;
+  if(!Array.isArray(arr)||arr.length<2||arr.length>MAX_TEAMS)return null;
   const fixed=arr.map((t,i)=>({
     id:i+1,
     name:String(t&&t.name?t.name:`Team ${i+1}`).replace(/\s+/g," ").trim().slice(0,30)||`Team ${i+1}`,
     active:Boolean(t&&t.active),
-    color:SLICE_COLORS[i]
+    color:SLICE_COLORS[i%SLICE_COLORS.length]
   }));
   return fixed.filter(t=>t.active).length>=2?fixed:null;
 }
@@ -497,10 +522,11 @@ function layoutCurvedText(ctx,label,sliceArc,r){
   const words=label.split(/\s+/).filter(Boolean);
   const maxArc=Math.min(sliceArc*0.78,1.38);
   const midR=r*0.70;
-  const baseFont=sliceArc>2.2?46:sliceArc>1.5?42:sliceArc>1.2?37:33;
+  const baseFont=sliceArc>2.2?46:sliceArc>1.5?42:sliceArc>1.2?37:sliceArc>0.85?32:sliceArc>0.6?27:23;
+  const minFont=sliceArc<0.65?16:20;
 
-  for(let fs=baseFont;fs>=20;fs-=2){
-    const tracking=Math.max(1.2,fs*0.05);
+  for(let fs=baseFont;fs>=minFont;fs-=2){
+    const tracking=Math.max(1,fs*0.05);
     ctx.font=`700 ${fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
     const step=fs*1.16;
 
@@ -555,7 +581,7 @@ function layoutCurvedText(ctx,label,sliceArc,r){
   }
 
   // Fallback for a single ultra-long word with no spaces
-  const fs=22,tracking=1.2,step=fs*1.16;
+  const fs=Math.min(22,baseFont),tracking=1,step=fs*1.16;
   ctx.font=`700 ${fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;
   if(words.length===1&&label.length>=10){
     const half=Math.ceil(label.length/2);
@@ -589,11 +615,18 @@ function drawWheel(){
   ctx.fillStyle=rimGrad;
   ctx.fill();
 
+  // Compute slice colors preventing the closing seam from matching slice 0
+  const sliceColors=list.map(t=>t.color);
+  if(n>2&&(sliceColors[n-1]===sliceColors[0]||sliceColors[n-1]===sliceColors[n-2])){
+    sliceColors[n-1]=SLICE_COLORS.find(c=>c!==sliceColors[0]&&c!==sliceColors[n-2])||sliceColors[n-1];
+  }
+
   // Slices starting at 12 o'clock (-Math.PI / 2)
   list.forEach((team,i)=>{
     const start=-Math.PI/2+i*arc;
     const end=start+arc;
     const mid=start+arc/2;
+    const col=sliceColors[i];
 
     ctx.beginPath();
     ctx.moveTo(cx,cy);
@@ -602,12 +635,12 @@ function drawWheel(){
 
     const grad=ctx.createRadialGradient(cx,cy,r*0.1,cx,cy,r);
     grad.addColorStop(0,"#0d261c");
-    grad.addColorStop(0.28,team.color);
-    grad.addColorStop(1,team.color);
+    grad.addColorStop(0.28,col);
+    grad.addColorStop(1,col);
     ctx.fillStyle=grad;
     ctx.fill();
 
-    ctx.lineWidth=4;
+    ctx.lineWidth=n>10?2.5:4;
     ctx.strokeStyle="#e5c573";
     ctx.stroke();
 
@@ -636,7 +669,7 @@ function drawWheel(){
   ctx.stroke();
 
   // Decorative gold rivets on outer rim
-  const studs=n*2;
+  const studs=Math.min(n*2,24);
   for(let i=0;i<studs;i++){
     const a=-Math.PI/2+(i*Math.PI*2)/studs;
     const sx=cx+Math.cos(a)*(r+7);
@@ -722,22 +755,62 @@ function spinWheel(){
   },4650);
 }
 
-/* ---------- Team Editor Modal (Cloud-Synced Across Devices) ---------- */
+/* ---------- Team Editor Modal (Add, Remove, Rename & Cloud-Sync) ---------- */
 function renderTeamModal(hintMsg,isErr){
   const activeCount=activeTeams().length;
+  const canDelete=teams.length>2;
+  const atMax=teams.length>=MAX_TEAMS;
+
+  $("#newTeamInput").disabled=atMax;
+  $("#addTeamBtn").disabled=atMax;
+
   $("#teamList").innerHTML=teams.map((t,i)=>`<div class="team-row ${t.active?"active":""}">
     <input type="checkbox" data-idx="${i}" ${t.active?"checked":""} aria-label="Include ${esc(t.name)}">
     <span class="team-dot" style="background:${t.color}"></span>
     <input class="team-name-in" type="text" data-idx="${i}" value="${esc(t.name)}" maxlength="30" placeholder="Team ${i+1}" aria-label="Team ${i+1} name">
+    <button class="team-del-btn" type="button" data-idx="${i}" title="${canDelete?"Remove team":"Minimum 2 teams required"}" aria-label="Remove ${esc(t.name)}"${canDelete?"":" disabled"}>×</button>
   </div>`).join("");
+
   const hint=$("#teamHint");
-  hint.textContent=hintMsg||`${activeCount} of 6 teams selected (min 2 required)`;
+  hint.textContent=hintMsg||(atMax?`${activeCount} of ${teams.length} teams selected (max ${MAX_TEAMS} reached)`:`${activeCount} of ${teams.length} teams selected (min 2 required)`);
   hint.className="team-hint"+(isErr?" err":"");
+}
+
+function addTeam(){
+  if(isSpinning)return;
+  if(teams.length>=MAX_TEAMS){
+    renderTeamModal(`Maximum ${MAX_TEAMS} teams allowed.`,true);
+    return;
+  }
+  const input=$("#newTeamInput");
+  let name=input.value.replace(/\s+/g," ").trim().slice(0,30);
+  if(!name){
+    const existing=new Set(teams.map(t=>t.name.toLowerCase()));
+    let num=teams.length+1;
+    while(existing.has(`team ${num}`))num++;
+    name=`Team ${num}`;
+  }
+  teams.push({
+    id:teams.length+1,
+    name,
+    active:true,
+    color:SLICE_COLORS[teams.length%SLICE_COLORS.length]
+  });
+  reindexTeams();
+  input.value="";
+  teamsDirty=true;
+  saveLocalTeams();
+  drawWheel();
+  resetWinnerBanner();
+  renderTeamModal(`Added "${name}" — click Save Teams to sync.`,false);
+  const listEl=$("#teamList");
+  listEl.scrollTop=listEl.scrollHeight;
 }
 
 function openTeamModal(){
   if(isSpinning)return;
   teamsDirty=false;
+  $("#newTeamInput").value="";
   renderTeamModal();
   $("#teamModal").hidden=false;
 }
@@ -746,6 +819,7 @@ async function persistTeamsToServer(closeAfter){
   teams.forEach((t,i)=>{
     t.name=String(t.name||"").replace(/\s+/g," ").trim().slice(0,30)||`Team ${i+1}`;
   });
+  reindexTeams();
   saveLocalTeams();
   drawWheel();
 
@@ -786,6 +860,37 @@ function closeTeamModal(){
     $("#teamModal").hidden=true;
   }
 }
+
+$("#addTeamBtn").onclick=addTeam;
+$("#newTeamInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+    e.preventDefault();
+    addTeam();
+  }
+});
+
+$("#teamList").addEventListener("click",e=>{
+  const delBtn=e.target.closest(".team-del-btn");
+  if(!delBtn||delBtn.disabled||isSpinning)return;
+  const idx=Number(delBtn.dataset.idx);
+  if(teams.length<=2){
+    renderTeamModal("At least 2 teams must exist.",true);
+    return;
+  }
+  const remainingActive=teams.filter((t,i)=>i!==idx&&t.active).length;
+  if(remainingActive<2){
+    renderTeamModal("Keep at least 2 active teams selected before removing.",true);
+    return;
+  }
+  const removedName=teams[idx].name;
+  teams.splice(idx,1);
+  reindexTeams();
+  teamsDirty=true;
+  saveLocalTeams();
+  drawWheel();
+  resetWinnerBanner();
+  renderTeamModal(`Removed "${removedName}" — click Save Teams to sync.`,false);
+});
 
 $("#teamList").addEventListener("change",e=>{
   if(e.target.type!=="checkbox")return;
