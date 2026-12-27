@@ -294,6 +294,7 @@ button,input,select{font:inherit}
 .tf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 14px;background:#f2f4ed}
 .stat-l{font-size:.66rem;font-weight:700;text-transform:uppercase;opacity:.68}
 .stat-v{font-size:1.28rem;line-height:1.1;color:var(--pitch)}
+.stat-sub{font-size:.64rem;font-weight:600;color:#92400e;margin-top:1px;line-height:1.1}
 .tf-roles{padding:8px 14px;display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid #0e1f1712}
 .rpill{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:6px;background:#0f4a3314;color:var(--pitch)}
 .rpill.warn{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
@@ -319,7 +320,11 @@ button,input,select{font:inherit}
   border-radius:8px;background:#f4f7f1;font-size:.8rem;font-weight:600;cursor:pointer;align-self:end;
 }
 .chk-card input{width:17px;height:17px;accent-color:var(--pitch);flex:none}
-.rule-hint{font-size:.76rem;color:#0e1f17bb;margin:8px 0 10px;line-height:1.35}
+.rule-hint{
+  font-size:.76rem;color:#0e1f17cc;margin:8px 0 10px;line-height:1.4;
+  padding:8px 10px;background:#f2f5ee;border-left:3px solid var(--pitch);border-radius:6px;
+}
+.rule-hint .warn-txt{display:block;color:#92400e;font-weight:700;margin-top:3px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .toolbar input{flex:1;min-width:180px}
 .toolbar select{width:auto}
@@ -539,15 +544,15 @@ button,input,select{font:inherit}
               <label class="fld">Team Budget<input type="number" id="inBudget" min="100" step="100"></label>
               <label class="fld">Base Price<input type="number" id="inBase" min="0" step="50"></label>
               <label class="fld">Bid Step (+)<input type="number" id="inStep" min="10" step="10"></label>
-              <label class="fld">Max Bid / Player (0=off)<input type="number" id="inMaxBidCap" min="0" step="50" placeholder="0 = unlimited"></label>
-              <label class="fld">Reserve / Empty Slot<input type="number" id="inReserve" min="0" step="50"></label>
+              <label class="fld">Max Bid / Player (0=off)<input type="number" id="inMaxBidCap" min="0" step="50" placeholder="e.g. 10000"></label>
+              <label class="fld">Min Reserve / Empty Slot<input type="number" id="inReserve" min="0" step="50"></label>
               <label class="fld">Max Squad / Team<input type="number" id="inMaxSquad" min="1" max="30"></label>
               <label class="chk-card">
                 <input type="checkbox" id="inEnforce">
                 <span>Auto max bid protection</span>
               </label>
             </div>
-            <p class="rule-hint">Teams reaching <b>Max Bid / Player</b> are automatically added to the spinner. <b>Auto max bid protection</b> reserves pts for remaining empty squad slots.</p>
+            <p class="rule-hint" id="rulePreview"></p>
             <div class="form-2" style="margin-bottom:12px">
               <label class="fld">Min BAT (0=off)<input type="number" id="minBat" min="0" max="15"></label>
               <label class="fld">Min BOWL (0=off)<input type="number" id="minBowl" min="0" max="15"></label>
@@ -616,11 +621,11 @@ const defaultState=()=>({
   updatedAt:0,
   useDemo:false,
   currency:"Pts",
-  globalBudget:10000,
+  globalBudget:25000,
   basePrice:500,
-  bidStep:100,
-  playerMaxBid:0,
-  maxSquad:11,
+  bidStep:500,
+  playerMaxBid:10000,
+  maxSquad:13,
   reservePrice:500,
   enforceReserve:true,
   roleLimits:{Batting:0,Bowling:0,"All-Rounder":0,Wicketkeeper:0},
@@ -683,6 +688,8 @@ function normalizeState(raw){
   const base=defaultState();
   const merged=Object.assign(base,raw);
   merged.playerMaxBid=Math.max(0,Number(raw.playerMaxBid)||0);
+  merged.maxSquad=Math.max(1,parseInt(raw.maxSquad,10)||base.maxSquad);
+  merged.reservePrice=Math.max(0,raw.reservePrice!=null?Number(raw.reservePrice):base.reservePrice);
   merged.roleLimits=Object.assign({Batting:0,Bowling:0,"All-Rounder":0,Wicketkeeper:0},raw.roleLimits||{});
   merged.teams=(Array.isArray(raw.teams)&&raw.teams.length>=2)?raw.teams.map((t,i)=>({
     id:Number(t&&t.id)?Number(t.id):(i+1),
@@ -787,7 +794,7 @@ function confetti(color){
   })();
 }
 
-/* ---------- Pool & Math ---------- */
+/* ---------- Pool & Effective Max Bid Math ---------- */
 function syncPool(){
   const n=activePlayers().length;
   if(n<=0)return;
@@ -816,11 +823,15 @@ function teamStats(team){
   }
   const budget=(team.budget!=null&&Number(team.budget)>0)?Number(team.budget):Number(state.globalBudget)||0;
   const remaining=Math.max(0,budget-spent);
-  const maxSquad=Number(state.maxSquad)||11;
+  const maxSquad=Number(state.maxSquad)||13;
   const empty=Math.max(0,maxSquad-bought);
   const reserve=state.enforceReserve?(Number(state.reservePrice)||0):0;
   const purseMaxBid=empty<=0?0:Math.max(0,remaining-(empty-1)*reserve);
-  return{budget,spent,remaining,bought,maxSquad,empty,reserve,maxBid:purseMaxBid,roles,roster};
+  const cap=Number(state.playerMaxBid)||0;
+  // Effective Max = min(defined Max Bid/Player, purse budget left after reserving remaining empty slots)
+  const maxBid=empty<=0?0:(cap>0?Math.min(cap,purseMaxBid):purseMaxBid);
+  const limitedByPurse=Boolean(empty>0&&cap>0&&purseMaxBid<cap);
+  return{budget,spent,remaining,bought,maxSquad,empty,reserve,purseMaxBid,maxBid,limitedByPurse,roles,roster};
 }
 
 function curPlayer(){
@@ -835,7 +846,7 @@ function tiedTeams(){
   return state.teams.filter(t=>set.has(String(t.id)));
 }
 
-/* ---------- Core Actions (Increment Bidding + Auto Spinner on Max Cap) ---------- */
+/* ---------- Core Actions (Increment Bidding + Auto Spinner after Max Cap) ---------- */
 function gotoSeq(n){
   if(isSpinning||isResolving||rolling)return;
   const total=activePlayers().length;
@@ -936,13 +947,13 @@ function bidByTeam(teamId){
     nextTied=[teamId];
     actionLabel=(cap>0&&target>=cap)?`${team.name} HIT MAX · ${fmt(target)}`:`${team.name} · ${fmt(target)}`;
   }else if(atCap){
-    // Max bid cap reached: eligible teams clicking join the spinner at cap
+    // Cap reached: every additional eligible team bidding enters the spinner at the cap
     target=cur;
     if(target>st.maxBid)return;
     nextTied=tied.concat(teamId);
     actionLabel=`${team.name} JOINED MAX · ${fmt(target)}`;
   }else{
-    // Next team always increments by set Bid Step (clamped to Max Bid Cap if configured)
+    // Next team always increments by Bid Step (clamped to defined Max Bid/Player)
     target=cap>0?Math.min(cap,cur+step):(cur+step);
     if(target>st.maxBid)return;
     nextTied=[teamId];
@@ -988,7 +999,7 @@ function setExactBid(){
   const cap=Number(state.playerMaxBid)||0;
   if(cap>0&&val>cap){alert(`Max bid limit per player is ${fmt(cap)}.`);return}
   const st=teamStats(team);
-  if(val>st.maxBid){alert(`${team.name} max bid is ${fmt(st.maxBid)}.`);return}
+  if(val>st.maxBid){alert(`${team.name}'s remaining-squad max bid is ${fmt(st.maxBid)}.`);return}
   const ts=Date.now();
   lastActionTs=ts;
   state.bidHistory.push({bid:state.currentBid,tiedTeamIds:state.tiedTeamIds.slice()});
@@ -1023,7 +1034,7 @@ function markSold(teamId){
   const team=state.teams.find(t=>String(t.id)===String(winId));
   if(!team)return;
   const st=teamStats(team);
-  if(st.empty<=0||state.currentBid>st.maxBid){alert(`${team.name} exceeds budget or squad limit.`);return}
+  if(st.empty<=0||state.currentBid>st.maxBid){alert(`${team.name} exceeds budget or max bid limit (${fmt(st.maxBid)}).`);return}
 
   const ts=Date.now();
   lastActionTs=ts;
@@ -1282,6 +1293,39 @@ function spinTieWheel(){
   runWheelAnimation(cmd,true);
 }
 
+/* ---------- Live Setup Preview ---------- */
+function updateRulePreview(){
+  const el=$("#rulePreview");
+  if(!el)return;
+  const cur=($("#inCur").value||"Pts").trim()||"Pts";
+  const base=Math.max(0,parseInt($("#inBase").value,10)||0);
+  const cap=Math.max(0,parseInt($("#inMaxBidCap").value,10)||0);
+  const squad=Math.max(1,parseInt($("#inMaxSquad").value,10)||13);
+  const res=Math.max(0,parseInt($("#inReserve").value,10)||0);
+  const protect=$("#inEnforce").checked;
+  const f=n=>cur==="₹"?`₹${n.toLocaleString("en-IN")}`:`${n.toLocaleString("en-IN")} ${cur}`;
+
+  let msg="";
+  if(cap>0){
+    msg+=`Max Bid/Player: <b>${esc(f(cap))}</b> — after ${esc(f(cap))}, any eligible team bidding joins the spinner.`;
+  }else{
+    msg+=`Max Bid/Player is unlimited (<b>0</b>). Set a cap like 10000 to trigger the spinner.`;
+  }
+  if(protect){
+    const exEmpty=Math.min(squad,5);
+    const exRem=cap>0?Math.round(cap*0.8):Math.max(base*exEmpty,res*exEmpty+1000);
+    const exHold=(exEmpty-1)*res;
+    const exMax=Math.max(0,exRem-exHold);
+    msg+=` With <b>${squad}</b> players/team & <b>${esc(f(res))}</b> reserve/slot, a team with <b>${esc(f(exRem))}</b> left & <b>${exEmpty}</b> slots empty is capped at <b>${esc(f(cap>0?Math.min(cap,exMax):exMax))}</b>.`;
+    if(res<base){
+      msg+=`<span class="warn-txt">Tip: Min Reserve (${esc(f(res))}) is lower than Base Price (${esc(f(base))}) — teams may not afford Base Price for their last slots.</span>`;
+    }
+  }else{
+    msg+=` Auto max bid protection is OFF (teams can spend their entire remaining budget).`;
+  }
+  el.innerHTML=msg;
+}
+
 /* ---------- Rendering ---------- */
 function renderWheelPanel(){
   const list=getWheelList();
@@ -1486,12 +1530,13 @@ function renderLive(){
     const target=!hasBids?(cap>0?Math.min(base,cap):base):(atCap?cur:(cap>0?Math.min(cap,cur+step):cur+step));
     const overMax=!full&&!locked&&!inTie&&target>st.maxBid;
     const disabled=locked||full||inTie||overMax;
+    const maxWarn=overMax||full||st.limitedByPurse;
 
     return `<button class="tb ${inTie?"active":""}" type="button" data-bid="${t.id}" style="--tc:${esc(t.color)}" ${disabled?"disabled":""}>
       <div class="tb-name" title="${esc(t.name)}">${esc(t.name)}</div>
       <div class="tb-row"><span>${esc(curLabel)}</span><b>${esc(fmtNum(st.remaining))}</b></div>
       <div class="tb-row"><span>Players</span><b>${st.bought}/${st.maxSquad}</b></div>
-      <div class="tb-row ${overMax||full?"tb-warn":""}"><span>Max</span><b>${full?"FULL":esc(fmtNum(st.maxBid))}</b></div>
+      <div class="tb-row ${maxWarn?"tb-warn":""}" title="${st.limitedByPurse?`Lowered from ${esc(fmt(cap))} to reserve ${st.empty-1} slots`:""}"><span>Max</span><b>${full?"FULL":esc(fmtNum(st.maxBid))}</b></div>
     </button>`;
   }).join("");
 
@@ -1500,7 +1545,8 @@ function renderLive(){
 
 function renderTeamsTab(){
   const totalSold=Object.keys(state.sold||{}).length;
-  const capTxt=Number(state.playerMaxBid)>0?` · Cap ${fmt(state.playerMaxBid)}`:"";
+  const cap=Number(state.playerMaxBid)||0;
+  const capTxt=cap>0?` · Max Bid ${fmt(cap)}`:"";
   $("#teamsHdr").textContent=`${state.teams.length} Teams · ${totalSold}/${activePlayers().length} Sold${capTxt}`;
   const rl=state.roleLimits||{};
   $("#teamsFullGrid").innerHTML=state.teams.map(t=>{
@@ -1509,6 +1555,9 @@ function renderTeamsTab(){
       const have=st.roles[k]||0,min=Number(rl[k])||0;
       return `<span class="rpill ${min>0&&have<min?"warn":""}">${lbl} ${have}${min>0?`/${min}`:""}</span>`;
     };
+    const maxNote=st.limitedByPurse
+      ?`<div class="stat-sub">Purse limit (${st.empty-1}×${fmtNum(st.reserve)} held)</div>`
+      :(cap>0&&st.empty>0?`<div class="stat-sub" style="color:#0f4a33aa">Cap ${fmtNum(cap)}</div>`:"");
     return `<div class="tf" style="--tc:${esc(t.color)}">
       <div class="tf-hd">
         <h3>${esc(t.name)}</h3>
@@ -1516,7 +1565,7 @@ function renderTeamsTab(){
       </div>
       <div class="tf-stats">
         <div><div class="stat-l">Remaining</div><div class="stat-v">${esc(fmt(st.remaining))}</div></div>
-        <div><div class="stat-l">Max Bid</div><div class="stat-v">${esc(fmt(st.maxBid))}</div></div>
+        <div><div class="stat-l">Max Bid</div><div class="stat-v">${esc(fmt(st.maxBid))}</div>${maxNote}</div>
         <div><div class="stat-l">Squad</div><div class="stat-v">${st.bought}/${st.maxSquad}</div></div>
       </div>
       <div class="tf-roles">${role("BAT","Batting")}${role("BOWL","Bowling")}${role("AR","All-Rounder")}${role("WK","Wicketkeeper")}</div>
@@ -1579,6 +1628,7 @@ function renderSetupTab(){
   $("#minBat").value=rl.Batting||0;$("#minBowl").value=rl.Bowling||0;$("#minAR").value=rl["All-Rounder"]||0;$("#minWK").value=rl.Wicketkeeper||0;
   $("#demoBtn").textContent=state.useDemo?"Use Sheet Players":"Try 12 Demo Players";
   $("#cloudNote").textContent=hasApi()?"Live sync enabled across all devices via auction_code.gs (every 2s).":"Local browser sync only (paste auction_code.gs URL in CONFIG.API for multi-device sync).";
+  updateRulePreview();
 }
 
 function isFocusedInSetup(){
@@ -1815,8 +1865,8 @@ $("#teList").onclick=e=>{
   renderSetupTab();
 };
 ["inCur","inBudget","inBase","inStep","inMaxBidCap","inMaxSquad","inReserve","inEnforce","minBat","minBowl","minAR","minWK"].forEach(id=>{
-  $("#"+id).addEventListener("input",()=>{setupDirty=true});
-  $("#"+id).addEventListener("change",()=>{setupDirty=true});
+  $("#"+id).addEventListener("input",()=>{setupDirty=true;updateRulePreview()});
+  $("#"+id).addEventListener("change",()=>{setupDirty=true;updateRulePreview()});
 });
 $("#saveTeamsBtn").onclick=async()=>{
   state.teams.forEach((t,i)=>{t.name=String(t.name||"").trim().slice(0,30)||`Team ${i+1}`;t.active=true});
@@ -1843,12 +1893,13 @@ $("#saveRulesBtn").onclick=()=>{
     return;
   }
   state.currency=$("#inCur").value.trim()||"Pts";
-  state.globalBudget=Math.max(100,parseInt($("#inBudget").value,10)||10000);
+  state.globalBudget=Math.max(100,parseInt($("#inBudget").value,10)||25000);
   state.basePrice=newBase;
   state.bidStep=Math.max(10,parseInt($("#inStep").value,10)||100);
   state.playerMaxBid=newMaxCap;
-  state.maxSquad=Math.max(1,parseInt($("#inMaxSquad").value,10)||11);
-  state.reservePrice=Math.max(0,parseInt($("#inReserve").value,10)||0);
+  state.maxSquad=Math.max(1,parseInt($("#inMaxSquad").value,10)||13);
+  const parsedRes=parseInt($("#inReserve").value,10);
+  state.reservePrice=isNaN(parsedRes)?0:Math.max(0,parsedRes);
   state.enforceReserve=$("#inEnforce").checked;
   state.roleLimits={
     Batting:Math.max(0,parseInt($("#minBat").value,10)||0),
@@ -1864,7 +1915,7 @@ $("#saveRulesBtn").onclick=()=>{
 };
 $("#autoSquadBtn").onclick=()=>{
   const n=activePlayers().length,t=state.teams.length;
-  if(n>0&&t>0){$("#inMaxSquad").value=Math.max(1,Math.floor(n/t));setupDirty=true}
+  if(n>0&&t>0){$("#inMaxSquad").value=Math.max(1,Math.floor(n/t));setupDirty=true;updateRulePreview()}
 };
 $("#demoBtn").onclick=()=>{
   if(!confirm(state.useDemo?"Switch to Google Sheet players? Current trial bids reset.":"Load 12 demo players? Current trial bids reset."))return;
