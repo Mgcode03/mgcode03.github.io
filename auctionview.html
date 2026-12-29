@@ -90,7 +90,6 @@ button,input,select{font:inherit}
 .tf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 14px;background:#f2f4ed}
 .stat-l{font-size:.66rem;font-weight:700;text-transform:uppercase;opacity:.68}
 .stat-v{font-size:1.28rem;line-height:1.1;color:var(--pitch)}
-.stat-sub{font-size:.64rem;font-weight:600;color:#92400e;margin-top:1px;line-height:1.1}
 .tf-roles{padding:8px 14px;display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid #0e1f1712}
 .rpill{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:6px;background:#0f4a3314;color:var(--pitch)}
 .rpill.warn{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
@@ -219,8 +218,9 @@ const defaultState=()=>({
   globalBudget:25000,
   basePrice:500,
   bidStep:500,
-  playerMaxBid:10000,
-  maxSquad:13,
+  playerMaxBid:0,
+  minSquad:13,
+  maxSquad:16,
   reservePrice:500,
   enforceReserve:true,
   roleLimits:{Batting:0,Bowling:0,"All-Rounder":0,Wicketkeeper:0},
@@ -245,15 +245,18 @@ function fmt(n){
   const v=Number(n)||0,c=String(state.currency||"").trim(),s=v.toLocaleString("en-IN");
   return c==="₹"?`₹${s}`:c?`${s} ${c}`:s;
 }
-function fmtNum(n){return (Number(n)||0).toLocaleString("en-IN")}
 function thumb(url,w){const u=String(url||"");return u.includes("/upload/")?u.replace("/upload/",`/upload/c_limit,w_${w},f_auto,q_auto/`):u}
 
 function normalizeState(raw){
   if(!raw||typeof raw!=="object")return defaultState();
   const base=defaultState();
   const merged=Object.assign(base,raw);
-  merged.playerMaxBid=Math.max(0,Number(raw.playerMaxBid)||0);
-  merged.maxSquad=Math.max(1,parseInt(raw.maxSquad,10)||base.maxSquad);
+  merged.playerMaxBid=0;
+  const minSq=Math.max(1,parseInt(raw.minSquad,10)||base.minSquad);
+  const rawMax=parseInt(raw.maxSquad,10);
+  // Migrate older saved states that had single maxSquad=13 (no minSquad) to Min 13 / Max 16
+  merged.minSquad=minSq;
+  merged.maxSquad=(raw.minSquad==null&&rawMax===13)?16:Math.max(minSq,rawMax||base.maxSquad);
   merged.reservePrice=Math.max(0,raw.reservePrice!=null?Number(raw.reservePrice):base.reservePrice);
   merged.roleLimits=Object.assign({Batting:0,Bowling:0,"All-Rounder":0,Wicketkeeper:0},raw.roleLimits||{});
   merged.teams=(Array.isArray(raw.teams)&&raw.teams.length>=2)?raw.teams.map((t,i)=>({
@@ -312,23 +315,23 @@ function teamStats(team){
   }
   const budget=(team.budget!=null&&Number(team.budget)>0)?Number(team.budget):Number(state.globalBudget)||0;
   const remaining=Math.max(0,budget-spent);
-  const maxSquad=Number(state.maxSquad)||13;
+  const minSquad=Math.max(1,Number(state.minSquad)||13);
+  const maxSquad=Math.max(minSquad,Number(state.maxSquad)||16);
   const empty=Math.max(0,maxSquad-bought);
+  const needForMin=Math.max(0,minSquad-bought);
+  const reserveSlots=Math.max(0,needForMin-1);
   const reserve=state.enforceReserve?(Number(state.reservePrice)||0):0;
-  const purseMaxBid=empty<=0?0:Math.max(0,remaining-(empty-1)*reserve);
-  const cap=Number(state.playerMaxBid)||0;
-  const maxBid=empty<=0?0:(cap>0?Math.min(cap,purseMaxBid):purseMaxBid);
-  const limitedByPurse=Boolean(empty>0&&cap>0&&purseMaxBid<cap);
-  return{budget,spent,remaining,bought,maxSquad,empty,reserve,purseMaxBid,maxBid,limitedByPurse,roles,roster};
+  // Reserve points only to complete minSquad (13); once 13 bought, full remaining purse can be used up to maxSquad (16)
+  const maxBid=empty<=0?0:Math.max(0,remaining-reserveSlots*reserve);
+  const limitedByReserve=Boolean(empty>0&&reserveSlots>0&&reserve>0&&maxBid<remaining);
+  return{budget,spent,remaining,bought,minSquad,maxSquad,empty,needForMin,reserveSlots,reserve,maxBid,limitedByReserve,roles,roster};
 }
 
 function renderTeamsTab(){
   const list=activePlayers();
   const totalSold=Object.keys(state.sold||{}).length;
-  const cap=Number(state.playerMaxBid)||0;
-  const capTxt=cap>0?` · Max Bid ${fmt(cap)}`:"";
   const demoTxt=state.useDemo?" (Demo)":"";
-  $("#teamsHdr").textContent=`${state.teams.length} Teams · ${totalSold}/${list.length} Sold${capTxt}${demoTxt}`;
+  $("#teamsHdr").textContent=`${state.teams.length} Teams · Squad ${state.minSquad}–${state.maxSquad} · ${totalSold}/${list.length} Sold${demoTxt}`;
   const rl=state.roleLimits||{};
 
   $("#teamsFullGrid").innerHTML=state.teams.map(t=>{
@@ -337,17 +340,19 @@ function renderTeamsTab(){
       const have=st.roles[k]||0,min=Number(rl[k])||0;
       return `<span class="rpill ${min>0&&have<min?"warn":""}">${lbl} ${have}${min>0?`/${min}`:""}</span>`;
     };
-    const maxNote=st.limitedByPurse
-      ?`<div class="stat-sub">Purse limit (${st.empty-1}×${fmtNum(st.reserve)} held)</div>`
-      :(cap>0&&st.empty>0?`<div class="stat-sub" style="color:#0f4a33aa">Cap ${fmtNum(cap)}</div>`:"");
+    const badgeHtml=st.empty<=0
+      ?`<span class="tag sold">Full (${st.bought}/${st.maxSquad})</span>`
+      :st.needForMin<=0
+      ?`<span class="tag sold">Min ${st.minSquad} OK · ${st.empty} left</span>`
+      :`<span class="tag avail">Need ${st.needForMin} for min ${st.minSquad}</span>`;
     return `<div class="tf" style="--tc:${esc(t.color)}">
       <div class="tf-hd">
         <h3>${esc(t.name)}</h3>
-        <span class="tag ${st.empty<=0?"sold":"avail"}">${st.empty<=0?"Full":`${st.empty} left`}</span>
+        ${badgeHtml}
       </div>
       <div class="tf-stats">
         <div><div class="stat-l">Remaining</div><div class="stat-v">${esc(fmt(st.remaining))}</div></div>
-        <div><div class="stat-l">Max Bid</div><div class="stat-v">${esc(fmt(st.maxBid))}</div>${maxNote}</div>
+        <div><div class="stat-l">Max Bid</div><div class="stat-v">${esc(fmt(st.maxBid))}</div></div>
         <div><div class="stat-l">Squad</div><div class="stat-v">${st.bought}/${st.maxSquad}</div></div>
       </div>
       <div class="tf-roles">${role("BAT","Batting")}${role("BOWL","Bowling")}${role("AR","All-Rounder")}${role("WK","Wicketkeeper")}</div>
