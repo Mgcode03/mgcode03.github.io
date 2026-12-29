@@ -103,10 +103,10 @@ button,input,select{font:inherit}
 .view-pane{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .scroll-pane{flex:1;min-height:0;overflow-y:auto;padding:14px}
 
-/* LIVE LAYOUT: Row 1 (Card + Spinner) | Row 2 (Unified Control + Winning Amount Bar) | Row 3 (Taller Team Boxes) */
+/* LIVE LAYOUT: Row 1 ([Card + Action Bar] | Spinner) | Row 2 (Full-Width Taller Team Boxes) */
 .live-main{
   flex:1;min-height:0;display:grid;
-  grid-template-rows:minmax(0,1fr) auto auto;
+  grid-template-rows:minmax(0,1fr) auto;
   gap:8px;padding:8px 12px 10px;overflow:hidden;
 }
 .stage-row{
@@ -114,14 +114,16 @@ button,input,select{font:inherit}
   grid-template-columns:minmax(0,1fr) clamp(260px,24vw,350px);
   gap:12px;overflow:hidden;
 }
-.card-col{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.card-col{
+  min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden;
+}
 
 /* Slide 0 */
 .slide0{
   flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
   background:#06241a88;border:1px solid var(--line);border-radius:20px;padding:18px;text-align:center;overflow:hidden;
 }
-.slide0 img{height:min(46vh,360px);max-width:85%;object-fit:contain;border-radius:20px;border:3px solid var(--gold);box-shadow:0 18px 46px #0009}
+.slide0 img{height:min(44vh,340px);max-width:85%;object-fit:contain;border-radius:20px;border:3px solid var(--gold);box-shadow:0 18px 46px #0009}
 .s0-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
 .s0-chips span{padding:4px 12px;border-radius:99px;background:#04160e;border:1px solid var(--line);color:var(--gold-hi);font:700 .92rem 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}
 
@@ -145,7 +147,6 @@ button,input,select{font:inherit}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center}
 .ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 56%,#06241aee 100%)}
 .ini{position:absolute;inset:0;display:grid;place-items:center;font:700 6rem 'Barlow Condensed',sans-serif;color:#d9b45b44}
-.ser-tag{position:absolute;top:10px;left:10px;z-index:3;padding:2px 10px;border-radius:99px;background:#06241ae6;border:1.5px solid var(--gold);color:var(--gold-hi);font:700 1.05rem 'Barlow Condensed',sans-serif}
 .num{position:absolute;right:14px;bottom:8px;z-index:2;font-size:clamp(3.2rem,6vw,5.4rem);line-height:.84;background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px #000a)}
 .main{grid-area:main;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;position:relative;z-index:1}
 .ct{display:flex;align-items:center;justify-content:space-between;padding:14px 24px 0}
@@ -158,6 +159,7 @@ button,input,select{font:inherit}
 .facts div{display:flex;align-items:baseline;gap:8px}
 .facts dt{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .facts dd{font-size:1.75rem;line-height:1}
+.facts dd .seq-tot{font-size:.66em;opacity:.68;font-weight:600;margin-left:3px}
 .jn{grid-area:jn;text-align:center;padding:8px 12px 7px;font-size:1.35rem;letter-spacing:.26em;text-transform:uppercase;color:#1e1503;background:linear-gradient(90deg,#b8923f,var(--gold-hi) 50%,#b8923f);z-index:1}
 
 /* Stamps */
@@ -212,16 +214,16 @@ button,input,select{font:inherit}
 .wheel-status.err{background:#5c1916ee;border-color:#f87171;color:#fee2e2}
 .wheel-status .wname{display:block;font-size:1.35rem;line-height:1.05;text-transform:uppercase}
 
-/* Unified Horizontal Control + Winning Amount Bar (below Player Card & Spinner) */
+/* Action + Winning Amount Bar (inside .card-col — ends at start of spinner on PC/laptop) */
 .bid-bar{
-  flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  padding:8px 14px;border-radius:12px;
+  flex:none;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:7px 12px;border-radius:12px;
   background:#052017f2;border:1.5px solid var(--lead-color,var(--line));
   box-shadow:0 8px 22px #04160eaa;
 }
-.bb-left{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
+.bb-left{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
 .bid-lbl{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi);opacity:.85}
-.bid-amt{font-size:2rem;line-height:.95;color:#fff;font-variant-numeric:tabular-nums}
+.bid-amt{font-size:1.85rem;line-height:.95;color:#fff;font-variant-numeric:tabular-nums}
 .lead-chips{display:flex;flex-wrap:wrap;gap:5px}
 .lead-chips:empty{display:none}
 .lchip{padding:3px 10px;border-radius:99px;font:700 .95rem 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--tc);border:1px solid #fff8}
@@ -231,11 +233,6 @@ button,input,select{font:inherit}
   background:#5c1916ee;border:1px solid #f87171;color:#fee2e2;white-space:nowrap;
 }
 .bb-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.seq-badge{
-  display:inline-flex;align-items:center;gap:4px;padding:0 11px;height:36px;border-radius:8px;
-  background:#04160e;border:1px solid var(--line);color:var(--gold-hi);
-  font:700 1.05rem 'Barlow Condensed',sans-serif;letter-spacing:.04em;white-space:nowrap;
-}
 .rand-cnt{background:#0004;border-radius:99px;padding:1px 7px;font-size:.74rem}
 .amt-entry{
   display:inline-flex;align-items:center;gap:5px;
@@ -243,7 +240,7 @@ button,input,select{font:inherit}
 }
 .amt-entry span{font:700 .78rem Barlow,sans-serif;color:var(--gold-hi);text-transform:uppercase;letter-spacing:.04em}
 .amt-in{
-  width:106px;border:0;background:transparent;color:#fff;
+  width:102px;border:0;background:transparent;color:#fff;
   font:700 1.25rem 'Barlow Condensed',sans-serif;letter-spacing:.03em;
   font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield;
 }
@@ -254,7 +251,7 @@ button,input,select{font:inherit}
 .amt-entry.disabled{opacity:.45;border-color:var(--line)}
 .bb-btn{height:36px}
 .sold-cta{
-  min-width:136px;padding:0 16px;font:700 1.05rem 'Barlow Condensed',sans-serif;
+  min-width:130px;padding:0 15px;font:700 1.05rem 'Barlow Condensed',sans-serif;
   letter-spacing:.06em;text-transform:uppercase;border-radius:8px;height:36px;
 }
 .sold-cta.pulse{animation:ctaPulse 1.1s ease-in-out infinite}
@@ -445,10 +442,33 @@ button,input,select{font:inherit}
   <!-- TAB 1: LIVE AUCTION -->
   <section class="view-pane" id="tab-live">
     <div class="live-main">
-      <!-- Row 1: Player Card (Left) | Spinner Only (Right) -->
+      <!-- Row 1: [Player Card + Action Bar] (Left) | Spinner Only (Right) -->
       <div class="stage-row">
         <div class="card-col">
           <div class="card-slot" id="cardSlot"></div>
+
+          <!-- Action + Winning Amount Bar (matches card column width, stops at spinner on PC/laptop) -->
+          <div class="bid-bar" id="bidBar">
+            <div class="bb-left">
+              <div>
+                <div class="bid-lbl" id="bidLbl">Winning Amount</div>
+                <div class="bid-amt" id="bidAmt">0</div>
+              </div>
+              <div class="lead-chips" id="leadChips"></div>
+              <span class="bid-note" id="bidWarn" hidden></span>
+            </div>
+
+            <div class="bb-controls">
+              <button class="btn gold bb-btn" id="randBtn" type="button">🎲 Random <span class="rand-cnt" id="randCnt">0</span></button>
+              <label class="amt-entry" id="amtWrap" title="Type the winning or tied amount">
+                <span id="amtCur">Pts</span>
+                <input class="amt-in" id="amtIn" type="number" min="1" step="any" inputmode="numeric" placeholder="Amount">
+              </label>
+              <button class="btn green sold-cta" id="primaryCta" type="button" disabled>Sold</button>
+              <button class="btn red bb-btn" id="unsoldBtn" type="button" disabled>Unsold</button>
+              <button class="btn ghost bb-btn" id="clearSelBtn" type="button" disabled>Clear</button>
+            </div>
+          </div>
         </div>
 
         <!-- Right Panel: SPINNER ONLY -->
@@ -477,31 +497,7 @@ button,input,select{font:inherit}
         </aside>
       </div>
 
-      <!-- Row 2: Unified Horizontal Bar (Winning Amount + Random + Amount Box + Sold + Unsold + Clear) -->
-      <div class="bid-bar" id="bidBar">
-        <div class="bb-left">
-          <div>
-            <div class="bid-lbl" id="bidLbl">Winning Amount</div>
-            <div class="bid-amt" id="bidAmt">0</div>
-          </div>
-          <div class="lead-chips" id="leadChips"></div>
-          <span class="bid-note" id="bidWarn" hidden></span>
-        </div>
-
-        <div class="bb-controls">
-          <span class="seq-badge" id="seqBadge">Slide 0 / 0</span>
-          <button class="btn gold bb-btn" id="randBtn" type="button">🎲 Random <span class="rand-cnt" id="randCnt">0</span></button>
-          <label class="amt-entry" id="amtWrap" title="Type the winning or tied amount">
-            <span id="amtCur">Pts</span>
-            <input class="amt-in" id="amtIn" type="number" min="1" step="any" inputmode="numeric" placeholder="Amount">
-          </label>
-          <button class="btn green sold-cta" id="primaryCta" type="button" disabled>Sold</button>
-          <button class="btn red bb-btn" id="unsoldBtn" type="button" disabled>Unsold</button>
-          <button class="btn ghost bb-btn" id="clearSelBtn" type="button" disabled>Clear</button>
-        </div>
-      </div>
-
-      <!-- Row 3: Full-Width Bottom Team Boxes (Tap = select team, Checkbox = add to spinner) -->
+      <!-- Row 2: Full-Width Bottom Team Boxes (Tap = select team, Checkbox = add to spinner) -->
       <div class="team-dock" id="teamBidGrid"></div>
     </div>
   </section>
@@ -861,7 +857,6 @@ function beep(freq,dur,type="triangle",vol=0.08,delay=0){
 }
 
 function playWoodGavel(ctx,t,strength){
-  // 1) Crisp hardwood click transient
   const click=ctx.createBufferSource();
   click.buffer=noiseBuf;
   const clickBp=ctx.createBiquadFilter();
@@ -875,7 +870,6 @@ function playWoodGavel(ctx,t,strength){
   click.connect(clickBp);clickBp.connect(clickG);clickG.connect(ctx.destination);
   click.start(t,Math.random()*0.4,0.04);
 
-  // 2) Resonant mahogany sound-block body (main harmonic)
   const body1=ctx.createOscillator();
   body1.type="triangle";
   body1.frequency.setValueAtTime(340,t);
@@ -887,7 +881,6 @@ function playWoodGavel(ctx,t,strength){
   body1.connect(body1G);body1G.connect(ctx.destination);
   body1.start(t);body1.stop(t+0.13);
 
-  // 3) Upper wood knock overtone
   const body2=ctx.createOscillator();
   body2.type="sine";
   body2.frequency.setValueAtTime(690,t);
@@ -899,7 +892,6 @@ function playWoodGavel(ctx,t,strength){
   body2.connect(body2G);body2G.connect(ctx.destination);
   body2.start(t);body2.stop(t+0.085);
 
-  // 4) Low table thud for weight
   const thud=ctx.createOscillator();
   thud.type="sine";
   thud.frequency.setValueAtTime(118,t);
@@ -918,7 +910,6 @@ function playCrowdApplause(ctx,startAt){
   master.gain.value=0.72;
   master.connect(ctx.destination);
 
-  // Ambient hall crowd bed beneath individual claps
   const bed=ctx.createBufferSource();
   bed.buffer=noiseBuf;
   const bedBp=ctx.createBiquadFilter();
@@ -933,13 +924,11 @@ function playCrowdApplause(ctx,startAt){
   bed.connect(bedBp);bedBp.connect(bedG);bedG.connect(master);
   bed.start(startAt,0,2.45);
 
-  // 44 staggered individual hand claps spread in stereo
   const totalClaps=44;
   for(let i=0;i<totalClaps;i++){
     const rel=Math.pow(Math.random(),0.82)*2.1;
     const t=startAt+rel;
     const dur=0.05+Math.random()*0.055;
-    // Swell up fast, hold, taper smoothly
     let env=1;
     if(rel<0.28)env=0.35+(rel/0.28)*0.65;
     else if(rel>1.05)env=Math.max(0.12,1-(rel-1.05)/1.18);
@@ -976,7 +965,6 @@ const fxSold=()=>{
   if(!ctx)return;
   try{
     const now=ctx.currentTime;
-    // Classic double wooden auction gavel slam + crowd applause
     playWoodGavel(ctx,now+0.01,0.68);
     playWoodGavel(ctx,now+0.17,1.0);
     playCrowdApplause(ctx,now+0.25);
@@ -1647,8 +1635,7 @@ function renderLive(){
   const base=Math.max(0,Number(state.basePrice)||0);
   const curLabel=String(state.currency||"Pts").trim()||"Pts";
 
-  // Unified bar controls
-  $("#seqBadge").textContent=state.currentSeq>0?`#${state.currentSeq} / ${total}`:`Slide 0 / ${total}`;
+  // Bar controls (no slide number badge)
   $("#randCnt").textContent=state.remainingPool.length;
   const randBtn=$("#randBtn");
   randBtn.disabled=!state.remainingPool.length||pending||isSpinning||isResolving||rolling;
@@ -1719,7 +1706,7 @@ function renderLive(){
   // Player Card / Slide 0 (only rebuild DOM when card content changes)
   const cardKey=!cp
     ?`s0|${total}|${state.teams.length}|${state.remainingPool.length}|${state.useDemo}|${state.enforceReserve}|${state.reservePrice}|${curLabel}|${loadError}`
-    :`p|${cp.seq}|${cp.p.photo||""}|${cp.p.name||""}|${cp.p.age||""}|${cp.p.style||""}|${cp.p.jerseyNum||""}|${cp.p.jerseyName||""}|${base}|${curLabel}|${soldInfo?`${soldInfo.teamId}:${soldInfo.price}`:""}|${isUnsold}`;
+    :`p|${cp.seq}|${total}|${cp.p.photo||""}|${cp.p.name||""}|${cp.p.age||""}|${cp.p.style||""}|${cp.p.jerseyNum||""}|${cp.p.jerseyName||""}|${base}|${curLabel}|${soldInfo?`${soldInfo.teamId}:${soldInfo.price}`:""}|${isUnsold}`;
   if(cardKey!==lastCardRenderKey){
     lastCardRenderKey=cardKey;
     if(!cp){
@@ -1750,7 +1737,6 @@ function renderLive(){
       $("#cardSlot").innerHTML=`<article class="card">
         <div class="face">
           <div class="ph">
-            <span class="ser-tag">#${seq}</span>
             <span class="ini" aria-hidden="true">${ini}</span>
             ${photo?`<img src="${esc(photo)}" alt="${esc(p.name)}" fetchpriority="high" decoding="async" onerror="this.remove()">`:""}
             <span class="num">${esc(p.jerseyNum)}</span>
@@ -1763,7 +1749,7 @@ function renderLive(){
               <dl class="facts">
                 <div><dt>Age</dt><dd>${esc(p.age)}</dd></div>
                 ${base>0?`<div><dt>Base</dt><dd>${esc(fmt(base))}</dd></div>`:""}
-                <div><dt>Jersey</dt><dd>#${esc(p.jerseyNum)}</dd></div>
+                <div><dt>Serial</dt><dd>#${esc(seq)}<span class="seq-tot">/ ${total}</span></dd></div>
               </dl>
             </div>
           </div>
@@ -1774,7 +1760,7 @@ function renderLive(){
     }
   }
 
-  // Unified Bid Bar readout (no "Type amount & tap team" helper text)
+  // Winning Amount bar readout
   const displayAmt=soldInfo?soldInfo.price:amt;
   $("#bidLbl").textContent=soldInfo?"Sold Price":(checked.length>=2?`Spinner Tie (${checked.length})`:"Winning Amount");
   $("#bidAmt").textContent=fmt(displayAmt);
@@ -1804,7 +1790,7 @@ function renderLive(){
 
   $("#clearSelBtn").disabled=locked||(amt===base&&!checked.length&&state.selectedTeamId==null);
 
-  // Full-Width Bottom Team Boxes (taller, bigger font, no Auto limit tooltip)
+  // Full-Width Bottom Team Boxes
   const cols=state.teams.length<=9?Math.max(state.teams.length,1):Math.ceil(state.teams.length/2);
   const grid=$("#teamBidGrid");
   grid.style.setProperty("--cols",cols);
